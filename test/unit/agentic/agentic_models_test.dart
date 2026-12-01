@@ -167,12 +167,13 @@ void main() {
     test( 'toJson serialises task', () {
       final j = const SweTeamRequest( task: 'fix the bug' ).toJson();
       expect( j[ 'task' ], 'fix the bug' );
-      expect( j.containsKey( 'trust_mode' ), isFalse );
     } );
 
-    test( 'toJson includes trust_mode when set', () {
-      final j = const SweTeamRequest( task: 't', trustMode: 'active' ).toJson();
-      expect( j[ 'trust_mode' ], 'active' );
+    // Row f53ee491: the server retired the trust system in v0.2.5, trust_mode argument included.
+    test( 'neither body carries trust_mode', () {
+      const r = SweTeamRequest( task: 't', budget: 5, leadModel: 'm' );
+      expect( r.toJson().containsKey( 'trust_mode' ), isFalse );
+      expect( r.toSubmitArgs().containsKey( 'trust_mode' ), isFalse );
     } );
   } );
 

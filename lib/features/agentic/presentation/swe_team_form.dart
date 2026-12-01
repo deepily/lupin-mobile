@@ -25,9 +25,6 @@ class SweTeamForm extends StatefulWidget {
 class _SweTeamFormState extends State<SweTeamForm> {
   final _taskCtrl   = TextEditingController();
   final _budgetCtrl = TextEditingController();
-  String? _trustMode;
-
-  static const _trustModes = [ 'disabled', 'shadow', 'suggest', 'active' ];
 
   @override
   void initState() {
@@ -50,9 +47,8 @@ class _SweTeamFormState extends State<SweTeamForm> {
       AgenticSubmitRequested(
         type   : AgenticJobType.sweTeam,
         request: SweTeamRequest(
-          task      : task,
-          budget    : budget,
-          trustMode : _trustMode,
+          task   : task,
+          budget : budget,
         ),
       ),
     );
@@ -89,15 +85,6 @@ class _SweTeamFormState extends State<SweTeamForm> {
                 hintText  : 'Describe the task for the SWE team...',
                 border    : OutlineInputBorder(),
               ),
-            ),
-            const SizedBox( height: 16 ),
-            DropdownButtonFormField<String>(
-              value      : _trustMode,
-              decoration : const InputDecoration( labelText: 'Trust mode', border: OutlineInputBorder() ),
-              items      : _trustModes.map( ( m ) =>
-                DropdownMenuItem( value: m, child: Text( m ) ),
-              ).toList(),
-              onChanged  : ( v ) => setState( () => _trustMode = v ),
             ),
             const SizedBox( height: 16 ),
             TextField(

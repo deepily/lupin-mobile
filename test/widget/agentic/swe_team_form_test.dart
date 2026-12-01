@@ -50,6 +50,8 @@ void main() {
       verify( () => bloc.add( any( that: isA<AgenticFormReset>() ) ) ).called( 1 );
       expect( find.byKey( const Key( TestKeys.swTaskField    ) ), findsOneWidget );
       expect( find.byKey( const Key( TestKeys.swSubmitButton ) ), findsOneWidget );
+      // Row f53ee491: the trust system is retired, so the form no longer offers a trust mode.
+      expect( find.text( 'Trust mode' ), findsNothing );
     } );
 
     testWidgets( "empty task submit is a no-op", ( tester ) async {

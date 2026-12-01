@@ -19,7 +19,6 @@ import '../../broadcast/domain/broadcast_bloc.dart';
 import '../../broadcast/presentation/broadcast_pane.dart';
 import '../../claude_code/domain/claude_code_bloc.dart';
 import '../../claude_code/presentation/session_list_screen.dart';
-import '../../decision_proxy/presentation/trust_dashboard_screen.dart';
 import '../../finished_tasks/domain/finished_tasks_bloc.dart';
 import '../../finished_tasks/presentation/finished_tasks_screen.dart';
 import '../../fleet/presentation/pane_host_screen.dart';
@@ -176,9 +175,9 @@ List<FocusDrawerSurface> focusDrawerTools( BuildContext context ) {
 /// Whether the Focus drawer runs the surfaces experiment by default.
 ///
 /// It is true. With it true the drawer lists the Home grid's destinations top to bottom.
-/// Inbox, Queue Dashboard and Trust Dashboard are left out, hidden and not deleted.
+/// Inbox and Queue Dashboard are left out, hidden and not deleted.
 ///
-/// It is a default, not a `const bool` flag like `_kShowTrustDashboard` in `home_screen.dart`.
+/// It is a default, not a `const bool` flag like `_kShowNotificationsInbox` in `home_screen.dart`.
 /// A const cannot be flipped from a test.
 /// [FocusModeScreen.surfacesExperiment] is the one switch that overrides it.
 /// `_legacyDrawer` still compiles and is still exercised when the switch is false.
@@ -576,11 +575,6 @@ class _FocusModeScreenState extends State<FocusModeScreen> {
             leading : const Icon( Icons.queue ),
             title   : const Text( 'Queue Dashboard' ),
             onTap   : () => push( const QueueDashboardScreen() ),
-          ),
-          ListTile(
-            leading : const Icon( Icons.verified_user ),
-            title   : const Text( 'Trust Dashboard' ),
-            onTap   : () => push( TrustDashboardScreen( userEmail: email ) ),
           ),
           ListTile(
             leading : const Icon( Icons.notifications_outlined ),

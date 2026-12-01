@@ -52,9 +52,6 @@ Rick approved the names. Drafted from the symbol index of `lupin-mobile` at gene
 - [[quick-ask]] — a one-shot voice or text question to the server. `features/quick_ask`, `services/quick_ask`
   - [[quick-ask-events-and-state]] — The quick ask bloc's events, phases and block reasons. `features/quick_ask`, `services/quick_ask`
   - [[quick-ask-earbuds]] — Earbud taps, the gesture-to-action table and the hands-free tones. `features/quick_ask`
-- [[decision-proxy-client]] — the trust dashboard and trust state screens. `features/decision_proxy`
-  - [[decision-proxy-models]] — Trust modes, status, decision and trust-state models. `features/decision_proxy`
-  - [[decision-proxy-events-and-states]] — The decision proxy bloc's events and states. `features/decision_proxy`
 - [[broadcast-pane]] — the operator broadcasts list and the acknowledgements. `features/broadcast`
   - [[broadcast-bloc-and-models]] — Broadcast events, states and the ack models not covered by the parent. `features/broadcast`
 

@@ -1,7 +1,7 @@
 """
 Shared helpers for fixture-capture scripts.
 
-Each domain (auth, notifications, decision_proxy, ...) has a small CLI script
+Each domain (auth, notifications, ...) has a small CLI script
 that captures real backend responses, redacts sensitive values, and writes
 stable-format JSON into test/fixtures/<domain>/. This module is their common
 infrastructure.

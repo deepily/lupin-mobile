@@ -18,7 +18,6 @@
     "features/auth": 16,
     "features/broadcast": 581,
     "features/claude_code": 14,
-    "features/decision_proxy": 2,
     "features/docs": 159,
     "features/finished_tasks": 289,
     "features/fleet": 1148,

@@ -73,22 +73,6 @@ class TestKeys {
   /// Key prefix of conv by date respond. The suffix is notificationId.
   static const convByDateRespondPrefix        = 'convByDate.respond.';
 
-  // Trust Dashboard — per-decision actions
-  /// Key prefix of trust decision card. The suffix is decisionId.
-  static const trustDecisionCardPrefix = 'trust.decision.';
-  /// Key prefix of trust decision approve. The suffix is decisionId.
-  static const trustDecisionApprovePrefix = 'trust.decision.approve.';
-  /// Key prefix of trust decision reject. The suffix is decisionId.
-  static const trustDecisionRejectPrefix  = 'trust.decision.reject.';
-
-  // Trust State drilldown (per-domain trust details)
-  /// Key of the trust view details button.
-  static const trustViewDetailsButton          = 'trust.viewDetails';
-  /// Key prefix of trust state row. The suffix is '<domain>:<category>'.
-  static const trustStateRowPrefix             = 'trust.state.row.';
-  /// Key prefix of trust state domain header. The suffix is domain.
-  static const trustStateDomainHeaderPrefix    = 'trust.state.domain.';
-
   // Abstract rendering + doc-link viewer
   /// Key of the abstract body.
   static const abstractBody         = 'docs.abstract.body';

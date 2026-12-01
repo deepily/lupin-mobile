@@ -11,7 +11,6 @@ import '../auth/domain/auth_event.dart';
 import '../auth/domain/auth_state.dart';
 import '../claude_code/domain/claude_code_bloc.dart';
 import '../claude_code/presentation/session_list_screen.dart';
-import '../decision_proxy/presentation/trust_dashboard_screen.dart';
 import '../fleet_status/presentation/fleet_status_screen.dart';
 import '../focus_mode/presentation/focus_mode_screen.dart' show kLupinFocusTitle;
 import '../fleet/presentation/pane_host_screen.dart';
@@ -32,19 +31,6 @@ import '../queue/domain/queue_bloc.dart';
 import '../queue/presentation/queue_dashboard_screen.dart';
 import '../settings/presentation/notification_audio_settings_screen.dart';
 import '../../shared/widgets/nav_card.dart';
-
-/// Whether the Trust Dashboard is offered anywhere on the home screen.
-///
-/// False: the dashboard is back-burnered, so both entry points are closed.
-/// The screen, its bloc, its repository and its tests are kept and still pass.
-/// Setting this to true brings both entry points back unchanged.
-///
-/// The flag exists because the dashboard has a known, unfixed defect, and
-/// hiding it keeps anyone from meeting the defect by accident.
-const bool _kShowTrustDashboard = false;
-// The defect: DecisionProxyState.props compares a length ( trust.trustStates.length )
-// instead of the values, so the screen stops updating when trust changes in place
-// at a constant count. The flag hides the screen; it does not fix that.
 
 /// Whether the Notifications inbox is offered anywhere on the home screen.
 ///
@@ -76,22 +62,6 @@ class LupinHomeScreen extends StatelessWidget {
                 if ( s is AuthAuthenticated ) {
                   Navigator.of( context ).push( MaterialPageRoute(
                     builder: ( _ ) => InboxScreen( userEmail: s.email ),
-                  ) );
-                }
-              },
-            ),
-          // Hidden with the card below — see `_kShowTrustDashboard`. Both doors close
-          // together on purpose: leaving the app-bar shield behind would have made the
-          // feature "hidden" in exactly the way that still puts it one tap away.
-          if ( _kShowTrustDashboard )
-            IconButton(
-              tooltip  : 'Trust',
-              icon     : const Icon( Icons.shield_outlined ),
-              onPressed: () {
-                final s = context.read<AuthBloc>().state;
-                if ( s is AuthAuthenticated ) {
-                  Navigator.of( context ).push( MaterialPageRoute(
-                    builder: ( _ ) => TrustDashboardScreen( userEmail: s.email ),
                   ) );
                 }
               },
@@ -305,25 +275,6 @@ class LupinHomeScreen extends StatelessWidget {
             builder: ( _ ) => PodcastListScreen( catalog: ServiceLocator.get<PodcastCatalog>() ),
           ) ),
         ),
-        // Back-burnered and therefore hidden — see `_kShowTrustDashboard`. The spacer is
-        // inside the guard too, or hiding the card would leave a 24 dp gap in the list
-        // where it used to be, which reads as a rendering bug rather than an absence.
-        if ( _kShowTrustDashboard ) ...[
-          const SizedBox( height: 12 ),
-          NavCard(
-            icon       : Icons.shield_outlined,
-            title      : 'Trust Dashboard',
-            subtitle   : 'Manage decision proxy approvals',
-            onTap      : () {
-              final s = context.read<AuthBloc>().state;
-              if ( s is AuthAuthenticated ) {
-                Navigator.of( context ).push( MaterialPageRoute(
-                  builder: ( _ ) => TrustDashboardScreen( userEmail: s.email ),
-                ) );
-              }
-            },
-          ),
-        ],
       ] ),
     );
   }

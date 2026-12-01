@@ -9,9 +9,6 @@ import 'package:lupin_mobile/features/agentic/domain/agentic_submission_state.da
 import 'package:lupin_mobile/features/auth/domain/auth_bloc.dart';
 import 'package:lupin_mobile/features/auth/domain/auth_event.dart';
 import 'package:lupin_mobile/features/auth/domain/auth_state.dart';
-import 'package:lupin_mobile/features/decision_proxy/domain/decision_proxy_bloc.dart';
-import 'package:lupin_mobile/features/decision_proxy/domain/decision_proxy_event.dart';
-import 'package:lupin_mobile/features/decision_proxy/domain/decision_proxy_state.dart';
 import 'package:lupin_mobile/features/notifications/domain/notification_bloc.dart';
 import 'package:lupin_mobile/features/notifications/domain/notification_event.dart';
 import 'package:lupin_mobile/features/notifications/domain/notification_state.dart';
@@ -27,16 +24,12 @@ void registerHarnessFallbacks() {
   registerFallbackValue( const NotificationsLoadSenderDates( senderId: "s", userEmail: "u@x.y" ) );
   registerFallbackValue( const NotificationsLoadConversationByDate( senderId: "s", userEmail: "u@x.y" ) );
   registerFallbackValue( const NotificationsInitial() );
-  registerFallbackValue( const DecisionProxyLoadDashboard( "u@x.y" ) );
-  registerFallbackValue( const DecisionProxyLoadTrust( userEmail: "u@x.y" ) );
-  registerFallbackValue( const DecisionProxyInitial() );
   registerFallbackValue( const AgenticFormReset() );
   registerFallbackValue( const AgenticSubmissionInitial() );
 }
 
 class MockAuthBloc              extends MockBloc<AuthEvent, AuthState>                         implements AuthBloc {}
 class MockNotificationBloc      extends MockBloc<NotificationEvent, NotificationState>         implements NotificationBloc {}
-class MockDecisionProxyBloc     extends MockBloc<DecisionProxyEvent, DecisionProxyState>       implements DecisionProxyBloc {}
 class MockAgenticSubmissionBloc extends MockBloc<AgenticSubmissionEvent, AgenticSubmissionState> implements AgenticSubmissionBloc {}
 
 class MockServerContextService extends Mock implements ServerContextService {}

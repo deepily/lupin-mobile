@@ -27,11 +27,9 @@ import '../../features/docs/data/doc_repository.dart';
 import '../../features/notifications/data/notification_repository.dart';
 import '../../features/settings/data/heartbeat_poke_repository.dart';
 import '../../features/settings/data/push_pause_repository.dart';
-import '../../features/decision_proxy/data/decision_proxy_repository.dart';
 
 // Tier 2 BLoCs
 import '../../features/notifications/domain/notification_bloc.dart';
-import '../../features/decision_proxy/domain/decision_proxy_bloc.dart';
 
 // Focus-mode surface (focus-mode-voice-chat milestone, S2)
 import '../../features/focus_mode/domain/focus_chat_bloc.dart';
@@ -460,9 +458,6 @@ class ServiceLocator {
     _getIt.registerSingleton<DocRepository>(
       DocRepository(_getIt<Dio>()),
     );
-    _getIt.registerSingleton<DecisionProxyRepository>(
-      DecisionProxyRepository(_getIt<Dio>()),
-    );
 
     // Tier 3 data layer — queue + claude code repos over the same shared Dio.
     _getIt.registerSingleton<QueueRepository>(
@@ -712,9 +707,6 @@ class ServiceLocator {
         // Row a1c12c6e: no spoken notification while the mic records.
         onCapturingChanged : _dispatchCaptureHold,
       ),
-    );
-    _getIt.registerLazySingleton<DecisionProxyBloc>(
-      () => DecisionProxyBloc(_getIt<DecisionProxyRepository>()),
     );
 
     // Tier 3 BLoCs — lazy singletons.

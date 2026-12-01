@@ -13,8 +13,6 @@ class SweTeamRequest {
   final double? budget;
   /// Wall-clock limit in seconds; null uses the server default.
   final int?    timeout;
-  /// Autonomy level: disabled, shadow, suggest or active; null uses the server default.
-  final String? trustMode;
   /// Model the lead agent uses; null uses the server default.
   final String? leadModel;
   /// Model the worker agents use; null uses the server default.
@@ -33,7 +31,6 @@ class SweTeamRequest {
     required this.task,
     this.budget,
     this.timeout,
-    this.trustMode,
     this.leadModel,
     this.workerModel,
     this.websocketId,
@@ -49,7 +46,6 @@ class SweTeamRequest {
     'task'                                 : task,
     if ( budget != null       ) 'budget'        : budget,
     if ( timeout != null      ) 'timeout'       : timeout,
-    if ( trustMode != null    ) 'trust_mode'    : trustMode,
     if ( leadModel != null    ) 'lead_model'    : leadModel,
     if ( workerModel != null  ) 'worker_model'  : workerModel,
     if ( dryRun               ) 'dry_run'       : dryRun,
@@ -60,7 +56,6 @@ class SweTeamRequest {
     'task'                                 : task,
     if ( budget != null       ) 'budget'        : budget,
     if ( timeout != null      ) 'timeout'       : timeout,
-    if ( trustMode != null    ) 'trust_mode'    : trustMode,
     if ( leadModel != null    ) 'lead_model'    : leadModel,
     if ( workerModel != null  ) 'worker_model'  : workerModel,
     if ( websocketId != null  ) 'websocket_id'  : websocketId,

@@ -45,7 +45,7 @@ A sophisticated Android mobile client for the Lupin AI assistant system, featuri
 
 ### Current Capabilities
 - **Authentication**: JWT login, biometric unlock, WS session persistence
-- **Notifications / Decision Proxy**: Real-time inbox, interactive prompts, trust dashboard
+- **Notifications**: Real-time inbox and interactive prompts
 - **Queue / CJ Flow**: Live job queue, job detail with WS progress, Claude Code chat sessions
 - **Agentic Jobs**: Deep Research, Podcast, Presentation, SWE Team, Test Suite, chained R→Podcast/R→Presentation, Bug Fix Expediter, Test Fix Expediter submission forms
 - **Artifact Viewers**: Markdown report viewer, audio artifact player, slide deck viewer
@@ -204,11 +204,10 @@ src/lupin-mobile/
 - WS session persistence across app lifecycle
 - Dev/Test context toggle
 
-### ✅ Tier 2 — Notifications + Decision Proxy (Complete)
+### ✅ Tier 2 — Notifications (Complete)
 - Inbox with flat conversation list
 - Interactive yes/no and multi-choice prompt sheet
-- Trust dashboard with domain/mode overview
-- NotificationBloc + DecisionProxyBloc
+- NotificationBloc (the Decision Proxy trust dashboard was removed on 1 Dec 2026, when the server retired the trust system in v0.2.5)
 
 ### ✅ Tier 3 — Queue / CJ Flow + Claude Code (Complete)
 - Queue dashboard with live status badges

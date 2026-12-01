@@ -22,7 +22,6 @@ lib/features/notifications
 lib/features/queue
 lib/features/agentic
 lib/features/settings
-lib/features/decision_proxy
 lib/core
 lib/services
 lib/features/claude_code
