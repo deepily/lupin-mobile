@@ -7,8 +7,6 @@ library;
 
 import '../../../core/utils/json_fields.dart';
 
-String? _asStr( dynamic v ) => v is String ? v : null;
-
 /// Per-session voice and persona allocation.
 ///
 /// Every string field is nullable so a partial server response never throws at parse time.
@@ -58,14 +56,14 @@ class VoicePersona {
   /// The UI styles `overflow` and `borrowed` badges differently.
   factory VoicePersona.fromJson( Map<String, dynamic> json ) {
     return VoicePersona(
-      name        : _asStr( json["name"] ),
-      voiceId     : _asStr( json["voice_id"] ),
-      icon        : _asStr( json["icon"] ),
-      color       : _asStr( json["color"] ),
+      name        : asOrNull<String>( json["name"] ),
+      voiceId     : asOrNull<String>( json["voice_id"] ),
+      icon        : asOrNull<String>( json["icon"] ),
+      color       : asOrNull<String>( json["color"] ),
       borrowed    : json["borrowed"] == true,
       overflow    : json["overflow"] == true,
       assignedAt  : parseDateTime( json["assigned_at"]?.toString() ),
-      displayName : _asStr( json["display_name"] ),
+      displayName : asOrNull<String>( json["display_name"] ),
     );
   }
 

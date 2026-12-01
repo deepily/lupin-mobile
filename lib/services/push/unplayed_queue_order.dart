@@ -16,6 +16,8 @@
 /// The timestamps are parsed to instants and compared as instants.
 library;
 
+import '../../core/utils/json_fields.dart';
+
 /// Oldest first, by parsed instant, stable.
 ///
 /// Requires:
@@ -46,10 +48,8 @@ List<Map<String, dynamic>> oldestFirst( List<Map<String, dynamic>> items ) {
 final DateTime _undateable = DateTime.fromMillisecondsSinceEpoch( 0, isUtc: true );
 
 DateTime _instantOf( Map<String, dynamic> item ) {
-  final raw = item[ 'timestamp' ];
-  if ( raw is! String || raw.isEmpty ) return _undateable;
-  // Use tryParse, not parse: a malformed timestamp must not take down a background handler whose whole job is to still work.
-  return DateTime.tryParse( raw )?.toUtc() ?? _undateable;
+  // parseDateTime is tryParse-based: a malformed timestamp must not take down a background handler whose whole job is to still work.
+  return parseDateTime( item[ 'timestamp' ] )?.toUtc() ?? _undateable;
 }
 
 /// A timestamped item with its original index, for the stable sort.

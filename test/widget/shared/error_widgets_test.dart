@@ -36,6 +36,17 @@ void main() {
     semantics.dispose();
   } );
 
+  testWidgets( "ErrorNoticeBanner colours its text from onErrorContainer only when asked", ( tester ) async {
+    await _pump( tester, const Column( children: [
+      ErrorNoticeBanner( message: "plain" ),
+      ErrorNoticeBanner( message: "tinted", onContainerText: true ),
+    ] ) );
+
+    final scheme = Theme.of( tester.element( find.text( "plain" ) ) ).colorScheme;
+    expect( tester.widget<Text>( find.text( "plain" ) ).style, isNull );
+    expect( tester.widget<Text>( find.text( "tinted" ) ).style?.color, scheme.onErrorContainer );
+  } );
+
   testWidgets( "RefreshableEmptyState refreshes when pulled down", ( tester ) async {
     var pulls = 0;
     await _pump( tester, RefreshableEmptyState( message: "nothing", onRefresh: () async => pulls++ ) );

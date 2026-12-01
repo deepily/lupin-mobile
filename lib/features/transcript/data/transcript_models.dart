@@ -9,6 +9,8 @@ library;
 
 import 'dart:convert';
 
+import '../../../core/utils/json_fields.dart';
+
 /// What a block is, which decides how it renders.
 ///
 /// The server's kind mapper is open-ended, and a fourth kind was added after the first
@@ -212,14 +214,14 @@ class TranscriptAppend {
     final raw = json[ "blocks" ];
 
     return TranscriptAppend(
-      ccSessionId : _str( json[ "cc_session_id" ] ),
-      fileEpoch   : _str( json[ "file_epoch" ] ),
+      ccSessionId : nonEmptyString( json[ "cc_session_id" ] ),
+      fileEpoch   : nonEmptyString( json[ "file_epoch" ] ),
       offset      : _int( json[ "offset" ] ),
       nextOffset  : _int( json[ "next_offset" ] ),
       blocks      : raw is List
           ? raw.map( TranscriptBlock.fromJson ).toList( growable: false )
           : const [],
-      ts          : _str( json[ "ts" ] ),
+      ts          : nonEmptyString( json[ "ts" ] ),
     );
   }
 }
@@ -300,11 +302,11 @@ class TranscriptStateFrame {
     final raw = json[ "state" ];
 
     return TranscriptStateFrame(
-      ccSessionId : _str( json[ "cc_session_id" ] ),
-      fileEpoch   : _str( json[ "file_epoch" ] ),
+      ccSessionId : nonEmptyString( json[ "cc_session_id" ] ),
+      fileEpoch   : nonEmptyString( json[ "file_epoch" ] ),
       state       : TranscriptStreamState.fromWire( raw ),
       rawState    : raw is String ? raw : null,
-      reason      : _str( json[ "reason" ] ) ?? _str( json[ "detail" ] ),
+      reason      : nonEmptyString( json[ "reason" ] ) ?? nonEmptyString( json[ "detail" ] ),
     );
   }
 }
@@ -350,7 +352,7 @@ class TranscriptBacklog {
     final atStart = json[ "at_start" ] ?? json[ "at_epoch_start" ];
 
     return TranscriptBacklog(
-      fileEpoch  : _str( json[ "file_epoch" ] ),
+      fileEpoch  : nonEmptyString( json[ "file_epoch" ] ),
       offset     : _int( json[ "offset" ] ),
       nextOffset : _int( json[ "next_offset" ] ),
       blocks     : raw is List
@@ -361,5 +363,4 @@ class TranscriptBacklog {
   }
 }
 
-String? _str( Object? v ) => v is String && v.isNotEmpty ? v : null;
 int?    _int( Object? v ) => v is num ? v.toInt() : null;

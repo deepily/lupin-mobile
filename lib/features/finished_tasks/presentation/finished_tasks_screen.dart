@@ -6,6 +6,7 @@ import '../data/finished_tasks_models.dart';
 import '../domain/finished_tasks_bloc.dart';
 import '../domain/finished_tasks_event.dart';
 import '../domain/finished_tasks_state.dart';
+import "../../../shared/widgets/error_notice_banner.dart";
 import "../../../shared/widgets/error_retry_view.dart";
 
 /// The Finished Tasks pane: what just got done, by whom, and why it closed.
@@ -198,15 +199,12 @@ class _PartialBanner extends StatelessWidget {
     final missing = ( result.failures as Map ).keys
         .map( ( s ) => kFinishedStatusFaces[ s ]?.label ?? s )
         .join( ", " );
-    return Container(
-      key     : const Key( TestKeys.finishedPartialBanner ),
-      width   : double.infinity,
-      color   : Theme.of( context ).colorScheme.errorContainer,
-      padding : const EdgeInsets.symmetric( horizontal: 12, vertical: 8 ),
-      child   : Text(
-        "Could not load $missing — those rows are missing from this list, not absent.",
-        style: TextStyle( color: Theme.of( context ).colorScheme.onErrorContainer ),
-      ),
+    return ErrorNoticeBanner(
+      key             : const Key( TestKeys.finishedPartialBanner ),
+      width           : double.infinity,
+      padding         : const EdgeInsets.symmetric( horizontal: 12, vertical: 8 ),
+      onContainerText : true,
+      message         : "Could not load $missing — those rows are missing from this list, not absent.",
     );
   }
 }

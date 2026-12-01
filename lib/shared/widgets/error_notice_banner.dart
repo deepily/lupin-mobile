@@ -20,6 +20,11 @@ class ErrorNoticeBanner extends StatelessWidget {
   /// A fixed width; null leaves the width to the parent.
   final double? width;
 
+  /// True to colour the text with `onErrorContainer`.
+  ///
+  /// False keeps the default text colour.
+  final bool onContainerText;
+
   /// Creates the notice box for [message].
   const ErrorNoticeBanner( {
     super.key,
@@ -27,6 +32,7 @@ class ErrorNoticeBanner extends StatelessWidget {
     this.padding = const EdgeInsets.all( 12 ),
     this.margin,
     this.width,
+    this.onContainerText = false,
   } );
 
   @override
@@ -39,7 +45,10 @@ class ErrorNoticeBanner extends StatelessWidget {
           margin  : margin,
           padding : padding,
           color   : Theme.of( context ).colorScheme.errorContainer,
-          child   : Text( message ),
+          child   : Text(
+            message,
+            style: onContainerText ? TextStyle( color: Theme.of( context ).colorScheme.onErrorContainer ) : null,
+          ),
         ),
       ),
     );

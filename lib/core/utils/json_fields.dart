@@ -4,6 +4,9 @@ library;
 /// Returns [value] when it is a [T], and null otherwise.
 T? asOrNull<T>( Object? value ) => value is T ? value : null;
 
+/// Reads a string field, or null when [value] is not a string or is empty.
+String? nonEmptyString( Object? value ) => value is String && value.isNotEmpty ? value : null;
+
 /// Reads a list of strings, stringifying each element.
 ///
 /// Ensures:

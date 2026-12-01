@@ -1,5 +1,7 @@
 import 'package:equatable/equatable.dart';
 
+import '../../../core/utils/json_fields.dart';
+
 /// One scheduled job and its on/off switch, as `GET /api/cron-jobs` reports it.
 class CronJob extends Equatable {
   /// The registry id, also the path segment of the flip request.
@@ -63,26 +65,25 @@ class CronJob extends Equatable {
   ///     - a missing title falls back to the job id
   static CronJob? fromJson( Object? json ) {
     if ( json is! Map ) return null;
-    final job = _text( json[ "job" ] );
+    final job = nonEmptyString( json[ "job" ] );
     if ( job == null ) return null;
     final enabled = json[ "enabled" ];
     return CronJob(
       job           : job,
-      title         : _text( json[ "title" ] ) ?? job,
-      description   : _text( json[ "description" ] ) ?? "",
-      schedule      : _text( json[ "schedule" ] ) ?? "",
+      title         : nonEmptyString( json[ "title" ] ) ?? job,
+      description   : nonEmptyString( json[ "description" ] ) ?? "",
+      schedule      : nonEmptyString( json[ "schedule" ] ) ?? "",
       enabled       : enabled is bool ? enabled : null,
       honoured      : json[ "honoured" ] == true,
       drift         : json[ "drift" ] == true,
-      lastChangedBy : _text( json[ "last_changed_by" ] ),
-      lastChangedAt : _text( json[ "last_changed_at" ] ),
-      reads         : _text( json[ "reads" ] ),
+      lastChangedBy : nonEmptyString( json[ "last_changed_by" ] ),
+      lastChangedAt : nonEmptyString( json[ "last_changed_at" ] ),
+      reads         : nonEmptyString( json[ "reads" ] ),
       alarm         : json[ "alarm" ] == true,
-      inside        : _text( json[ "inside" ] ),
+      inside        : nonEmptyString( json[ "inside" ] ),
     );
   }
 
-  static String? _text( Object? v ) => v is String && v.isNotEmpty ? v : null;
 
   @override
   List<Object?> get props => [

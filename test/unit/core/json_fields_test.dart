@@ -10,6 +10,15 @@ void main() {
     } );
   } );
 
+  group( 'nonEmptyString', () {
+    test( 'passes a non-empty string and drops an empty string, another type or null', () {
+      expect( nonEmptyString( 'a' ), 'a' );
+      expect( nonEmptyString( '' ), isNull );
+      expect( nonEmptyString( 1 ), isNull );
+      expect( nonEmptyString( null ), isNull );
+    } );
+  } );
+
   group( 'stringList', () {
     test( 'stringifies each element', () {
       expect( stringList( [ 'a', 2 ] ), [ 'a', '2' ] );

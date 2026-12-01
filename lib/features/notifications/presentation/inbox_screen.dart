@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../../core/testing/test_keys.dart';
+import '../../../shared/widgets/confirm_sheet.dart';
 import '../data/notification_models.dart';
 import '../domain/notification_bloc.dart';
 import '../domain/notification_event.dart';
@@ -94,26 +95,18 @@ class _InboxScreenState extends State<InboxScreen> {
   }
 
   Future<void> _confirmBulkDelete( BuildContext ctx ) async {
-    final confirmed = await showDialog<bool>(
-      context: ctx,
-      builder: ( c ) => AlertDialog(
-        title  : const Text( "Clear all notifications?" ),
-        content: const Text(
-          "This soft-deletes everything in the inbox. You can restore from the backend if needed.",
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.of( c ).pop( false ),
-            child: const Text( "Cancel" ),
-          ),
-          FilledButton(
-            onPressed: () => Navigator.of( c ).pop( true ),
-            child: const Text( "Clear" ),
-          ),
-        ],
-      ),
+    final confirmed = await showConfirmSheet(
+      ctx,
+      sheetKey : const Key( TestKeys.inboxClearSheet ),
+      icon     : Icons.delete_sweep_outlined,
+      title    : "Clear all notifications?",
+      subtitle : "This soft-deletes everything in the inbox. You can restore from the backend if needed.",
+      noKey    : const Key( TestKeys.inboxClearNo ),
+      noLabel  : "Cancel",
+      yesKey   : const Key( TestKeys.inboxClearYes ),
+      yesLabel : "Clear",
     );
-    if ( confirmed == true && mounted ) {
+    if ( confirmed && mounted ) {
       context.read<NotificationBloc>().add(
         NotificationsBulkDelete( userEmail: widget.userEmail ),
       );

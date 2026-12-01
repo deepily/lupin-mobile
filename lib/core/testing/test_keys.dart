@@ -27,6 +27,12 @@ class TestKeys {
   // Inbox — suffixed with senderId at use-site, e.g. '${inboxSenderTilePrefix}s-1'
   /// Key prefix of inbox sender tile.
   static const inboxSenderTilePrefix = 'inbox.sender.';
+  /// Key of the clear-all confirm sheet.
+  static const inboxClearSheet       = 'inbox.clearSheet';
+  /// Key of the cancel button on the clear-all confirm sheet.
+  static const inboxClearNo          = 'inbox.clearNo';
+  /// Key of the confirm button on the clear-all confirm sheet.
+  static const inboxClearYes         = 'inbox.clearYes';
 
   // Conversation / InteractivePromptSheet
   /// Key prefix of conv respond button. The suffix is messageId.
@@ -977,6 +983,10 @@ class TestKeys {
   static const scheduledJobsError         = 'scheduledJobs.error';
   /// Key of the button confirming an alarm job's turn-off.
   static const scheduledJobsConfirmOff    = 'scheduledJobs.confirmOff';
+  /// Key of the turn-off confirm sheet.
+  static const scheduledJobsConfirmSheet  = 'scheduledJobs.confirmSheet';
+  /// Key of the cancel button on the turn-off confirm sheet.
+  static const scheduledJobsConfirmNo     = 'scheduledJobs.confirmNo';
   /// Key prefix of one job's switch row. The suffix is the job id.
   static const scheduledJobsSwitchPrefix  = 'scheduledJobs.switch.';
   /// Key prefix of one job's state line. The suffix is the job id.

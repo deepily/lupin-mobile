@@ -151,21 +151,7 @@ class FleetRepository {
     if ( cap < 1 ) {
       throw ArgumentError.value( cap, "cap", "must be >= 1" );
     }
-    try {
-      final res = await _dio.put<Object?>(
-        fleetSizeCapEndpoint,
-        data   : <String, Object?>{ "cap": cap },
-        options: Options( validateStatus: ( _ ) => true ),
-      );
-      final status = res.statusCode ?? 0;
-      if ( status < 200 || status >= 300 ) {
-        throw FleetApiException( detailFrom( res.data, status ), statusCode: status );
-      }
-      final body = res.data;
-      return body is Map ? Map<String, Object?>.from( body ) : <String, Object?>{};
-    } on DioException catch ( e ) {
-      throw FleetApiException( "Fleet cap not saved: ${ e.message ?? e.type.name }" );
-    }
+    return _put( fleetSizeCapEndpoint, <String, Object?>{ "cap": cap }, "Fleet cap not saved" );
   }
 
   /// Turns skeleton crew on or off and returns the server's re-read of the file.
@@ -181,10 +167,20 @@ class FleetRepository {
   ///       carrying the server's `detail` sentence verbatim when it sent a string; the
   ///       caller must then re-read so the switch snaps back to what the server holds
   Future<Map<String, Object?>> setSkeletonCrew( bool on ) async {
+    return _put( skeletonCrewEndpoint, <String, Object?>{ "on": on }, "Skeleton crew not saved" );
+  }
+
+  /// PUTs [data] to [path] and returns the response body as a map.
+  ///
+  /// Ensures:
+  ///     - a non-2xx answer throws [FleetApiException] carrying the server's detail and status
+  ///     - a transport failure throws one whose message starts with [failurePrefix]
+  ///     - a body that is not a map gives an empty map
+  Future<Map<String, Object?>> _put( String path, Map<String, Object?> data, String failurePrefix ) async {
     try {
       final res = await _dio.put<Object?>(
-        skeletonCrewEndpoint,
-        data   : <String, Object?>{ "on": on },
+        path,
+        data   : data,
         options: Options( validateStatus: ( _ ) => true ),
       );
       final status = res.statusCode ?? 0;
@@ -194,7 +190,7 @@ class FleetRepository {
       final body = res.data;
       return body is Map ? Map<String, Object?>.from( body ) : <String, Object?>{};
     } on DioException catch ( e ) {
-      throw FleetApiException( "Skeleton crew not saved: ${ e.message ?? e.type.name }" );
+      throw FleetApiException( "$failurePrefix: ${ e.message ?? e.type.name }" );
     }
   }
 

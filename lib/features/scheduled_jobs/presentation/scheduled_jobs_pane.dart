@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../../core/testing/test_keys.dart';
+import '../../../shared/widgets/confirm_sheet.dart';
 import '../../fleet_status/data/fleet_repository.dart';
 import '../data/cron_job_models.dart';
 import '../domain/scheduled_jobs_bloc.dart';
@@ -53,26 +54,18 @@ class _ScheduledJobsPaneState extends State<ScheduledJobsPane> {
     }
   }
 
-  Future<bool> _confirmAlarmOff( CronJob job ) async {
-    final ok = await showDialog<bool>(
-      context : context,
-      builder : ( dialogContext ) => AlertDialog(
-        title   : Text( "Turn off ${ job.title }?" ),
-        content : const Text( "Turning this off also silences what would report it." ),
-        actions : [
-          TextButton(
-            onPressed : () => Navigator.of( dialogContext ).pop( false ),
-            child     : const Text( "Cancel" ),
-          ),
-          FilledButton(
-            key       : const Key( TestKeys.scheduledJobsConfirmOff ),
-            onPressed : () => Navigator.of( dialogContext ).pop( true ),
-            child     : const Text( "Turn off" ),
-          ),
-        ],
-      ),
+  Future<bool> _confirmAlarmOff( CronJob job ) {
+    return showConfirmSheet(
+      context,
+      sheetKey : const Key( TestKeys.scheduledJobsConfirmSheet ),
+      icon     : Icons.notifications_off_outlined,
+      title    : "Turn off ${ job.title }?",
+      subtitle : "Turning this off also silences what would report it.",
+      noKey    : const Key( TestKeys.scheduledJobsConfirmNo ),
+      noLabel  : "Cancel",
+      yesKey   : const Key( TestKeys.scheduledJobsConfirmOff ),
+      yesLabel : "Turn off",
     );
-    return ok == true;
   }
 
   @override
