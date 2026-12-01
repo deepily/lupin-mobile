@@ -4,6 +4,7 @@ import 'package:dio/dio.dart';
 import 'package:equatable/equatable.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
+import '../../../services/network/connectivity_refresh.dart';
 import '../../../services/network/network_connectivity_service.dart';
 import '../../fleet/data/task_row_model.dart';
 import '../../fleet/data/task_write_repository.dart';
@@ -183,7 +184,8 @@ class TaskListState extends Equatable {
 /// route-scoped; see [PanePollingMixin].
 class TaskListBloc extends Bloc<TaskListEvent, TaskListState>
     with PaneVisibilityMixin<TaskListEvent, TaskListState>,
-        PanePollingMixin<TaskListEvent, TaskListState> {
+        PanePollingMixin<TaskListEvent, TaskListState>,
+        ConnectivityRefresh<TaskListState> {
   final TaskListRepository _repo;
   final TaskWriteRepository _writes;
   final NetworkConnectivityService _network;
@@ -193,13 +195,6 @@ class TaskListBloc extends Bloc<TaskListEvent, TaskListState>
   // without the roster. Requiring it would stop the pane rendering until a second service
   // answers, on a phone where that service is the likeliest to be unreachable.
   final FleetRepository? _fleet;
-
-  StreamSubscription<NetworkState>? _connectivitySub;
-
-  /// The network state before the latest edge.
-  ///
-  /// It is seeded from the service when [startConnectivityRefresh] first runs.
-  NetworkState _previousNetworkState = NetworkState.unknown;
 
   /// Creates the bloc; [fleet] feeds the reassignment roster and may be null.
   TaskListBloc(
@@ -263,30 +258,20 @@ class TaskListBloc extends Bloc<TaskListEvent, TaskListState>
     add( TaskListRefreshRequested( cancelToken: token ) );
   }
 
-  /// Starts retrying unsent writes and refreshing when the connection is restored.
-  ///
-  /// Restored means `connected` or `limited`.
-  ///
-  /// The retry trigger is connectivity-restored, which `NetworkConnectivityService` already
-  /// streams. The focus chat bloc's unsent-write shape fires on WebSocket re-auth, and this
-  /// pane rides no socket, so its trigger does not carry over.
-  void startConnectivityRefresh() {
-    // A pane opens after the service has settled, so its first edge is judged against the state it opened in.
-    if ( _connectivitySub == null ) _previousNetworkState = _network.currentState;
-    _connectivitySub ??= _network.networkStateStream.listen( ( state ) {
-      final previous        = _previousNetworkState;
-      _previousNetworkState = state;
-      // Only an edge to a usable network acts, and a repeat of the same state is not an edge. `limited` is
-      // usable (Rick, 2026-10-09): the server may sit on a LAN with no internet. connected -> limited does
-      // not act: that is the moment the server stopped answering, and a request would go into it.
-      if ( !shouldRetryOnNetworkEdge( previous, state ) ) return;
+  @override
+  NetworkConnectivityService get connectivity => _network;
 
-      // The retry goes first. A refetch that lands before it repaints the board from the
-      // server, which lacks the operator's write, so the row flickers back to its old value
-      // and then changes again. Sending first makes the refetch include their action.
-      add( const TaskListUnsentRetryRequested() );
-      add( const TaskListRefreshRequested() );
-    } );
+  /// Retries unsent writes, then refetches, on each edge to a usable network.
+  ///
+  /// The retry goes first. A refetch that lands before it repaints the row without the operator's write.
+  /// The row then flickers back to its old value and changes again.
+  /// Sending first makes the refetch include their action.
+  /// The trigger is connectivity-restored: this pane rides no WebSocket, so the focus
+  /// chat bloc's re-auth trigger does not carry over.
+  @override
+  void onNetworkRestored() {
+    add( const TaskListUnsentRetryRequested() );
+    add( const TaskListRefreshRequested() );
   }
 
   Future<void> _onRefresh(
@@ -303,13 +288,7 @@ class TaskListBloc extends Bloc<TaskListEvent, TaskListState>
         total      : page.total,
       ) );
     } on DioException catch ( e ) {
-      // A cancelled poll is the lifecycle rule working, not an error to paint; showing
-      // "request cancelled" on every exit would train users to ignore the error line.
-      if ( CancelToken.isCancel( e ) ) {
-        emit( state.copyWith( loading: false ) );
-        return;
-      }
-      emit( state.copyWith( loading: false, error: e.message ?? 'request failed' ) );
+      emit( state.copyWith( loading: false, error: fetchErrorLine( e ) ) );
     } on TaskListFetchException catch ( e ) {
       emit( state.copyWith( loading: false, error: e.message ) );
     }
@@ -458,12 +437,5 @@ class TaskListBloc extends Bloc<TaskListEvent, TaskListState>
     final next = Set<String>.from( state.collapsed );
     if ( !next.remove( event.groupLabel ) ) next.add( event.groupLabel );
     emit( state.copyWith( collapsed: next ) );
-  }
-
-  @override
-  Future<void> close() {
-    _connectivitySub?.cancel();
-    _connectivitySub = null;
-    return super.close();
   }
 }
