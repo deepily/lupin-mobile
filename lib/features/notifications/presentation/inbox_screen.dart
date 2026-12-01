@@ -6,6 +6,7 @@ import '../data/notification_models.dart';
 import '../domain/notification_bloc.dart';
 import '../domain/notification_event.dart';
 import '../domain/notification_state.dart';
+import "../../../shared/widgets/error_retry_view.dart";
 import 'conversation_screen.dart';
 import 'mute_sender_action.dart';
 import 'persona_badge.dart';
@@ -58,7 +59,7 @@ class _InboxScreenState extends State<InboxScreen> {
             return const Center( child: CircularProgressIndicator() );
           }
           if ( state is NotificationsError ) {
-            return _ErrorView( message: state.message, onRetry: _refresh );
+            return ErrorRetryView( message: state.message, onRetry: _refresh, showIcon: true );
           }
           if ( state is NotificationsInboxLoaded ) {
             if ( state.senders.isEmpty ) {
@@ -204,29 +205,4 @@ String _relativeTime( DateTime ts ) {
   if ( delta.inMinutes < 60 ) return "${delta.inMinutes}m ago";
   if ( delta.inHours   < 24 ) return "${delta.inHours}h ago";
   return "${delta.inDays}d ago";
-}
-
-class _ErrorView extends StatelessWidget {
-  final String        message;
-  final VoidCallback  onRetry;
-  const _ErrorView( { required this.message, required this.onRetry } );
-
-  @override
-  Widget build( BuildContext context ) {
-    return Center(
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          const Icon( Icons.error_outline, size: 48 ),
-          const SizedBox( height: 12 ),
-          Padding(
-            padding: const EdgeInsets.symmetric( horizontal: 24 ),
-            child: Text( message, textAlign: TextAlign.center ),
-          ),
-          const SizedBox( height: 12 ),
-          FilledButton.tonal( onPressed: onRetry, child: const Text( "Retry" ) ),
-        ],
-      ),
-    );
-  }
 }

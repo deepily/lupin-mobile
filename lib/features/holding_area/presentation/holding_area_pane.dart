@@ -7,6 +7,8 @@ import '../../fleet/data/task_verbs.dart';
 import '../../fleet/presentation/task_row.dart';
 import '../data/holding_area_models.dart';
 import '../domain/holding_area_bloc.dart';
+import "../../../shared/widgets/error_retry_view.dart";
+import "../../../shared/widgets/error_notice_banner.dart";
 import 'filer_group_header.dart';
 
 /// The Holding Area pane: held rows grouped by filing persona, folded until opened.
@@ -56,7 +58,13 @@ class _HoldingAreaPaneState extends State<HoldingAreaPane> {
   Widget build( BuildContext context ) {
     return BlocBuilder<HoldingAreaBloc, HoldingAreaState>(
       builder : ( context, state ) {
-        if ( state.error != null && state.groups.isEmpty ) return _error( context, state );
+        if ( state.error != null && state.groups.isEmpty ) {
+          return ErrorRetryView(
+            key     : const Key( TestKeys.holdingErrorView ),
+            message : state.error!,
+            onRetry : () => context.read<HoldingAreaBloc>().add( const HoldingAreaRefreshRequested() ),
+          );
+        }
         if ( state.groups.isEmpty && !state.loading ) return _empty( context );
 
         return RefreshIndicator(
@@ -68,9 +76,9 @@ class _HoldingAreaPaneState extends State<HoldingAreaPane> {
               // The batch notice is pinned above the rows rather than shown in a snackbar. A
               // partial batch describes the rows beneath it, and a snackbar would vanish
               // on a timer while those rows are still on screen.
-              if ( state.batchNotice != null ) _notice( context, state.batchNotice! ),
+              if ( state.batchNotice != null ) ErrorNoticeBanner( key: const Key( TestKeys.holdingNotice ), message: state.batchNotice! ),
               // An error with rows showing is a banner, so the rows it refers to stay visible.
-              if ( state.error != null ) _notice( context, state.error! ),
+              if ( state.error != null ) ErrorNoticeBanner( key: const Key( TestKeys.holdingNotice ), message: state.error! ),
               if ( state.incomplete ) _incompleteBanner( context, state ),
               for ( final group in state.groups ) ..._block( context, state, group ),
             ],
@@ -155,39 +163,6 @@ class _HoldingAreaPaneState extends State<HoldingAreaPane> {
       // cannot see.
       child : Text(
         'Showing part of the held set — ${state.total} rows held in total.',
-      ),
-    );
-  }
-
-  Widget _notice( BuildContext context, String text ) {
-    return Container(
-      key     : const Key( TestKeys.holdingNotice ),
-      padding : const EdgeInsets.all( 12 ),
-      color   : Theme.of( context ).colorScheme.errorContainer,
-      // A live region, so a screen reader announces the notice while focus is still on the
-      // button that was pressed.
-      child   : Semantics( liveRegion: true, child: Text( text ) ),
-    );
-  }
-
-  Widget _error( BuildContext context, HoldingAreaState state ) {
-    return Center(
-      key   : const Key( TestKeys.holdingErrorView ),
-      child : Padding(
-        padding : const EdgeInsets.all( 24 ),
-        child   : Column(
-          mainAxisSize : MainAxisSize.min,
-          children : [
-            Text( state.error!, textAlign: TextAlign.center ),
-            const SizedBox( height: 16 ),
-            FilledButton(
-              onPressed : () => context
-                  .read<HoldingAreaBloc>()
-                  .add( const HoldingAreaRefreshRequested() ),
-              child : const Text( 'Retry' ),
-            ),
-          ],
-        ),
       ),
     );
   }

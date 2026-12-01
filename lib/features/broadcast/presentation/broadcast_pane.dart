@@ -7,6 +7,7 @@ import '../../notifications/presentation/persona_badge.dart';
 import '../data/broadcast_models.dart';
 import '../domain/broadcast_bloc.dart';
 import '../../../core/utils/json_fields.dart';
+import "../../../shared/widgets/error_notice_banner.dart";
 
 /// Say something to the whole fleet at once.
 ///
@@ -72,9 +73,17 @@ class _BroadcastPaneState extends State<BroadcastPane> {
             _disabledReason( context, state ),
             if ( state.micError != null ) _micError( context, state ),
             if ( state.sendError != null )
-              _notice( context, state.sendError! ),
+              ErrorNoticeBanner(
+                key     : const Key( TestKeys.broadcastNotice ),
+                margin  : const EdgeInsets.only( top: 12 ),
+                message : state.sendError!,
+              ),
             if ( state.rateLimitedForSeconds != null )
-              _notice( context, _rateLimitText( state.rateLimitedForSeconds! ) ),
+              ErrorNoticeBanner(
+                key     : const Key( TestKeys.broadcastNotice ),
+                margin  : const EdgeInsets.only( top: 12 ),
+                message : _rateLimitText( state.rateLimitedForSeconds! ),
+              ),
             if ( state.hasBody ) ..._preview( context, state ),
             if ( state.aggregate != null ) ..._tally( context, state.aggregate! ),
             if ( state.historyLoaded ) ..._history( context, state ),
@@ -329,16 +338,6 @@ class _BroadcastPaneState extends State<BroadcastPane> {
           style : TextStyle( color: Theme.of( context ).colorScheme.error ),
         ),
       ),
-    );
-  }
-
-  Widget _notice( BuildContext context, String text ) {
-    return Container(
-      key     : const Key( TestKeys.broadcastNotice ),
-      margin  : const EdgeInsets.only( top: 12 ),
-      padding : const EdgeInsets.all( 12 ),
-      color   : Theme.of( context ).colorScheme.errorContainer,
-      child   : Semantics( liveRegion: true, child: Text( text ) ),
     );
   }
 
