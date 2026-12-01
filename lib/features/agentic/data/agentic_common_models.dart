@@ -1,7 +1,7 @@
 /// Shared response and error types for the agentic job submission endpoints.
 ///
 /// Every submit endpoint returns the same job id, queue position and status.
-/// Only the test-fix-expediter resume call has extra fields, so it has its own class.
+/// The test-fix-expediter resume call answers with the queue's [ResumeCheckpointResponse].
 library;
 
 import '../../queue/data/queue_models.dart';
@@ -87,47 +87,6 @@ class AgenticSubmitResponse {
         jobId         : j[ 'job_id' ]          as String,
         queuePosition : ( j[ 'queue_position' ] as int? ) ?? 0,
         message       : asOrNull<String>( j[ 'message' ] ),
-      );
-}
-
-// ─────────────────────────────────────────────
-// TFE resume response (distinct — extra fields)
-// ─────────────────────────────────────────────
-
-/// Response from POST /api/test-fix-expediter/resume-from.
-class TfeResumeResponse {
-  /// Outcome the server reported, `resumed` by default.
-  final String  status;
-  /// Id of the new job that continues the work.
-  final String  resumedJobId;
-  /// Id of the job that was resumed.
-  final String  originalJobId;
-  /// Phase the new job restarts from; null when the server gave none.
-  final int?    resumeFromPhase;
-  /// Name of the restart phase; null when the server gave none.
-  final String? phaseName;
-  /// How many times the original job has been resumed.
-  final int     resumeCount;
-
-  /// Creates a response from its parts.
-  const TfeResumeResponse( {
-    required this.status,
-    required this.resumedJobId,
-    required this.originalJobId,
-    this.resumeFromPhase,
-    this.phaseName,
-    this.resumeCount = 1,
-  } );
-
-  /// Builds a response from the resume endpoint's JSON body.
-  factory TfeResumeResponse.fromJson( Map<String, dynamic> j ) =>
-      TfeResumeResponse(
-        status          : ( j[ 'status' ] as String? ) ?? 'resumed',
-        resumedJobId    : j[ 'resumed_job_id' ]    as String,
-        originalJobId   : j[ 'original_job_id' ]   as String,
-        resumeFromPhase : j[ 'resume_from_phase' ]  as int?,
-        phaseName       : asOrNull<String>( j[ 'phase_name' ] ),
-        resumeCount     : ( j[ 'resume_count' ] as int? ) ?? 1,
       );
 }
 

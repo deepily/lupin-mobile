@@ -966,7 +966,10 @@ class MessageDeliveredResponse {
       );
 }
 
-/// Response from `POST /api/jobs/{id_hash}/resume-from-checkpoint`.
+/// Response from either resume call: a queue checkpoint or a test-fix-expediter job.
+///
+/// The routes are `POST /api/jobs/{id_hash}/resume-from-checkpoint` and
+/// `POST /api/test-fix-expediter/resume-from`.
 class ResumeCheckpointResponse {
   /// Outcome reported by the server.
   final String  status;
@@ -996,10 +999,15 @@ class ResumeCheckpointResponse {
     this.resumeCount = 1,
   } );
 
-  /// Parses the wire JSON; the status and both job ids are required.
-  factory ResumeCheckpointResponse.fromJson( Map<String, dynamic> j ) =>
+  /// Parses the wire JSON; both job ids are required.
+  ///
+  /// Requires:
+  ///   - `status` is present, unless [statusIfMissing] gives the word to use instead
+  factory ResumeCheckpointResponse.fromJson( Map<String, dynamic> j, { String? statusIfMissing } ) =>
       ResumeCheckpointResponse(
-        status          : j[ 'status' ]          as String,
+        status          : statusIfMissing == null
+            ? j[ 'status' ] as String
+            : ( j[ 'status' ] as String? ) ?? statusIfMissing,
         resumedJobId    : j[ 'resumed_job_id' ]  as String,
         originalJobId   : j[ 'original_job_id' ] as String,
         resumeFromPhase : j[ 'resume_from_phase' ] as int?,

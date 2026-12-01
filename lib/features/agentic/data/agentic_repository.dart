@@ -140,13 +140,13 @@ class AgenticRepository {
   /// Resumes a test-fix-expediter job from a job id, plan file or description.
   ///
   /// Raises [AgenticApiException] when the request fails.
-  Future<TfeResumeResponse> resumeTestFixExpediter( TfeResumeFromRequest req ) async {
+  Future<ResumeCheckpointResponse> resumeTestFixExpediter( TfeResumeFromRequest req ) async {
     try {
       final res = await _dio.post<Map<String, dynamic>>(
         '/api/test-fix-expediter/resume-from',
         data: req.toJson(),
       );
-      return TfeResumeResponse.fromJson( res.data! );
+      return ResumeCheckpointResponse.fromJson( res.data!, statusIfMissing: 'resumed' );
     } on DioException catch ( e ) {
       throw _err( e, 'resumeTestFixExpediter failed' );
     }
