@@ -71,7 +71,7 @@ class _BroadcastPaneState extends State<BroadcastPane> {
             const SizedBox( height: 8 ),
             _composeRow( context, state ),
             _disabledReason( context, state ),
-            if ( state.micError != null ) _micError( context, state ),
+            if ( state.micError != null ) _errorLine( context, state.micError!, const Key( TestKeys.broadcastMicError ) ),
             if ( state.sendError != null )
               ErrorNoticeBanner(
                 key     : const Key( TestKeys.broadcastNotice ),
@@ -217,15 +217,16 @@ class _BroadcastPaneState extends State<BroadcastPane> {
     final reason = state.disabledReason;
     if ( reason == null ) return const SizedBox.shrink();
 
+    return _errorLine( context, reason, const Key( TestKeys.broadcastDisabledReason ) );
+  }
+
+  // One announced line in the error colour, used for the disabled reason and the mic error.
+  Widget _errorLine( BuildContext context, String text, Key key ) {
     return Padding(
       padding : const EdgeInsets.only( top: 6 ),
       child   : Semantics(
         liveRegion : true,
-        child : Text(
-          reason,
-          key   : const Key( TestKeys.broadcastDisabledReason ),
-          style : TextStyle( color: Theme.of( context ).colorScheme.error ),
-        ),
+        child      : Text( text, key: key, style: TextStyle( color: Theme.of( context ).colorScheme.error ) ),
       ),
     );
   }
@@ -325,20 +326,6 @@ class _BroadcastPaneState extends State<BroadcastPane> {
     final hh  = ts.hour.toString().padLeft( 2, '0' );
     final mm  = ts.minute.toString().padLeft( 2, '0' );
     return '$who · $hh:$mm';
-  }
-
-  Widget _micError( BuildContext context, BroadcastState state ) {
-    return Padding(
-      padding : const EdgeInsets.only( top: 6 ),
-      child   : Semantics(
-        liveRegion : true,
-        child      : Text(
-          state.micError!,
-          key   : const Key( TestKeys.broadcastMicError ),
-          style : TextStyle( color: Theme.of( context ).colorScheme.error ),
-        ),
-      ),
-    );
   }
 
   String _rateLimitText( int seconds ) => seconds > 0

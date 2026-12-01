@@ -2,6 +2,8 @@ import "package:flutter/material.dart";
 import "package:flutter_test/flutter_test.dart";
 import "package:lupin_mobile/shared/widgets/error_notice_banner.dart";
 import "package:lupin_mobile/shared/widgets/error_retry_view.dart";
+import "package:lupin_mobile/shared/widgets/refreshable_empty_state.dart";
+import "package:lupin_mobile/shared/widgets/section_header_row.dart";
 
 Future<void> _pump( WidgetTester tester, Widget child ) =>
     tester.pumpWidget( MaterialApp( home: Scaffold( body: child ) ) );
@@ -32,5 +34,24 @@ void main() {
       matchesSemantics( label: "refused", isLiveRegion: true ),
     );
     semantics.dispose();
+  } );
+
+  testWidgets( "RefreshableEmptyState refreshes when pulled down", ( tester ) async {
+    var pulls = 0;
+    await _pump( tester, RefreshableEmptyState( message: "nothing", onRefresh: () async => pulls++ ) );
+
+    await tester.fling( find.text( "nothing" ), const Offset( 0, 300 ), 1000 );
+    await tester.pumpAndSettle();
+    expect( pulls, 1 );
+  } );
+
+  testWidgets( "SectionHeaderRow shows the count only when given one", ( tester ) async {
+    await _pump( tester, const Column( children: [
+      SectionHeaderRow( icon: Icons.domain, iconSize: 18, title: "swe" ),
+      SectionHeaderRow( icon: Icons.calendar_today, iconSize: 14, title: "today", count: 3 ),
+    ] ) );
+
+    expect( find.text( "(3)" ), findsOneWidget );
+    expect( find.textContaining( "(" ), findsOneWidget );
   } );
 }
