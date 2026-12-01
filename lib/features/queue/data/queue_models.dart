@@ -395,6 +395,24 @@ class AskResponse {
     timingsMs     : asOrNull<Map<String, dynamic>>( j[ 'timings_ms' ] ) ?? const {},
     error         : asOrNull<String>( j[ 'error' ] ),
   );
+
+  /// The id of the job this answer created, or throws [toError] with the server's reason.
+  ///
+  /// The Claude Code, agentic-form and queue-push submits share this check,
+  /// so "Job queued" can never show without an id on any of them.
+  ///
+  /// Ensures:
+  ///   - returns the job id when there is one and the status is `waiting` or `done`
+  ///
+  /// Raises:
+  ///   - `toError( "Missing: a, b" )` when the status is `needs_input`
+  ///   - otherwise `toError` with the server's error, else its answer, else a "No job was created" line
+  String requireJob( Object Function( String reason ) toError ) {
+    final id = jobId;
+    if ( id != null && id.isNotEmpty && ( status == 'waiting' || status == 'done' ) ) return id;
+    if ( status == 'needs_input' ) throw toError( 'Missing: ${argsMissing.join( ", " )}' );
+    throw toError( error ?? answer ?? 'No job was created ($path/$status: $routeReason)' );
+  }
 }
 
 // ─────────────────────────────────────────────

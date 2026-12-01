@@ -63,20 +63,11 @@ class AgenticSubmitResponse {
   /// A long job returns status `waiting` with a job id, which counts as success.
   /// Any body that produced no job throws an [AgenticApiException] carrying the server's words.
   factory AgenticSubmitResponse.fromAsk( AskResponse ask ) {
-    final jobId = ask.jobId;
-    if ( jobId != null && jobId.isNotEmpty && ( ask.status == 'waiting' || ask.status == 'done' ) ) {
-      return AgenticSubmitResponse(
-        status        : ask.status,
-        jobId         : jobId,
-        queuePosition : 0,            // /api/v2/submit reports no queue position
-        message       : ask.answer,
-      );
-    }
-    if ( ask.status == 'needs_input' ) {
-      throw AgenticApiException( 'Missing: ${ask.argsMissing.join( ", " )}' );
-    }
-    throw AgenticApiException(
-      ask.error ?? ask.answer ?? 'No job was created (${ask.path}/${ask.status}: ${ask.routeReason})',
+    return AgenticSubmitResponse(
+      status        : ask.status,
+      jobId         : ask.requireJob( AgenticApiException.new ),
+      queuePosition : 0,            // /api/v2/submit reports no queue position
+      message       : ask.answer,
     );
   }
 

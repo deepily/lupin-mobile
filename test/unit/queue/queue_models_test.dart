@@ -3,6 +3,43 @@ import 'package:lupin_mobile/features/queue/data/queue_models.dart';
 
 void main() {
   _acS15();
+  // Row d7d47eb3, finding d-23cf7c71a7: the three submit paths share this one check.
+  group( 'AskResponse.requireJob', () {
+    AskResponse ask( Map<String, dynamic> extra ) =>
+        AskResponse.fromJson( { 'path': 'agent', 'status': 'waiting', ...extra } );
+
+    test( 'returns the id for a waiting or done answer with a job id', () {
+      expect( ask( { 'job_id': 'j-1' } ).requireJob( QueueApiException.new ), 'j-1' );
+      expect( ask( { 'job_id': 'j-2', 'status': 'done' } ).requireJob( QueueApiException.new ), 'j-2' );
+    } );
+
+    test( 'needs_input throws the caller\'s exception naming the missing args', () {
+      expect(
+        () => ask( { 'status': 'needs_input', 'args_missing': [ 'repo', 'branch' ] } ).requireJob( QueueApiException.new ),
+        throwsA( isA<QueueApiException>().having( ( e ) => e.message, 'message', 'Missing: repo, branch' ) ),
+      );
+    } );
+
+    test( 'a waiting answer with no id or an empty id is not a job', () {
+      for ( final extra in [ <String, dynamic>{}, { 'job_id': '' } ] ) {
+        expect(
+          () => ask( { 'route_reason': 'low score', ...extra } ).requireJob( QueueApiException.new ),
+          throwsA( isA<QueueApiException>().having( ( e ) => e.message, 'message', 'No job was created (agent/waiting: low score)' ) ),
+        );
+      }
+    } );
+
+    test( 'a failed answer with a job id still throws, with the server error first, then its answer', () {
+      expect(
+        () => ask( { 'status': 'failed', 'job_id': 'j-3', 'error': 'boom', 'answer': 'sorry' } ).requireJob( QueueApiException.new ),
+        throwsA( isA<QueueApiException>().having( ( e ) => e.message, 'message', 'boom' ) ),
+      );
+      expect(
+        () => ask( { 'status': 'receptionist', 'answer': 'Hello' } ).requireJob( QueueApiException.new ),
+        throwsA( isA<QueueApiException>().having( ( e ) => e.message, 'message', 'Hello' ) ),
+      );
+    } );
+  } );
   group( 'AskRequest.toJson', () {
     test( 'maps fields to snake_case with speak/interactive defaults true', () {
       const r = AskRequest( question: 'q1', websocketId: 'ws-1' );

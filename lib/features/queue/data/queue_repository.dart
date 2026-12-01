@@ -211,13 +211,7 @@ class QueueRepository {
     try {
       final res = await _dio.post<Map<String, dynamic>>( '/api/v2/submit', data: req.toSubmitRequest().toJson() );
       final ask = AskResponse.fromJson( res.data! );
-      if ( ask.jobId == null || ask.jobId!.isEmpty || !( ask.status == 'waiting' || ask.status == 'done' ) ) {
-        throw QueueApiException(
-          ask.status == 'needs_input'
-              ? 'Missing: ${ask.argsMissing.join( ", " )}'
-              : ( ask.error ?? ask.answer ?? 'No job was created (${ask.path}/${ask.status}: ${ask.routeReason})' ),
-        );
-      }
+      ask.requireJob( QueueApiException.new );
       return PushJobResponse.fromAsk( ask, websocketId: req.websocketId );
     } on DioException catch ( e ) {
       throw _err( e, 'push-agentic failed' );
