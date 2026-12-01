@@ -37,4 +37,4 @@ pins:
 - Don't throw from an interceptor. A throw inside the handler returns `ErrorHandlingResult( handled: false )`.
 
 ## Invariants
-- `handleError` never throws. Only the settings store builds one of these errors today (`ValidationError`), and no file outside the handler calls `handleError`.
+- `handleError` never throws. No file outside the handler builds one of these errors or calls `handleError` today.

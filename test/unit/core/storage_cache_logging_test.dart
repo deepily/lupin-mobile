@@ -1,4 +1,4 @@
-// StorageManager and CacheManager failure paths log through the
+// StorageManager failure paths log through the
 // app Logger. The five StorageManager file operations the log file destination
 // itself calls must NOT log, or a failing disk would feed itself.
 
@@ -7,12 +7,9 @@ import 'dart:io';
 
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:lupin_mobile/core/cache/cache_manager.dart';
-import 'package:lupin_mobile/core/cache/cache_policy.dart';
 import 'package:lupin_mobile/core/logging/logger.dart';
 import 'package:lupin_mobile/core/storage/storage_manager.dart';
 import 'package:shared_preferences/shared_preferences.dart';
-import '../_helpers/drain_event_loop.dart';
 
 class _Capture implements LogDestination {
   final List<LogEntry> entries = [];
@@ -23,8 +20,6 @@ class _Capture implements LogDestination {
   @override
   Future<void> flush() async {}
 }
-
-Future<void> settle() => drainEventLoop();
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
@@ -124,56 +119,6 @@ void main() {
       await expectLater( storage.renameFile( "to_rename.txt", "occupied" ), throwsA( isA<FileSystemException>() ) );
 
       expect( entriesFor( "StorageManager" ), isEmpty );
-    } );
-  } );
-
-  group( "CacheManager", () {
-    Map<String, dynamic> toJson( Map<String, dynamic> v ) => v;
-    Map<String, dynamic> fromJson( Map<String, dynamic> j ) => j;
-
-    CacheManager<Map<String, dynamic>> build( String cacheKey ) => CacheManager<Map<String, dynamic>>(
-          cacheKey: cacheKey,
-          toJson  : toJson,
-          fromJson: fromJson,
-          policy  : const CachePolicy( enableAutoCleanup: false ),
-          storage : storage,
-        );
-
-    const badEntry = {
-      "key"       : "k1",
-      "value"     : <String, dynamic>{},
-      "created_at": "alice@example.com",
-    };
-
-    test( "a corrupt entry in storage on get: error entry, tag CacheManager, treated as a miss", () async {
-      final cache = build( "cache_get" );
-      await settle();
-      await storage.setJson( "cache_get_k1", badEntry );
-
-      expect( await cache.get( "k1" ), isNull );
-
-      final found = entriesFor( "CacheManager" ).where( ( e ) => e.level == LogLevel.error );
-      expect( found, hasLength( 1 ) );
-      expect( found.single.message, "Error loading entry from storage" );
-      expect( found.single.stackTrace, isNotNull );
-      expect( found.single.context!.metadata![ "storageKey" ], "cache_get_k1" );
-      expect( jsonEncode( found.single.toJson() ), isNot( contains( "alice@example.com" ) ) );
-      cache.dispose();
-    } );
-
-    test( "a corrupt entry on start-up load: error entry, tag CacheManager", () async {
-      await storage.setJson( "cache_boot_k1", badEntry );
-
-      final cache = build( "cache_boot" );
-      await settle();
-
-      final found = entriesFor( "CacheManager" ).where( ( e ) => e.level == LogLevel.error );
-      expect( found, hasLength( 1 ) );
-      expect( found.single.message, "Error loading cached entry" );
-      expect( found.single.stackTrace, isNotNull );
-      expect( found.single.context!.metadata![ "cacheKey" ], "cache_boot" );
-      expect( jsonEncode( found.single.toJson() ), isNot( contains( "alice@example.com" ) ) );
-      cache.dispose();
     } );
   } );
 }

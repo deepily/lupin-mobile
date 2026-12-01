@@ -2,9 +2,6 @@
 capability: offline-queue
 pin_algorithm: py3.13.x6a05a1/dart-analyzer-parseString/7.7.1
 pins:
-  - lupin-mobile:lib.core.cache.offline_manager.OfflineManager@1cfb96d19f
-  - lupin-mobile:lib.core.cache.offline_manager.OfflineEvent@26c227dbb0
-  - lupin-mobile:lib.core.cache.offline_manager.OfflineStatusEvent@c86112434e
   - lupin-mobile:lib.services.network.network_connectivity_service.NetworkConnectivityService@9945d00a15
   - lupin-mobile:lib.services.network.network_connectivity_service.NetworkState@d017df0aae
   - lupin-mobile:lib.services.network.network_connectivity_service.shouldRetryOnNetworkEdge@3be321f976
@@ -13,10 +10,9 @@ pins:
 ---
 # Offline state and connectivity
 
-`NetworkConnectivityService` is the app's one source of connectivity, and `OfflineManager` reads its online flag from it. The app keeps no queue of requests made while offline and has no manual offline switch. See [[http-client]] and [[ws-connection]].
+`NetworkConnectivityService` is the app's one source of connectivity. The app keeps no queue of requests made while offline and has no manual offline switch. See [[http-client]] and [[ws-connection]].
 
 ## What it does
-- `OfflineManager` follows `networkStateStream` and emits an `OfflineStatusEvent` on each edge. Only `disconnected` counts as offline.
 - `NetworkConnectivityService` is a singleton. A network interface counts as `connected` only when `GET /health` answers 200 within 5 seconds, otherwise `limited`. After the service closes, a late result is dropped, not emitted.
 - It tests latency every 2 minutes and checks connectivity every 30 seconds. `pauseMonitoring` stops both timers while the app is in the background.
 - `getConnectionStrategy` maps a `ConnectionQuality` to a `WebSocketConnectionStrategy`: reconnect delay 1 second when excellent, up to 30 seconds when offline or unknown.

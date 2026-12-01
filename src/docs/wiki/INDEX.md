@@ -8,10 +8,8 @@ Rick approved the names. Drafted from the symbol index of `lupin-mobile` at gene
 
 - [[app-bootstrap-and-di]] — start-up order, the service locator, the root widget and the build stamp. `main.dart`, `app.dart`, `core/app_initialization.dart`, `core/di`, `core/build_info.dart`
   - [[home-screen]] — The home grid, its card order and the app-bar actions. `features/home`
-- [[settings-store]] — typed settings definitions, validation and change events. `core/settings`
-- [[local-caches]] — the generic cache, its policy and eviction, and key-value storage. `core/cache`, `core/storage`
-- [[local-caches-events]] — the one `CacheEvent` family: what `CacheManager` emits. `core/cache/cache_manager.dart`
-- [[offline-queue]] — whether the device is online, and what happens to a request when it is not. `core/cache/offline_manager.dart`, `services/network/network_connectivity_service.dart`
+- [[local-caches]] — key-value and file storage. `core/storage`
+- [[offline-queue]] — whether the device is online, and what happens to a request when it is not. `services/network/network_connectivity_service.dart`
 - [[error-handling-and-recovery]] — typed app errors, recovery strategies and the global error handler. `core/error_handling`
 - [[logging-and-redaction]] — the leveled logger, its console, file and remote sinks, and secret redaction. `core/logging`
 - [[http-client]] — the HTTP layer and the auth interceptor. `services/network`, `services/auth/auth_interceptor.dart`

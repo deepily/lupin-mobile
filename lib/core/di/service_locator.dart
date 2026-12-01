@@ -5,7 +5,6 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 // Core
 import '../storage/storage_manager.dart';
-import '../cache/cache_exports.dart';
 
 // Services
 import '../../services/network/http_service.dart';
@@ -117,9 +116,6 @@ import '../../features/quick_ask/domain/quick_ask_bloc.dart';
 // repository, use-case and enhanced-service files are deleted from lib/.
 // Voice reply uses the ASR and streaming TTS services registered in this file.
 // If voice or TTS needs more than they offer, add new code and register it here.
-
-// Settings
-import '../settings/settings_manager.dart';
 
 /// Centralized service locator providing dependency injection and lifecycle management.
 /// 
@@ -324,14 +320,6 @@ class ServiceLocator {
     // Storage Manager
     final storageManager = await StorageManager.getInstance();
     _getIt.registerSingleton<StorageManager>(storageManager);
-
-    // Offline Manager
-    final offlineManager = await OfflineManager.getInstance();
-    _getIt.registerSingleton<OfflineManager>(offlineManager);
-
-    // Settings Manager
-    final settingsManager = await SettingsManager.getInstance();
-    _getIt.registerSingleton<SettingsManager>(settingsManager);
 
     // Server context (Dev ↔ Test) — loaded from bundled asset,
     // updates AppConstants.apiBaseUrl / wsBaseUrl before Dio is configured.
@@ -787,7 +775,6 @@ class ServiceLocator {
     // Core services
     services['SharedPreferences'] = _getIt.isRegistered<SharedPreferences>() ? 'Registered' : 'Not registered';
     services['StorageManager'] = _getIt.isRegistered<StorageManager>() ? 'Registered' : 'Not registered';
-    services['OfflineManager'] = _getIt.isRegistered<OfflineManager>() ? 'Registered' : 'Not registered';
     services['Dio'] = _getIt.isRegistered<Dio>() ? 'Registered' : 'Not registered';
     
     // Network services
@@ -802,9 +789,6 @@ class ServiceLocator {
 extension ServiceLocatorExtensions on ServiceLocator {
   /// Get StorageManager
   static StorageManager get storageManager => ServiceLocator.get<StorageManager>();
-  
-  /// Get OfflineManager
-  static OfflineManager get offlineManager => ServiceLocator.get<OfflineManager>();
   
   /// Get WebSocket Service
   static WebSocketService get webSocketService => ServiceLocator.get<WebSocketService>();
