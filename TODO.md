@@ -1,6 +1,23 @@
 # TODO
 
-## Resume here: 2026-11-16 close (Tiffany)
+## Resume here: 2026-11-30 close (Tiffany)
+
+The working branch is `wip-v0.2.3-2026.11.04-tracking-lupin` at the 30 Nov merges (`6b310d7`, `dfcaab1`, `8a88bd7`). Rick says no merge to main yet. Owed work is in the store.
+
+- [ ] 1 Dec at 11:15: check the mobile librarian's first cron run (10:47) wrote an ok line. Then rerun the index check on the mobile row's own index (row `05b42b24`).
+- [ ] The 12 remaining duplicate folds, plus a reuse check on the new shared widgets (row `d7d47eb3`).
+- [ ] Triage each day's new duplicate-check rows while the initial full pass runs (2,170 left, done about 3 Dec).
+- [ ] Housekeeping: the abandoned branch `author/clayton-dupfold-2026.11.30` and its kept worktree `seat-cc-author-tiffany-2` duplicate merged work; delete both. Also the older merged worktrees and `718a205`.
+
+### Decisions Log — 2026-11-30 (session `1b490ab0`, Tiffany)
+
+- Rick: start the code-reuse work with the mobile app as the trial repo (voice).
+- Rick: tonight, "Both, with a helper": duplicate triage plus the scheduled-jobs section (card answer). This replaces his "later in the week".
+- Tiffany: the scheduled-jobs feature is a screen, not an accordion, because the row says to model it on fleet_status.
+- Tiffany: the live admin flip is Rick's first phone check; Mr. Radio agreed.
+- Rick: no PR and no merge to main tonight; no freeze (relayed by Mr. Radio).
+
+## Earlier: 2026-11-16 close (Tiffany)
 
 The working branch is `wip-v0.2.3-2026.11.04-tracking-lupin`, which is ready for the PR to main tomorrow morning. Owed work is in the store.
 

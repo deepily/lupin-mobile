@@ -15,6 +15,22 @@ Most recent entries (2026-10-09 onward) are retained below.
 
 ---
 
+## 2026.11.30 | Session `1b490ab0` (Tiffany): mobile app joins code health, scheduled-jobs screen, first duplicate triage
+
+Rick asked for this by voice: the mobile app is the trial repo for extending code-reuse checking beyond Lupin. Skeleton crew was off, so three author seats were spawned (John twice, Clayton) and three read-only reader subagents were used.
+
+- **Onboarding the mobile app to code health** (row `05b42b24`, step 8 of 10, Cheech's plan):
+  - Step 2, the index check, passed: nothing was indexed outside R8, and the 7 tracked files the index lacks hold no definitions. The command is `projects-data/lupin/2026.11.29-code-health-crew-briefs/w1-8-step2-index-check.py`; Cheech committed the result into the plan.
+  - Rick installed the cron lines at 19:16 and switched both mobile jobs on. The duplicate check's first cron run at 19:30 judged 807 definitions, with 2,170 left (zero expected by 3 Dec).
+  - The row is blocked on the librarian's first cron run (1 Dec 10:47), with a chase at 11:15.
+- **First duplicate triage** (rows `b4df0e90` and `d4f56e9a`, done): 126 findings ruled: 7 duplicate, 22 extend and 97 distinct, mostly Flutter boilerplate. Each ruling is a verdict line in `verdicts.jsonl`. Cheech added the counts to row `f25c661d` as evidence for the Dart candidate stage.
+- **Scheduled Jobs screen** (row `e8e21514`, done; Rick chose "Both, with a helper"): John built it and it was merged at `6b310d7`. It is its own screen with admin-only flips and the live change event. A live check was not possible without Rick's admin login; the field names and event shape were checked against the server code instead.
+- **Offline bug** (row `1463c708`, done): Clayton showed both problems were unreachable and removed the code. The connectivity fold fixed a real null crash on a fresh install. Merged at `dfcaab1`.
+- **Duplicate cleanup** (row `d7d47eb3`, open): John folded 16 of 28 items, merged at `8a88bd7`. 12 carry to tomorrow, plus a reuse check on the new shared widgets.
+- **APK** rebuilt three times, most recently at `8a88bd7` (2026.11.30 build 3, with FCM).
+- **Mishap**: one shared spawn brief with seat 1 and seat 2 sections sent both seats to the cleanup. Clayton's three duplicate commits on `author/clayton-dupfold-2026.11.30` were not merged, and his worktree is kept until the janitor sweeps it. From now on each seat gets a brief of its own.
+- **New held row**: `f03debe2` (P5), to remove the unused cache and settings layer.
+
 ## 2026.11.16 | Session `34977a92` (Tiffany): ready for the PR to main
 
 The work came from Rick's broadcast `e499b960`, which asked what blocks a PR to main tomorrow morning. Skeleton crew was off, but no seats were spawned and no code changed.
