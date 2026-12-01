@@ -1,7 +1,5 @@
 import 'dart:async';
-import 'package:connectivity_plus/connectivity_plus.dart';
-import '../logging/error_summary.dart';
-import '../logging/logger.dart';
+import '../../services/network/network_connectivity_service.dart';
 import '../storage/storage_manager.dart';
 import 'cache_manager.dart';
 import 'cache_policy.dart';
@@ -10,18 +8,15 @@ import 'cache_policy.dart';
 class OfflineManager {
   static OfflineManager? _instance;
   final StorageManager _storage;
-  final Connectivity _connectivity = Connectivity();
   final Map<String, CacheManager> _cacheManagers = {};
   
-  late StreamSubscription _connectivitySubscription;
+  late final StreamSubscription<NetworkState> _networkSubscription;
   final StreamController<OfflineEvent> _eventController = StreamController<OfflineEvent>.broadcast();
   
   bool _isOnline = true;
-  final Set<String> _queuedRequests = {};
-  final Map<String, dynamic> _requestQueue = {};
 
   OfflineManager._(this._storage) {
-    _initialize();
+    _followNetwork();
   }
 
   /// Get singleton instance
@@ -33,19 +28,13 @@ class OfflineManager {
     return _instance!;
   }
 
-  /// Initialize offline manager
-  Future<void> _initialize() async {
-    // Load offline state
-    await _loadOfflineState();
-    
-    // Setup connectivity monitoring
-    _connectivitySubscription = _connectivity.onConnectivityChanged.listen(
-      (ConnectivityResult result) => _onConnectivityChanged([result]),
-    );
-    
-    // Check initial connectivity
-    final result = await _connectivity.checkConnectivity();
-    _onConnectivityChanged([result]);
+  /// Follows [NetworkConnectivityService], the app's one source of connectivity.
+  ///
+  /// The current state is read first, because the stream does not replay it.
+  void _followNetwork() {
+    final network = NetworkConnectivityService();
+    _isOnline            = _hasInterface( network.currentState );
+    _networkSubscription = network.networkStateStream.listen( _onNetworkState );
   }
 
   /// Check if device is online
@@ -117,76 +106,6 @@ class OfflineManager {
     return await cacheManager.get(itemKey);
   }
 
-  /// Queue request for when online
-  Future<void> queueRequest(String requestKey, Map<String, dynamic> requestData) async {
-    _queuedRequests.add(requestKey);
-    _requestQueue[requestKey] = {
-      'data': requestData,
-      'timestamp': DateTime.now().toIso8601String(),
-    };
-    
-    // Persist queue
-    await _storage.setJson('offline_queue', _requestQueue);
-    
-    _eventController.add(OfflineQueueEvent(requestKey, true));
-  }
-
-  /// Remove request from queue
-  Future<void> removeFromQueue(String requestKey) async {
-    _queuedRequests.remove(requestKey);
-    _requestQueue.remove(requestKey);
-    
-    // Persist queue
-    await _storage.setJson('offline_queue', _requestQueue);
-    
-    _eventController.add(OfflineQueueEvent(requestKey, false));
-  }
-
-  /// Get queued requests
-  List<QueuedRequest> getQueuedRequests() {
-    return _requestQueue.entries.map((entry) {
-      final data = entry.value;
-      return QueuedRequest(
-        key: entry.key,
-        data: data['data'],
-        timestamp: DateTime.parse(data['timestamp']),
-      );
-    }).toList();
-  }
-
-  /// Process queued requests (call when online)
-  Future<void> processQueuedRequests() async {
-    if (!_isOnline) return;
-    
-    final requests = getQueuedRequests();
-    
-    for (final request in requests) {
-      try {
-        // Process request (this would be implemented by the caller)
-        _eventController.add(OfflineRequestProcessedEvent(request.key, true));
-        await removeFromQueue(request.key);
-      } catch (e, st) {
-        // The request key holds the path, query and body of the request, so it stays out of the log.
-        Logger.error( 'Error processing queued request', tag: 'OfflineManager', error: describeFailure( e ), stackTrace: st );
-        _eventController.add(OfflineRequestProcessedEvent(request.key, false));
-      }
-    }
-  }
-
-  /// Enable offline mode manually
-  Future<void> enableOfflineMode() async {
-    _isOnline = false;
-    await _storage.setBool('offline_mode', true);
-    _eventController.add(OfflineStatusEvent(false));
-  }
-
-  /// Disable offline mode manually
-  Future<void> disableOfflineMode() async {
-    _isOnline = true;
-    await _storage.setBool('offline_mode', false);
-    _eventController.add(OfflineStatusEvent(true));
-  }
-
   /// Get offline statistics
   Future<OfflineStats> getOfflineStats() async {
     int totalCachedItems = 0;
@@ -202,7 +121,6 @@ class OfflineManager {
     
     return OfflineStats(
       isOnline: _isOnline,
-      queuedRequestCount: _queuedRequests.length,
       totalCachedItems: totalCachedItems,
       totalCacheSize: totalCacheSize,
       cacheManagerStats: cacheManagerStats,
@@ -216,11 +134,6 @@ class OfflineManager {
       await cacheManager.clear();
     }
     
-    // Clear request queue
-    _queuedRequests.clear();
-    _requestQueue.clear();
-    await _storage.remove('offline_queue');
-    
     _eventController.add(OfflineClearEvent());
   }
 
@@ -229,7 +142,7 @@ class OfflineManager {
 
   /// Dispose resources
   void dispose() {
-    _connectivitySubscription.cancel();
+    _networkSubscription.cancel();
     _eventController.close();
     
     for (final cacheManager in _cacheManagers.values) {
@@ -240,64 +153,23 @@ class OfflineManager {
 
   // Private methods
 
-  Future<void> _loadOfflineState() async {
-    // Load manual offline mode setting
-    final manualOfflineMode = _storage.getBool('offline_mode') ?? false;
-    if (manualOfflineMode) {
-      _isOnline = false;
-    }
-    
-    // Load request queue
-    final queueData = _storage.getJson('offline_queue');
-    if (queueData != null) {
-      _requestQueue.addAll(queueData.cast<String, dynamic>());
-      _queuedRequests.addAll(_requestQueue.keys);
-    }
+  /// True unless the device has no network interface at all.
+  ///
+  /// A server that does not answer leaves the device online, so a request still tries it and can fall back to cache.
+  bool _hasInterface( NetworkState state ) => state != NetworkState.disconnected;
+
+  void _onNetworkState( NetworkState state ) {
+    final online = _hasInterface( state );
+    if ( online == _isOnline ) return;
+    _isOnline = online;
+    _eventController.add( OfflineStatusEvent( online ) );
   }
-
-  void _onConnectivityChanged(List<ConnectivityResult> results) {
-    final wasOnline = _isOnline;
-    
-    // Check if any connection type indicates online status
-    _isOnline = results.any((result) => 
-      result != ConnectivityResult.none &&
-      !_storage.getBool('offline_mode')!
-    );
-    
-    if (wasOnline != _isOnline) {
-      _eventController.add(OfflineStatusEvent(_isOnline));
-      
-      // Process queued requests when coming back online
-      if (_isOnline) {
-        processQueuedRequests();
-      }
-    }
-  }
-}
-
-/// Queued request data
-class QueuedRequest {
-  /// Key identifying the entry.
-  final String key;
-  /// The data.
-  final Map<String, dynamic> data;
-  /// When the object was created.
-  final DateTime timestamp;
-
-  /// Creates a [QueuedRequest].
-  const QueuedRequest({
-    required this.key,
-    required this.data,
-    required this.timestamp,
-  });
 }
 
 /// Offline statistics
 class OfflineStats {
   /// Whether the device is online.
   final bool isOnline;
-  /// Requests waiting to be sent.
-  final int queuedRequestCount;
   /// Items cached across all managers.
   final int totalCachedItems;
   /// Total size of all caches.
@@ -308,7 +180,6 @@ class OfflineStats {
   /// Creates a [OfflineStats].
   const OfflineStats({
     required this.isOnline,
-    required this.queuedRequestCount,
     required this.totalCachedItems,
     required this.totalCacheSize,
     required this.cacheManagerStats,
@@ -318,7 +189,6 @@ class OfflineStats {
   Map<String, dynamic> toJson() {
     return {
       'is_online': isOnline,
-      'queued_request_count': queuedRequestCount,
       'total_cached_items': totalCachedItems,
       'total_cache_size': totalCacheSize,
       'cache_manager_stats': cacheManagerStats.map(
@@ -350,26 +220,6 @@ class OfflineCacheEvent extends OfflineEvent {
   final String itemKey;
   /// Creates the event.
   OfflineCacheEvent(this.cacheKey, this.itemKey);
-}
-
-/// Offline queue event
-class OfflineQueueEvent extends OfflineEvent {
-  /// Key of the queued request.
-  final String requestKey;
-  /// True when the request was added, false when removed.
-  final bool added;
-  /// Creates the event.
-  OfflineQueueEvent(this.requestKey, this.added);
-}
-
-/// Offline request processed event
-class OfflineRequestProcessedEvent extends OfflineEvent {
-  /// Key of the queued request.
-  final String requestKey;
-  /// Whether the eviction succeeded.
-  final bool success;
-  /// Creates the event.
-  OfflineRequestProcessedEvent(this.requestKey, this.success);
 }
 
 /// Offline clear event

@@ -1,4 +1,4 @@
-// StorageManager, CacheManager and OfflineManager failure paths log through the
+// StorageManager and CacheManager failure paths log through the
 // app Logger. The five StorageManager file operations the log file destination
 // itself calls must NOT log, or a failing disk would feed itself.
 
@@ -9,7 +9,6 @@ import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lupin_mobile/core/cache/cache_manager.dart';
 import 'package:lupin_mobile/core/cache/cache_policy.dart';
-import 'package:lupin_mobile/core/cache/offline_manager.dart';
 import 'package:lupin_mobile/core/logging/logger.dart';
 import 'package:lupin_mobile/core/storage/storage_manager.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -175,35 +174,6 @@ void main() {
       expect( found.single.context!.metadata![ "cacheKey" ], "cache_boot" );
       expect( jsonEncode( found.single.toJson() ), isNot( contains( "alice@example.com" ) ) );
       cache.dispose();
-    } );
-  } );
-
-  group( "OfflineManager", () {
-    test( "a queued request that fails to process: error entry without the request key, failure event still sent", () async {
-      await storage.setBool( "offline_mode", false );
-      final offline = await OfflineManager.getInstance();
-      await settle();
-
-      await offline.queueRequest( "req-good", { "path": "/x" } );
-      // The payload cannot be encoded, so persisting the queue fails while "req-bad" is still in it.
-      await expectLater( offline.queueRequest( "req-bad", { "o": Object() } ), throwsA( isA<Object>() ) );
-      capture.entries.clear();
-      final events = <OfflineEvent>[];
-      final sub    = offline.events.listen( events.add );
-
-      await offline.processQueuedRequests();
-      await settle();
-      await sub.cancel();
-
-      final found = entriesFor( "OfflineManager" ).where( ( e ) => e.level == LogLevel.error );
-      expect( found, hasLength( 1 ) );
-      expect( found.single.message, "Error processing queued request" );
-      expect( found.single.stackTrace, isNotNull );
-      expect( jsonEncode( found.single.toJson() ), isNot( contains( "req-good" ) ), reason: "the request key can hold a query or body" );
-      final processed = events.whereType<OfflineRequestProcessedEvent>().where( ( e ) => e.requestKey == "req-good" ).toList();
-      expect( processed.last.success, isFalse, reason: "the last event must still report the failure" );
-      expect( processed.where( ( e ) => !e.success ), hasLength( 1 ) );
-      offline.dispose();
     } );
   } );
 }

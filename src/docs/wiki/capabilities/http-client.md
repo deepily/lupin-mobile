@@ -9,7 +9,7 @@ pins:
 ---
 # HTTP client
 
-One shared `Dio` carries every call to the Lupin FastAPI server. `AuthInterceptor` adds the bearer token and refreshes it on a 401, `HttpService` sets timeouts and debug logging, and `CachedHttpService` adds response caching and offline queueing. See [[mobile-auth]], [[local-caches]] and [[offline-queue]].
+One shared `Dio` carries every call to the Lupin FastAPI server. `AuthInterceptor` adds the bearer token and refreshes it on a 401, `HttpService` sets timeouts and debug logging. `CachedHttpService` adds response caching and fails offline requests. See [[mobile-auth]], [[local-caches]] and [[offline-queue]].
 
 ## What it does
 - `ServiceLocator.registerSharedDio` creates the single `Dio` and keeps its base URL in step with the server context. Repositories take that `Dio` directly. `HttpService` and `CachedHttpService` wrap it.
@@ -19,7 +19,7 @@ One shared `Dio` carries every call to the Lupin FastAPI server. `AuthIntercepto
 - On a 401 the interceptor reads the stored refresh token, refreshes once, updates the access token and replays the request. A multipart body is cloned for the replay.
 - If another writer rotated the refresh token first, it retries once with the new stored token. Any other failure calls `onRefreshFailed`, which signs the user out.
 - `CachedHttpService.get` returns a fresh cached response if there is one, then goes to the network and caches the result. On a network error it falls back to a stale cached copy.
-- Offline with no cached copy, `get` queues the request through `OfflineManager`. `processQueuedRequests` replays GET and POST entries.
+- Offline with no cached copy, `get` and `post` throw a connection error and send nothing.
 - `requestLogContext( path )` gives log metadata with the path and no query string.
 
 ## Don't

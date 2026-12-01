@@ -45,7 +45,7 @@ void main() {
       const EventChannel( "dev.fluttercommunity.plus/connectivity_status" ),
       MockStreamHandler.inline( onListen: ( _, __ ) {} ),
     );
-    SharedPreferences.setMockInitialValues( { "offline_mode": false } );
+    SharedPreferences.setMockInitialValues( {} );
     await StorageManager.getInstance();
     network = await NetworkCache.getInstance();
     await settle();
