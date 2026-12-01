@@ -3,23 +3,20 @@ capability: http-client
 pin_algorithm: py3.13.x6a05a1/dart-analyzer-parseString/7.7.1
 pins:
   - lupin-mobile:lib.services.auth.auth_interceptor.AuthInterceptor@b447bb8eb5
-  - lupin-mobile:lib.services.network.cached_http_service.CachedHttpService@4d3b4f837e
   - lupin-mobile:lib.services.network.http_service.requestLogContext@ca7e6c6d9d
   - lupin-mobile:lib.services.network.http_service.HttpService@0f6fe7a6e2
 ---
 # HTTP client
 
-One shared `Dio` carries every call to the Lupin FastAPI server. `AuthInterceptor` adds the bearer token and refreshes it on a 401, `HttpService` sets timeouts and debug logging. `CachedHttpService` adds response caching and fails offline requests. See [[mobile-auth]], [[local-caches]] and [[offline-queue]].
+One shared `Dio` carries every call to the Lupin FastAPI server. `AuthInterceptor` adds the bearer token and refreshes it on a 401, `HttpService` sets timeouts and debug logging. See [[mobile-auth]] and [[offline-queue]].
 
 ## What it does
-- `ServiceLocator.registerSharedDio` creates the single `Dio` and keeps its base URL in step with the server context. Repositories take that `Dio` directly. `HttpService` and `CachedHttpService` wrap it.
+- `ServiceLocator.registerSharedDio` creates the single `Dio` and keeps its base URL in step with the server context. Repositories take that `Dio` directly. `HttpService` wraps it.
 - `HttpService` sets a 10 second connect timeout and 30 second receive and send timeouts. It wraps session id, text-to-speech and health calls.
 - It marks the `Dio` as configured, so a second service on the same `Dio` does not add the logging interceptors twice.
 - `AuthInterceptor.onRequest` adds `Authorization: Bearer <token>` unless the header exists or the path is `/auth/login`, `/auth/refresh` or `/api/get-session-id`.
 - On a 401 the interceptor reads the stored refresh token, refreshes once, updates the access token and replays the request. A multipart body is cloned for the replay.
 - If another writer rotated the refresh token first, it retries once with the new stored token. Any other failure calls `onRefreshFailed`, which signs the user out.
-- `CachedHttpService.get` returns a fresh cached response if there is one, then goes to the network and caches the result. On a network error it falls back to a stale cached copy.
-- Offline with no cached copy, `get` and `post` throw a connection error and send nothing.
 - `requestLogContext( path )` gives log metadata with the path and no query string.
 
 ## Don't

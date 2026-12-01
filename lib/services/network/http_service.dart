@@ -33,7 +33,7 @@ class HttpService {
   
   /// Marker in the Dio's `options.extra` that makes a shared Dio configure only once.
   ///
-  /// The DI singleton is shared by `HttpService` and `CachedHttpService`. Without the marker each
+  /// More than one `HttpService` can wrap the DI singleton. Without the marker each
   /// constructor re-adds the logging interceptors. That doubles the log output per request and
   /// makes a reader think the request was sent twice.
   static const String _configuredMarker = '_lupin_http_configured';

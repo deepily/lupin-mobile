@@ -5,11 +5,9 @@ import 'dart:async';
 import 'dart:io';
 
 import 'package:connectivity_plus_platform_interface/connectivity_plus_platform_interface.dart';
-import 'package:dio/dio.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lupin_mobile/core/cache/offline_manager.dart';
-import 'package:lupin_mobile/services/network/cached_http_service.dart';
 import 'package:lupin_mobile/services/network/network_connectivity_service.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import '../_helpers/drain_event_loop.dart';
@@ -23,19 +21,6 @@ class _FakeConnectivity extends ConnectivityPlatform {
 
   @override
   Stream<ConnectivityResult> get onConnectivityChanged => changes.stream;
-}
-
-class _CountingAdapter implements HttpClientAdapter {
-  int sent = 0;
-
-  @override
-  Future<ResponseBody> fetch( RequestOptions o, Stream<List<int>>? s, Future<void>? c ) async {
-    sent++;
-    return ResponseBody.fromString( "{}", 200 );
-  }
-
-  @override
-  void close( { bool force = false } ) {}
 }
 
 void main() {
@@ -98,22 +83,6 @@ void main() {
 
     expect( NetworkConnectivityService().currentState, NetworkState.limited );
     expect( offline.isOnline, isTrue );
-  } );
-
-  test( "an offline POST fails, sends nothing and keeps nothing for later", () async {
-    final adapter = _CountingAdapter();
-    final service = CachedHttpService( Dio()..httpClientAdapter = adapter );
-    await drainEventLoop(); // the constructor starts an unawaited initialize
-
-    await expectLater(
-      service.post<dynamic>( "/x", data: { "k": 1 } ),
-      throwsA( isA<DioException>().having( ( e ) => e.type, "type", DioExceptionType.connectionError ) ),
-    );
-    await change( ConnectivityResult.wifi );
-
-    expect( adapter.sent, 0 );
-    final prefs = await SharedPreferences.getInstance();
-    expect( prefs.getKeys().where( ( k ) => k.contains( "offline" ) ), isEmpty );
   } );
 
   test( "lib holds no second offline switch, no request queue and no second connectivity listener", () {

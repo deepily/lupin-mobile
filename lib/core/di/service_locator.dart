@@ -9,7 +9,6 @@ import '../cache/cache_exports.dart';
 
 // Services
 import '../../services/network/http_service.dart';
-import '../../services/network/cached_http_service.dart';
 import '../../services/websocket/websocket_service.dart';
 import '../../services/auth/auth_interceptor.dart';
 import '../../services/auth/auth_repository.dart';
@@ -121,7 +120,6 @@ import '../../features/quick_ask/domain/quick_ask_bloc.dart';
 
 // Settings
 import '../settings/settings_manager.dart';
-import '../settings/settings_service.dart';
 
 /// Centralized service locator providing dependency injection and lifecycle management.
 /// 
@@ -331,17 +329,9 @@ class ServiceLocator {
     final offlineManager = await OfflineManager.getInstance();
     _getIt.registerSingleton<OfflineManager>(offlineManager);
 
-    // Network Cache
-    final networkCache = await NetworkCache.getInstance();
-    _getIt.registerSingleton<NetworkCache>(networkCache);
-
     // Settings Manager
     final settingsManager = await SettingsManager.getInstance();
     _getIt.registerSingleton<SettingsManager>(settingsManager);
-
-    // Settings Service
-    final settingsService = await SettingsService.getInstance();
-    _getIt.registerSingleton<SettingsService>(settingsService);
 
     // Server context (Dev ↔ Test) — loaded from bundled asset,
     // updates AppConstants.apiBaseUrl / wsBaseUrl before Dio is configured.
@@ -423,11 +413,6 @@ class ServiceLocator {
     // HTTP Service
     _getIt.registerSingleton<HttpService>(
       HttpService(_getIt<Dio>()),
-    );
-
-    // Cached HTTP Service
-    _getIt.registerSingleton<CachedHttpService>(
-      CachedHttpService(_getIt<Dio>()),
     );
 
     // WebSocket Service
@@ -803,12 +788,10 @@ class ServiceLocator {
     services['SharedPreferences'] = _getIt.isRegistered<SharedPreferences>() ? 'Registered' : 'Not registered';
     services['StorageManager'] = _getIt.isRegistered<StorageManager>() ? 'Registered' : 'Not registered';
     services['OfflineManager'] = _getIt.isRegistered<OfflineManager>() ? 'Registered' : 'Not registered';
-    services['NetworkCache'] = _getIt.isRegistered<NetworkCache>() ? 'Registered' : 'Not registered';
     services['Dio'] = _getIt.isRegistered<Dio>() ? 'Registered' : 'Not registered';
     
     // Network services
     services['HttpService'] = _getIt.isRegistered<HttpService>() ? 'Registered' : 'Not registered';
-    services['CachedHttpService'] = _getIt.isRegistered<CachedHttpService>() ? 'Registered' : 'Not registered';
     services['WebSocketService'] = _getIt.isRegistered<WebSocketService>() ? 'Registered' : 'Not registered';
 
     return services;
@@ -822,12 +805,6 @@ extension ServiceLocatorExtensions on ServiceLocator {
   
   /// Get OfflineManager
   static OfflineManager get offlineManager => ServiceLocator.get<OfflineManager>();
-  
-  /// Get NetworkCache
-  static NetworkCache get networkCache => ServiceLocator.get<NetworkCache>();
-  
-  /// Get HTTP Service
-  static CachedHttpService get httpService => ServiceLocator.get<CachedHttpService>();
   
   /// Get WebSocket Service
   static WebSocketService get webSocketService => ServiceLocator.get<WebSocketService>();
