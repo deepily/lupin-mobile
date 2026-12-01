@@ -1,3 +1,5 @@
+import 'dart:async';
+
 /// Runs one async pass at a time; a request during a pass earns exactly one more pass.
 ///
 /// The log file writer and the lifecycle log flush share it. Requests that arrive while a
@@ -27,17 +29,25 @@ class CoalescingRunner {
       _again = true;
       return running;
     }
-    return _running = _loop();
+    // The future is published before the first pass starts, so a pass that calls [run]
+    // before its first await joins this run instead of starting a second loop.
+    final done = Completer<void>();
+    _running   = done.future;
+    _loop( done );
+    return done.future;
   }
 
-  Future<void> _loop() async {
+  Future<void> _loop( Completer<void> done ) async {
     try {
       do {
         _again = false;
         await _pass();
       } while ( _again );
-    } finally {
       _running = null;
+      done.complete();
+    } catch ( e, st ) {
+      _running = null;
+      done.completeError( e, st );
     }
   }
 }

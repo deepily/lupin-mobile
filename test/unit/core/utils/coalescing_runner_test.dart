@@ -44,11 +44,33 @@ void main() {
     late final CoalescingRunner runner;
     runner = CoalescingRunner( () async {
       passes++;
+      await Future<void>.delayed( Duration.zero );
       if ( passes < 3 ) runner.run();
     } );
 
     await runner.run();
 
+    expect( passes, 3 );
+  } );
+
+  // Clayton's review: a pass that called run before its first await started a second loop.
+  test( 'a pass that calls run before its first await never runs beside itself', () async {
+    var passes  = 0;
+    var active  = 0;
+    var maxSeen = 0;
+    late final CoalescingRunner runner;
+    runner = CoalescingRunner( () async {
+      passes++;
+      active++;
+      if ( active > maxSeen ) maxSeen = active;
+      if ( passes < 3 ) runner.run();
+      await Future<void>.delayed( Duration.zero );
+      active--;
+    } );
+
+    await runner.run();
+
+    expect( maxSeen, 1 );
     expect( passes, 3 );
   } );
 
