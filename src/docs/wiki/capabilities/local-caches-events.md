@@ -10,7 +10,6 @@ pins:
   - lupin-mobile:lib.core.cache.cache_manager.CacheExpiredEvent@0d31064ac3
   - lupin-mobile:lib.core.cache.cache_manager.CacheClearEvent@75c55d73a5
   - lupin-mobile:lib.core.cache.cache_manager.CacheCleanupEvent@c17b42c8c2
-  - lupin-mobile:lib.core.cache.cache_manager.CacheInvalidateEvent@c7e93fb6cc
 ---
 # Cache events
 

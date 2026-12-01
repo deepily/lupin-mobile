@@ -549,11 +549,3 @@ class CacheCleanupEvent extends CacheEvent {
   /// Creates the event.
   CacheCleanupEvent( this.itemsRemoved, { super.details } );
 }
-
-/// Cache invalidate event: entries matching [pattern] were removed.
-class CacheInvalidateEvent extends CacheEvent {
-  /// URL fragment or method name that selected the entries.
-  final String pattern;
-  /// Creates the event.
-  CacheInvalidateEvent( this.pattern, { super.details } );
-}

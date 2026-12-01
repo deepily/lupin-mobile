@@ -172,7 +172,7 @@ After:
 /// [PanePollingMixin].
 ```
 
-### 5. A missing doc, `QuickSettingsPresetExtension`, `lib/core/settings/settings_service.dart`
+### 5. A missing doc, `QuickSettingsPresetExtension`, from a settings service file since deleted
 
 Before: no doc comment on the extension. After:
 
