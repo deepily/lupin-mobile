@@ -1,13 +1,25 @@
 # TODO
 
-## Resume here: 2026-11-30 close (Tiffany)
+## Resume here: 2026-12-01 close (Tiffany)
 
-The working branch is `wip-v0.2.3-2026.11.04-tracking-lupin` at the 30 Nov merges (`6b310d7`, `dfcaab1`, `8a88bd7`). Rick says no merge to main yet. Owed work is in the store.
+The working branch is `wip-v0.2.3-2026.11.04-tracking-lupin` at `7c33574` plus this close's tracking commit. Owed work is in the store.
 
-- [ ] 1 Dec at 11:15: check the mobile librarian's first cron run (10:47) wrote an ok line. Then rerun the index check on the mobile row's own index (row `05b42b24`).
-- [ ] The 12 remaining duplicate folds, plus a reuse check on the new shared widgets (row `d7d47eb3`).
-- [ ] Triage each day's new duplicate-check rows while the initial full pass runs (2,170 left, done about 3 Dec).
-- [ ] Housekeeping: the abandoned branch `author/clayton-dupfold-2026.11.30` and its kept worktree `seat-cc-author-tiffany-2` duplicate merged work; delete both. Also the older merged worktrees and `718a205`.
+- [ ] 2 Dec at 09:00 Eastern: recheck the mobile vector refresh (row `43d7d6e8`); when a fresh set lands, close `82abdf75` too.
+- [ ] If Rick approves them, staff the two fold rows `7f1a3a89` (12 folds) and `d7ca5ae1` (7 folds).
+- [ ] Triage each day's new duplicate-check rows while the initial full pass runs.
+- [ ] Housekeeping: delete the abandoned branch `author/clayton-dupfold-2026.11.30`; also the older merged worktrees and `718a205`.
+
+### Decisions Log — 2026-12-01 (session `f460ed5b`, Tiffany)
+
+- Rick: P0 and P1 first under skeleton crew; skeleton crew turned off mid-morning (broadcasts).
+- Rick: "Don't bury the lead"; questions to him go through action-required asks (voice).
+- Rick: promoted 13 P5 rows, then end of session with a push and a backup (voice).
+- Tiffany: the duplicate-check seats rule only and change no code; folds go to follow-up rows held for Rick.
+- Tiffany: the stale vector set is not force-rebuilt, because that would race the running cron refresh for the same hourly cap.
+
+## Earlier: 2026-11-30 close (Tiffany)
+
+The working branch was at the 30 Nov merges (`6b310d7`, `dfcaab1`, `8a88bd7`).
 
 ### Decisions Log — 2026-11-30 (session `1b490ab0`, Tiffany)
 
@@ -156,7 +168,7 @@ The podcast loop on the phone is done: seven rows closed, APK build 7 at `243aea
 - [ ] [LUPIN-MOBILE] Device sanity: run `integration_test/smoke_hello_test.dart` via `flutter test integration_test/` on emulator (proves scaffolding)
 
 ### Tier 2 — Notifications + Decision Proxy (polish remaining)
-- [ ] [LUPIN-MOBILE] ~~Decide whether to remove orphaned `lib/shared/models/notification_item.dart`~~ — **Revised finding 2026-04-21**: NOT orphan. Re-exported via `lib/shared/models/models.dart` and imported by 20+ production files (voice bloc, audio cache, repositories, use cases). There are now two `NotificationItem` classes — the old shared one and a newer differently-shaped one in `features/notifications/data/notification_models.dart`. Migration would require touching voice/audio/cache layers. **Reclassified: leave in place; no action unless voice/audio/cache layers are refactored.**
+- [x] [LUPIN-MOBILE] The shared `lib/shared/models/notification_item.dart` is now an unused twin. The cache layer that imported it is gone (`1977bc7`, `acea076`), and only `test/unit/models_test.dart` imports the `models.dart` barrel. Its removal is in fold row `d7ca5ae1` (1 Dec).
 
 ### Agent-narration TTS (new 2026-04-21)
 - [ ] [LUPIN-MOBILE] On-device verify TTS: live ElevenLabs audio plays in the emulator (user's laptop); injected `quota_exceeded` falls back to `flutter_tts` cleanly. **Scenario #7 is the regression test for the 2026-04-24 overlap fix.**

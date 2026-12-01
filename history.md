@@ -15,6 +15,27 @@ Most recent entries (2026-10-09 onward) are retained below.
 
 ---
 
+## 2026.12.01 | Session `f460ed5b` (Tiffany): info notification type, trust removal, duplicate folds, cache removal, triage of Rick's promoted rows
+
+Skeleton crew in the morning, then off. Seats spawned through the day: Clayton, Krishna, Maya, Pocholo, Tiberius; all reaped with mementos. 17 commits, none pushed until Rick's word at session end.
+
+- **Info notification type** (row `99550511`, P0): the app sounds, speaks and shows `info` in the focus view. Merged at `30c2425`.
+- **Trust screens and decision proxy removed** (row `f53ee491`, P0): the server retires `/api/proxy` in v0.2.5. Merged at `4078900` and `d7016d2` (review fixes from Clayton). Decision record R-HOME-trust-removed.
+- **Duplicate folds** (row `d7d47eb3`): the 12 carried items folded, then review fixes for CoalescingRunner reentrancy and the inbox age format (`261385f`..`2fe9083`).
+- **Unused cache and settings layer removed** (rows `f03debe2`, `95c2987c`): `1977bc7`, `05f0f33`, `acea076`.
+- **Tests** for the live tap listener, the share sites and ConnectivityRefresh close (row `53aa5a30`): `6cd76c3`.
+- **APK**: 2026.12.01 build 5 at `acea076` with FCM; Rick was told it is final for the day.
+- **Rick's 13 promoted P5 rows**, all dispatched and closed except one:
+  - Duplicate check, 98 functions ruled (rows `e5a7b110`, `8ec023fb`; Krishna, Pocholo): 71 distinct, 14 duplicate, 13 extend. Fold follow-ups `7f1a3a89` and `d7ca5ae1` are held for Rick.
+  - Ten wiki-librarian rollups (Maya): 8 new pages and 8 extended, merged at `7c33574`; quick gate green.
+  - Stale vector set (`82abdf75`): blocked on the running cron refresh.
+- **Vector refresh alert** (row `43d7d6e8`, P5): not broken. The run waits out Lupin's purpose-line cap of 10 jobs an hour, so it takes hours. Parked to 09:00 Eastern on 2 Dec.
+- **Still blocked**: code-health step 2 (row `e1778814`) waits on Cheech's 14-day cron count, chase 13 Dec.
+- **From the memento sweep**:
+  - 13 `tool.*` packages still have no wiki page; the librarian files rollup rows for them itself.
+  - Two optional folds (the doc viewer `_ErrorView`, the `_JobList` empty branch) are noted on row `53aa5a30`.
+  - When a fast-forward overlaps the librarian's uncommitted wiki edits, reapply them with `git apply --3way` and resolve to the newer text.
+
 ## 2026.11.30 | Session `1b490ab0` (Tiffany): mobile app joins code health, scheduled-jobs screen, first duplicate triage
 
 Rick asked for this by voice: the mobile app is the trial repo for extending code-reuse checking beyond Lupin. Skeleton crew was off, so three author seats were spawned (John twice, Clayton) and three read-only reader subagents were used.
