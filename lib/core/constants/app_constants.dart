@@ -137,6 +137,9 @@ class AppConstants {
   /// Client request to authenticate the socket.
   static const String eventAuthRequest = 'auth_request';
 
+  /// Event carrying one scheduled job's row after its switch was flipped.
+  static const String eventCronJobSwitchChanged = 'cron_job_switch_changed';
+
   /// Server reply that authentication succeeded.
   static const String eventAuthSuccess = 'auth_success';
 

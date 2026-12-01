@@ -26,6 +26,8 @@ import '../../fleet/presentation/pane_host_screen.dart';
 import '../../fleet_status/presentation/fleet_status_screen.dart';
 import '../../holding_area/domain/holding_area_bloc.dart';
 import '../../holding_area/presentation/holding_area_pane.dart';
+import '../../scheduled_jobs/domain/scheduled_jobs_bloc.dart';
+import '../../scheduled_jobs/presentation/scheduled_jobs_pane.dart';
 import '../../task_list/domain/task_list_bloc.dart';
 import '../../task_list/presentation/task_list_pane.dart';
 import '../../docs/data/doc_repository.dart';
@@ -103,6 +105,11 @@ List<FocusDrawerSurface> focusDrawerSurfaces( BuildContext context ) {
       title       : 'Holding Area',
       pane        : const HoldingAreaPane(),
       blocFactory : ( _ ) => ServiceLocator.buildHoldingAreaBloc(),
+    ) ),
+    FocusDrawerSurface( Icons.schedule_outlined, 'Scheduled Jobs', ( _ ) => PaneHostScreen<ScheduledJobsBloc>(
+      title       : 'Scheduled Jobs',
+      pane        : const ScheduledJobsPane(),
+      blocFactory : ( _ ) => ServiceLocator.buildScheduledJobsBloc(),
     ) ),
     FocusDrawerSurface( Icons.podcasts, 'Podcasts', ( _ ) => PodcastListScreen(
       catalog: ServiceLocator.get<PodcastCatalog>(),

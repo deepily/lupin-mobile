@@ -19,6 +19,8 @@ import '../task_list/domain/task_list_bloc.dart';
 import '../task_list/presentation/task_list_pane.dart';
 import '../holding_area/domain/holding_area_bloc.dart';
 import '../holding_area/presentation/holding_area_pane.dart';
+import '../scheduled_jobs/domain/scheduled_jobs_bloc.dart';
+import '../scheduled_jobs/presentation/scheduled_jobs_pane.dart';
 import '../finished_tasks/domain/finished_tasks_bloc.dart';
 import '../finished_tasks/presentation/finished_tasks_screen.dart';
 import '../broadcast/domain/broadcast_bloc.dart';
@@ -275,6 +277,20 @@ class LupinHomeScreen extends StatelessWidget {
             builder: ( _ ) => BlocProvider.value(
               value: context.read<QueueBloc>(),
               child: const QueueDashboardScreen(),
+            ),
+          ) ),
+        ),
+        const SizedBox( height: 12 ),
+        _NavCard(
+          key        : const Key( TestKeys.homeScheduledJobsCard ),
+          icon       : Icons.schedule_outlined,
+          title      : 'Scheduled Jobs',
+          subtitle   : 'Cron jobs and their on/off switches',
+          onTap      : () => Navigator.of( context ).push( MaterialPageRoute(
+            builder: ( _ ) => PaneHostScreen<ScheduledJobsBloc>(
+              title       : 'Scheduled Jobs',
+              pane        : const ScheduledJobsPane(),
+              blocFactory : ( _ ) => ServiceLocator.buildScheduledJobsBloc(),
             ),
           ) ),
         ),

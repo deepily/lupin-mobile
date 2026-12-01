@@ -53,6 +53,10 @@ import '../../features/agentic/data/agentic_repository.dart';
 import '../../features/fleet_status/data/fleet_repository.dart';
 import '../../features/fleet_status/domain/fleet_status_bloc.dart';
 
+// Scheduled jobs: the repository is a singleton, the bloc is route-scoped.
+import '../../features/scheduled_jobs/data/cron_job_repository.dart';
+import '../../features/scheduled_jobs/domain/scheduled_jobs_bloc.dart';
+
 // Live Console (console-tee plan §5). The REPOSITORY and the FRAME ROUTER are app-root
 // singletons; the BLOC is route-scoped, like the four pane blocs and for a sharper reason —
 // see buildTranscriptStreamBloc.
@@ -231,6 +235,18 @@ class ServiceLocator {
   // in-flight request, and an unopened pane cannot issue a request at all.
   static FleetStatusBloc buildFleetStatusBloc() =>
       FleetStatusBloc( _getIt<FleetRepository>() );
+
+  /// Builds a new [ScheduledJobsBloc] on every call, like [buildFleetStatusBloc].
+  ///
+  /// Requires:
+  ///   - CronJobRepository and WebSocketService are registered
+  ///
+  /// Ensures:
+  ///   - returns a fresh bloc listening to the live socket; the caller closes it
+  static ScheduledJobsBloc buildScheduledJobsBloc() => ScheduledJobsBloc(
+    _getIt<CronJobRepository>(),
+    frames : _getIt<WebSocketService>().stream,
+  );
 
   /// Builds a new Live Console bloc for one seat on every call.
   ///
@@ -469,6 +485,11 @@ class ServiceLocator {
     // Dio, so a singleton is right here; the BLOC is route-scoped instead.
     _getIt.registerSingleton<FleetRepository>(
       FleetRepository(_getIt<Dio>()),
+    );
+
+    // Scheduled jobs: the cron switches, over the shared Dio.
+    _getIt.registerSingleton<CronJobRepository>(
+      CronJobRepository(_getIt<Dio>()),
     );
 
     // Live Console — the Claude Code transcript stream. Stateless over the shared Dio,

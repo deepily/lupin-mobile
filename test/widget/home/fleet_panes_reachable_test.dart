@@ -54,6 +54,7 @@ void main() {
       TestKeys.homeHoldingAreaCard  : 'Holding Area',
       TestKeys.homeFinishedTasksCard: 'Finished Tasks',
       TestKeys.homeBroadcastCard    : 'Broadcast',
+      TestKeys.homeScheduledJobsCard: 'Scheduled Jobs',
     }.entries ) {
       final card = find.byKey( Key( entry.key ) );
       await scrollTo( tester, card );
@@ -76,6 +77,7 @@ void main() {
       TestKeys.homeHoldingAreaCard,
       TestKeys.homeFinishedTasksCard,
       TestKeys.homeBroadcastCard,
+      TestKeys.homeScheduledJobsCard,
     ] ) {
       final card = find.byKey( Key( key ) );
       await scrollTo( tester, card );

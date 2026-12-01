@@ -981,4 +981,22 @@ class TestKeys {
   static const homeFinishedTasksCard = 'home.finishedTasks';
   /// Key of the home broadcast card.
   static const homeBroadcastCard     = 'home.broadcast';
+  /// Key of the home scheduled jobs card.
+  static const homeScheduledJobsCard = 'home.scheduledJobs';
+
+  // ── Scheduled jobs: each cron job's switch, PUT /api/cron-jobs/{job}/enabled ──
+  /// Key of the scheduled jobs list.
+  static const scheduledJobsList          = 'scheduledJobs.list';
+  /// Key of the read-only line a non-administrator sees.
+  static const scheduledJobsAdminOnly     = 'scheduledJobs.adminOnly';
+  /// Key of the failed-read line.
+  static const scheduledJobsError         = 'scheduledJobs.error';
+  /// Key of the button confirming an alarm job's turn-off.
+  static const scheduledJobsConfirmOff    = 'scheduledJobs.confirmOff';
+  /// Key prefix of one job's switch row. The suffix is the job id.
+  static const scheduledJobsSwitchPrefix  = 'scheduledJobs.switch.';
+  /// Key prefix of one job's state line. The suffix is the job id.
+  static const scheduledJobsStatePrefix   = 'scheduledJobs.state.';
+  /// Key prefix of one job's refusal text. The suffix is the job id.
+  static const scheduledJobsRefusalPrefix = 'scheduledJobs.refusal.';
 }

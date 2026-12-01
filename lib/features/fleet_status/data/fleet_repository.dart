@@ -55,7 +55,7 @@ class FleetRepository {
       );
       final status = res.statusCode ?? 0;
       if ( status < 200 || status >= 300 ) {
-        throw FleetApiException( _detailFrom( res.data, status ), statusCode: status );
+        throw FleetApiException( detailFrom( res.data, status ), statusCode: status );
       }
       return FleetComposite.fromJson( res.data );
     } on DioException catch ( e ) {
@@ -119,7 +119,7 @@ class FleetRepository {
       );
       final status = res.statusCode ?? 0;
       if ( status < 200 || status >= 300 ) {
-        throw FleetApiException( _detailFrom( res.data, status ), statusCode: status );
+        throw FleetApiException( detailFrom( res.data, status ), statusCode: status );
       }
       final body = res.data;
       return body is Map ? Map<String, Object?>.from( body ) : <String, Object?>{};
@@ -158,7 +158,7 @@ class FleetRepository {
       );
       final status = res.statusCode ?? 0;
       if ( status < 200 || status >= 300 ) {
-        throw FleetApiException( _detailFrom( res.data, status ), statusCode: status );
+        throw FleetApiException( detailFrom( res.data, status ), statusCode: status );
       }
       final body = res.data;
       return body is Map ? Map<String, Object?>.from( body ) : <String, Object?>{};
@@ -188,7 +188,7 @@ class FleetRepository {
       );
       final status = res.statusCode ?? 0;
       if ( status < 200 || status >= 300 ) {
-        throw FleetApiException( _detailFrom( res.data, status ), statusCode: status );
+        throw FleetApiException( detailFrom( res.data, status ), statusCode: status );
       }
       final body = res.data;
       return body is Map ? Map<String, Object?>.from( body ) : <String, Object?>{};
@@ -197,11 +197,11 @@ class FleetRepository {
     }
   }
 
-  // The server's own `detail` when it sent one, else a status-bearing fallback.
+  /// The server's own `detail` when it sent one, else a status-bearing fallback.
   ///
   /// Ensures:
   ///     - never returns an empty string, so a refusal always says something
-  static String _detailFrom( Object? body, int status ) {
+  static String detailFrom( Object? body, int status ) {
     if ( body is Map ) {
       final detail = body[ "detail" ];
       if ( detail is String && detail.isNotEmpty ) return detail;
