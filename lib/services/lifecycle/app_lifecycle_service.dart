@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'package:flutter/widgets.dart';
 import '../../core/logging/logger.dart';
+import '../../core/utils/coalescing_runner.dart';
 
 /// Tracks whether the app is foreground, inactive or backgrounded, and for how long.
 ///
@@ -48,11 +49,8 @@ class AppLifecycleService with WidgetsBindingObserver {
 
   bool _initialized = false;
 
-  /// The log flush started by the last pause or detach, null when none is running.
-  Future<void>? _logFlush;
-
-  /// Set when a pause or detach arrives during a flush; the running flush then runs once more.
-  bool _logFlushAgain = false;
+  /// The log flush started by a pause or detach; one arriving mid-flush earns one more pass.
+  late final CoalescingRunner _logFlush = CoalescingRunner( _logFlushPass );
 
   /// Longest a pause or detach flush may run before it is abandoned.
   ///
@@ -244,26 +242,13 @@ class AppLifecycleService with WidgetsBindingObserver {
   /// Starts a log flush.
   ///
   /// A flush already running is asked to run once more when it ends. A failure is printed, never thrown.
-  void _flushLogs() {
-    if (_logFlush != null) {
-      _logFlushAgain = true;
-      return;
-    }
-    _logFlush = _runLogFlush();
-  }
+  void _flushLogs() => _logFlush.run();
 
-  Future<void> _runLogFlush() async {
+  Future<void> _logFlushPass() async {
     try {
-      do {
-        _logFlushAgain = false;
-        try {
-          await Logger.flush().timeout( logFlushTimeout );
-        } catch (e) {
-          debugPrint('[LifecycleService] Log flush failed: $e');
-        }
-      } while (_logFlushAgain);
-    } finally {
-      _logFlush = null;
+      await Logger.flush().timeout( logFlushTimeout );
+    } catch (e) {
+      debugPrint('[LifecycleService] Log flush failed: $e');
     }
   }
 

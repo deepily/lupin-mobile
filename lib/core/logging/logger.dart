@@ -1,5 +1,6 @@
 import 'dart:convert';
 import 'package:flutter/foundation.dart';
+import '../utils/coalescing_runner.dart';
 import 'log_file_store.dart';
 import 'log_redaction.dart';
 
@@ -198,8 +199,7 @@ class FileLogDestination implements LogDestination {
   final LogFileStore _storage;
   final List<LogEntry> _buffer = [];
   final int _bufferSize;
-  Future<void>? _flushing;
-  bool _flushAgain = false;
+  late final CoalescingRunner _flusher = CoalescingRunner( _flushPass );
   int _dropped = 0;
 
   /// Most entries waiting in the buffer; the oldest drop first.
@@ -240,27 +240,15 @@ class FileLogDestination implements LogDestination {
     await _flushBuffer();
   }
 
-  Future<void> _flushBuffer() {
-    if (_flushing != null) {
-      _flushAgain = true;
-      return _flushing!;
-    }
-    return _flushing = _drain();
-  }
+  Future<void> _flushBuffer() => _flusher.run();
 
-  Future<void> _drain() async {
-    try {
-      do {
-        _flushAgain = false;
-        final written = await _writeBatch();
-        if (written && _dropped > 0) {
-          _buffer.add( _dropNote( _dropped ) );
-          _dropped    = 0;
-          _flushAgain = true;
-        }
-      } while (_flushAgain);
-    } finally {
-      _flushing = null;
+  // One write; after a successful one, a pending drop count becomes a note and earns one more pass.
+  Future<void> _flushPass() async {
+    final written = await _writeBatch();
+    if (written && _dropped > 0) {
+      _buffer.add( _dropNote( _dropped ) );
+      _dropped = 0;
+      _flusher.run();
     }
   }
 
