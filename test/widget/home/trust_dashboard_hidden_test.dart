@@ -2,11 +2,10 @@
 /// *"go ahead and disable visibility of the trust Dashboard it's currently back burnered
 /// so I don't need to see it as an option."*
 ///
-/// **Why a test for an absence.** The feature has **two** doors — a `_NavCard` in the list
-/// and a shield `IconButton` in the app bar — and closing one while leaving the other is
-/// the obvious way to get this wrong. Hiding a card is also the kind of change a later
-/// merge re-introduces without anyone noticing, because nothing about a restored card
-/// looks like a regression.
+/// **Why a test for an absence.** The feature has two doors.
+/// One is a `NavCard` in the list and one is a shield `IconButton` in the app bar.
+/// Closing one and leaving the other is an easy mistake.
+/// A later merge can also restore a hidden card, and a restored card does not look like a regression.
 ///
 /// ⚠️ THIS TEST IS PAIRED WITH `_kShowTrustDashboard` IN `home_screen.dart`, DELIBERATELY.
 /// Flipping that flag back to `true` turns this file red, and that is the intended
