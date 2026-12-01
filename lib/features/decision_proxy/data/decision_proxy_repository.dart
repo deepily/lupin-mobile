@@ -1,5 +1,6 @@
 import 'package:dio/dio.dart';
 
+import '../../../core/utils/json_fields.dart';
 import 'decision_proxy_models.dart';
 
 /// A failed decision-proxy request, carrying the server's message and HTTP status.
@@ -15,10 +16,6 @@ class DecisionProxyApiException implements Exception {
   @override
   String toString() => "DecisionProxyApiException($statusCode): $message";
 }
-
-// Percent-encodes one path segment so a value holding `/`, `@`, `+` or a space
-// does not become extra path parameters.
-String _enc( String s ) => Uri.encodeComponent( s );
 
 /// Typed wrapper over the Lupin decision-proxy and trust API.
 class DecisionProxyRepository {
@@ -66,7 +63,7 @@ class DecisionProxyRepository {
   } ) async {
     try {
       final res = await _dio.get<Map<String, dynamic>>(
-        "/api/proxy/pending/${_enc( userEmail )}",
+        "/api/proxy/pending/${Uri.encodeComponent( userEmail )}",
         queryParameters: {
           if ( domain   != null ) "domain"  : domain,
           if ( category != null ) "category": category,
@@ -131,7 +128,7 @@ class DecisionProxyRepository {
   } ) async {
     try {
       final res = await _dio.get<Map<String, dynamic>>(
-        "/api/proxy/trust/${_enc( userEmail )}",
+        "/api/proxy/trust/${Uri.encodeComponent( userEmail )}",
         queryParameters: { if ( domain != null ) "domain": domain },
       );
       return TrustStateResponse.fromJson( res.data! );
@@ -150,7 +147,7 @@ class DecisionProxyRepository {
   } ) async {
     try {
       final res = await _dio.get<Map<String, dynamic>>(
-        "/api/proxy/decisions/${_enc( domain )}/${_enc( category )}",
+        "/api/proxy/decisions/${Uri.encodeComponent( domain )}/${Uri.encodeComponent( category )}",
         queryParameters: { "limit": limit },
       );
       return DecisionsByCategoryResponse.fromJson( res.data! );
@@ -187,7 +184,7 @@ class DecisionProxyRepository {
   DecisionProxyApiException _err( DioException e, String fallback ) {
     final sc  = e.response?.statusCode;
     final msg = e.response?.data is Map<String, dynamic>
-        ? ( ( e.response!.data as Map )["detail"]?.toString() ?? fallback )
+        ? ( fastApiDetail( e.response!.data )?.toString() ?? fallback )
         : ( e.message ?? fallback );
     return DecisionProxyApiException( msg, statusCode: sc );
   }

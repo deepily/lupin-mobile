@@ -146,6 +146,8 @@ void main() {
       expect(seats.length, 2);
       expect(seats[0].senderId,       "claude.code@lupin-mobile.deepily.ai#abc12345");
       expect(seats[0].persona?.name,  "Tiffany");
+      expect(seats[0].persona?.icon,  "\u{1F48D}");
+      expect(seats[0].persona?.color, "#FFD600");
       expect(seats[0].speakerphoneOn, isTrue);
       expect(seats[0].lastSeen,       DateTime.utc(2026, 9, 17, 19));
       expect(seats[1].sessionId,      "deadbeef");

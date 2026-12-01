@@ -2,6 +2,7 @@ import 'dart:convert';
 
 import 'package:dio/dio.dart';
 
+import '../../../core/utils/json_fields.dart';
 import 'queue_models.dart';
 
 /// Typed wrapper over the Lupin CJ Flow queue API.
@@ -394,9 +395,7 @@ class QueueRepository {
   /// Builds a [QueueApiException] from a failed request, preferring the server's `detail`.
   QueueApiException _err( DioException e, String fallback ) {
     final code   = e.response?.statusCode;
-    final detail = e.response?.data is Map
-        ? ( e.response!.data as Map )[ 'detail' ]?.toString()
-        : null;
+    final detail = fastApiDetail( e.response?.data )?.toString();
     return QueueApiException( detail ?? e.message ?? fallback, statusCode: code );
   }
 }

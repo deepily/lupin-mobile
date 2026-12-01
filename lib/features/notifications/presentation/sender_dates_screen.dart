@@ -6,6 +6,7 @@ import '../data/notification_models.dart';
 import '../domain/notification_bloc.dart';
 import '../domain/notification_event.dart';
 import '../domain/notification_state.dart';
+import '../../../shared/widgets/refreshable_empty_state.dart';
 import 'conversation_by_date_screen.dart';
 
 /// Lists the dates on which a sender has messages, with counts.
@@ -86,17 +87,7 @@ class _SenderDatesScreenState extends State<SenderDatesScreen> {
           }
           if ( state is NotificationsSenderDatesLoaded ) {
             if ( state.dates.isEmpty ) {
-              return RefreshIndicator(
-                onRefresh: _refresh,
-                child: ListView(
-                  children: const [
-                    Padding(
-                      padding: EdgeInsets.all( 32 ),
-                      child: Center( child: Text( "No dates" ) ),
-                    ),
-                  ],
-                ),
-              );
+              return RefreshableEmptyState( message: "No dates", onRefresh: _refresh );
             }
             return RefreshIndicator(
               onRefresh: _refresh,

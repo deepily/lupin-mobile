@@ -1,5 +1,7 @@
 import 'package:dio/dio.dart';
 
+import '../../../core/utils/json_fields.dart';
+
 /// The fleet's heartbeat stop poke switch, as `GET /api/heartbeat/poke-mute` reports it.
 class HeartbeatPokeState {
   /// Whether the poke is muted; false means sessions are poked when they stop with work owed.
@@ -26,11 +28,8 @@ class HeartbeatPokeState {
   factory HeartbeatPokeState.fromJson( Map<String, dynamic> json ) => HeartbeatPokeState(
     muted : json["muted"] == true,
     setBy : json["set_by"] as String?,
-    setAt : _time( json["set_at"] ),
+    setAt : parseDateTime( json["set_at"], toLocal: true ),
   );
-
-  static DateTime? _time( Object? v ) =>
-      v is String ? DateTime.tryParse( v )?.toLocal() : null;
 }
 
 /// A failed poke-mute call, carrying the server's message and HTTP status.
@@ -89,7 +88,7 @@ class HeartbeatPokeRepository {
   HeartbeatPokeException _err( DioException e, String fallback ) {
     final sc   = e.response?.statusCode;
     final data = e.response?.data;
-    final msg  = data is Map ? ( data["detail"]?.toString() ?? fallback )
+    final msg  = data is Map ? ( fastApiDetail( data )?.toString() ?? fallback )
                              : ( e.message ?? fallback );
     return HeartbeatPokeException( msg, statusCode: sc );
   }

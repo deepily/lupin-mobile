@@ -5,8 +5,7 @@
 /// Design: `src/rnd/v0.1.7/2026.05.06-mobile-port-plans/voice-persona/`
 library;
 
-DateTime? _parseDt( dynamic v ) =>
-    v == null ? null : DateTime.tryParse( v.toString() );
+import '../../../core/utils/json_fields.dart';
 
 String? _asStr( dynamic v ) => v is String ? v : null;
 
@@ -65,7 +64,7 @@ class VoicePersona {
       color       : _asStr( json["color"] ),
       borrowed    : json["borrowed"] == true,
       overflow    : json["overflow"] == true,
-      assignedAt  : _parseDt( json["assigned_at"] ),
+      assignedAt  : parseDateTime( json["assigned_at"]?.toString() ),
       displayName : _asStr( json["display_name"] ),
     );
   }

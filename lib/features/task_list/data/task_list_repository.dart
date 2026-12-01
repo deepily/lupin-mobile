@@ -1,5 +1,6 @@
 import 'package:dio/dio.dart';
 
+import '../../../core/utils/json_fields.dart';
 import '../../fleet/data/task_row_model.dart';
 import 'new_ticket.dart';
 import 'task_lookup.dart';
@@ -68,7 +69,7 @@ class TaskListRepository {
     } on DioException catch ( e ) {
       final response = e.response;
       final body     = response?.data;
-      final detail   = body is Map && body[ 'detail' ] is String ? body[ 'detail' ] as String : null;
+      final detail   = asOrNull<String>( fastApiDetail( body ) );
       throw TaskLookupException( response?.statusCode ?? 0, detail: detail );
     }
   }

@@ -1,109 +1,8 @@
 import 'package:equatable/equatable.dart';
 
-/// One live Claude Code session, a potential recipient of a broadcast.
-///
-/// The roster's length is half the Send button's enabled condition. The persona fields are
-/// carried because the confirm modal shows chips, not a bare number. "Send to 3 sessions"
-/// and "send to Tiffany, María, Mr Radio" differ in information, when someone is about to
-/// interrupt the whole fleet.
-class ActiveSession extends Equatable {
-  /// The session id.
-  final String  sessionId;
+import '../../../core/utils/json_fields.dart';
 
-  /// The sender id, `<address>#<8hex>`.
-  final String? senderId;
-
-  /// The persona name.
-  final String? personaName;
-
-  /// The persona's icon.
-  final String? personaIcon;
-
-  /// The persona's colour.
-  final String? personaColor;
-
-  /// When the server last saw the session, as an ISO timestamp.
-  final String? lastSeenIso;
-
-  /// Whether the session has speakerphone on.
-  final bool    speakerphoneOn;
-
-  /// Creates a session.
-  const ActiveSession( {
-    required this.sessionId,
-    this.senderId,
-    this.personaName,
-    this.personaIcon,
-    this.personaColor,
-    this.lastSeenIso,
-    this.speakerphoneOn = false,
-  } );
-
-  /// Builds a session from one entry of `GET /api/commons/active-sessions`.
-  ///
-  /// Requires:
-  ///   - json is one element of the response's `sessions` list
-  ///
-  /// Ensures:
-  ///   - sessionId is non-null, falling back to the empty string
-  ///   - every other field preserves its absent-ness as null rather than a placeholder
-  factory ActiveSession.fromJson( Map<String, dynamic> json ) {
-    return ActiveSession(
-      sessionId      : json[ 'session_id' ]?.toString() ?? '',
-      senderId       : json[ 'sender_id' ]?.toString(),
-      personaName    : json[ 'persona_name' ]?.toString(),
-      personaIcon    : json[ 'persona_icon' ]?.toString(),
-      personaColor   : json[ 'persona_color' ]?.toString(),
-      lastSeenIso    : json[ 'last_seen_iso' ]?.toString(),
-      speakerphoneOn : json[ 'speakerphone_on' ] == true,
-    );
-  }
-
-  /// What the confirm modal puts on a chip: the persona name, else the session id.
-  String get label => personaName ?? sessionId;
-
-  @override
-  List<Object?> get props =>
-      [ sessionId, senderId, personaName, personaIcon, personaColor, lastSeenIso, speakerphoneOn ];
-}
-
-/// The recipient roster.
-///
-/// An empty roster is a legitimate answer, not an error. Nobody online is the ordinary state
-/// at 3am, and it is the case the Send button's second condition exists for. A roster that
-/// threw on empty would turn "nobody is listening" into a failure banner.
-class ActiveSessionRoster extends Equatable {
-  /// The live sessions.
-  final List<ActiveSession> sessions;
-
-  /// Creates a roster.
-  const ActiveSessionRoster( this.sessions );
-
-  /// An empty roster.
-  const ActiveSessionRoster.empty() : sessions = const [];
-
-  /// Parses the response body; a missing or malformed `sessions` yields an empty roster.
-  factory ActiveSessionRoster.fromJson( Map<String, dynamic> json ) {
-    final raw = json[ 'sessions' ];
-    if ( raw is! List ) return const ActiveSessionRoster.empty();
-
-    return ActiveSessionRoster(
-      raw
-          .whereType<Map>()
-          .map( ( e ) => ActiveSession.fromJson( Map<String, dynamic>.from( e ) ) )
-          .toList(),
-    );
-  }
-
-  /// How many sessions are live.
-  int  get count   => sessions.length;
-
-  /// True when nobody is live.
-  bool get isEmpty => sessions.isEmpty;
-
-  @override
-  List<Object?> get props => [ sessions ];
-}
+export '../../../shared/models/active_session.dart';
 
 /// What the server said when the broadcast was accepted.
 ///
@@ -140,8 +39,8 @@ class BroadcastSendResult extends Equatable {
     return BroadcastSendResult(
       broadcastId      : json[ 'broadcast_id' ]?.toString() ?? '',
       recipients       : ( json[ 'recipients' ] as num? )?.toInt() ?? 0,
-      failedRecipients : _stringList( json[ 'failed_recipients' ] ),
-      filteredOut      : _stringList( json[ 'filtered_out' ] ),
+      failedRecipients : stringList( json[ 'failed_recipients' ] ),
+      filteredOut      : stringList( json[ 'filtered_out' ] ),
       status           : json[ 'status' ]?.toString() ?? '',
     );
   }
@@ -153,11 +52,6 @@ class BroadcastSendResult extends Equatable {
 
   /// At least one recipient the server tried and could not reach.
   bool get hasFailures => failedRecipients.isNotEmpty;
-
-  static List<String> _stringList( Object? raw ) {
-    if ( raw is! List ) return const [];
-    return raw.map( ( e ) => e.toString() ).toList();
-  }
 
   @override
   List<Object?> get props =>
@@ -266,7 +160,7 @@ class BroadcastAck extends Equatable {
       // `ack_status`, not `status`; see the doc above.
       status       : json[ 'ack_status' ]?.toString(),
       bodySummary  : json[ 'body_summary' ]?.toString() ?? '',
-      createdAt    : DateTime.tryParse( json[ 'created_at' ]?.toString() ?? '' ),
+      createdAt    : parseDateTime( json[ 'created_at' ]?.toString() ),
     );
   }
 

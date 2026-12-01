@@ -7,6 +7,7 @@ import '../../fleet/data/task_verbs.dart';
 import '../../fleet/presentation/task_row.dart';
 import '../data/task_list_model.dart';
 import '../domain/task_list_bloc.dart';
+import "../../../shared/widgets/error_notice_banner.dart";
 import 'task_group_header.dart';
 import 'task_list_header.dart';
 
@@ -92,7 +93,12 @@ class _TaskListPaneState extends State<TaskListPane> {
           children : [
             header,
             if ( state.incomplete ) _incompleteBanner( context, state ),
-            if ( state.error != null ) _writeNotice( context, state.error! ),
+            if ( state.error != null ) ErrorNoticeBanner(
+              key     : const Key( TestKeys.taskListWriteNotice ),
+              width   : double.infinity,
+              padding : const EdgeInsets.symmetric( vertical: 8, horizontal: 16 ),
+              message : state.error!,
+            ),
             Expanded( child: _list( context, state, model ) ),
           ],
         );
@@ -107,26 +113,6 @@ class _TaskListPaneState extends State<TaskListPane> {
   // since a 202 on a park throws away a quoted decisive sentence and would look like a
   // tap that missed. The 202 is not a failure: the request succeeded and the change did
   // not happen, so the operator is told it is pending review, neither failed nor done.
-  // The notice is a live region, because it appears after a press and a TalkBack user
-  // whose focus is still on the pressed button would otherwise hear nothing. The flag must
-  // sit on the node that carries the words, hence `MergeSemantics` over `Semantics` over
-  // the container, as `TaskRow._verbButton` does; the widget test asserts the flag on the
-  // node the notice's key resolves to.
-  Widget _writeNotice( BuildContext context, String message ) {
-    return MergeSemantics(
-      child : Semantics(
-        liveRegion : true,
-        child      : Container(
-          key     : const Key( TestKeys.taskListWriteNotice ),
-          width   : double.infinity,
-          color   : Theme.of( context ).colorScheme.errorContainer,
-          padding : const EdgeInsets.symmetric( vertical: 8, horizontal: 16 ),
-          child   : Text( message ),
-        ),
-      ),
-    );
-  }
-
   // A short page must say so. `truncated` and `has_more` exist so a partial board cannot
   // pass for a complete one, and the web guards its row cap with a visible banner
   // instead of hoping the board stays small. Pagination was ruled out.

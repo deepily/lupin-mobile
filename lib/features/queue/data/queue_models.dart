@@ -5,7 +5,7 @@ library;
 
 import 'package:equatable/equatable.dart';
 
-T? _as<T>( dynamic v ) => v is T ? v : null;
+import '../../../core/utils/json_fields.dart';
 
 // ─────────────────────────────────────────────
 // Submission requests
@@ -206,9 +206,9 @@ class PushJobResponse {
     status         : j[ 'status' ]       as String,
     websocketId    : j[ 'websocket_id' ] as String,
     userId         : j[ 'user_id' ]      as String,
-    jobId          : _as<String>( j[ 'job_id' ] ),
-    result         : _as<String>( j[ 'result' ] ),
-    routingCommand : _as<String>( j[ 'routing_command' ] ),
+    jobId          : asOrNull<String>( j[ 'job_id' ] ),
+    result         : asOrNull<String>( j[ 'result' ] ),
+    routingCommand : asOrNull<String>( j[ 'routing_command' ] ),
   );
 }
 
@@ -374,29 +374,26 @@ class AskResponse {
     return answer ?? 'Done ($path)';
   }
 
-  static List<String> _strList( dynamic v ) =>
-      v is List ? v.map( ( e ) => e.toString() ).toList() : const [];
-
   /// Parses the wire JSON; `path` and `status` are required, other fields default.
   factory AskResponse.fromJson( Map<String, dynamic> j ) => AskResponse(
     path          : j[ 'path' ]         as String,
     status        : j[ 'status' ]       as String,
-    routeReason   : _as<String>( j[ 'route_reason' ] ) ?? '',
-    traceId       : _as<String>( j[ 'trace_id' ] ) ?? '',
-    answer        : _as<String>( j[ 'answer' ] ),
-    answerRaw     : _as<String>( j[ 'answer_raw' ] ),
-    command       : _as<String>( j[ 'command' ] ),
-    argsKnown     : _strList( j[ 'args_known' ] ),
-    argsMissing   : _strList( j[ 'args_missing' ] ),
-    pendingId     : _as<String>( j[ 'pending_id' ] ),
-    jobId         : _as<String>( j[ 'job_id' ] ),
-    snapshotId    : _as<String>( j[ 'snapshot_id' ] ),
+    routeReason   : asOrNull<String>( j[ 'route_reason' ] ) ?? '',
+    traceId       : asOrNull<String>( j[ 'trace_id' ] ) ?? '',
+    answer        : asOrNull<String>( j[ 'answer' ] ),
+    answerRaw     : asOrNull<String>( j[ 'answer_raw' ] ),
+    command       : asOrNull<String>( j[ 'command' ] ),
+    argsKnown     : stringList( j[ 'args_known' ] ),
+    argsMissing   : stringList( j[ 'args_missing' ] ),
+    pendingId     : asOrNull<String>( j[ 'pending_id' ] ),
+    jobId         : asOrNull<String>( j[ 'job_id' ] ),
+    snapshotId    : asOrNull<String>( j[ 'snapshot_id' ] ),
     similarity    : ( j[ 'similarity' ] as num? )?.toDouble(),
-    wroteSnapshot : _as<bool>( j[ 'wrote_snapshot' ] ) ?? false,
-    cacheHit      : _as<bool>( j[ 'cache_hit' ] ) ?? false,
-    spoke         : _as<bool>( j[ 'spoke' ] ) ?? false,
-    timingsMs     : _as<Map<String, dynamic>>( j[ 'timings_ms' ] ) ?? const {},
-    error         : _as<String>( j[ 'error' ] ),
+    wroteSnapshot : asOrNull<bool>( j[ 'wrote_snapshot' ] ) ?? false,
+    cacheHit      : asOrNull<bool>( j[ 'cache_hit' ] ) ?? false,
+    spoke         : asOrNull<bool>( j[ 'spoke' ] ) ?? false,
+    timingsMs     : asOrNull<Map<String, dynamic>>( j[ 'timings_ms' ] ) ?? const {},
+    error         : asOrNull<String>( j[ 'error' ] ),
   );
 }
 
@@ -642,30 +639,30 @@ class JobSummary {
   /// Parses the wire JSON; `job_id` is required and `status` defaults to `queued`.
   factory JobSummary.fromJson( Map<String, dynamic> j ) => JobSummary(
     jobId                   : j[ 'job_id' ]       as String,
-    questionText            : _as<String>( j[ 'question_text' ] ),
-    timestamp               : _as<String>( j[ 'timestamp' ] ),
-    userId                  : _as<String>( j[ 'user_id' ] ),
-    userEmail               : _as<String>( j[ 'user_email' ] ),
-    sessionId               : _as<String>( j[ 'session_id' ] ),
-    agentType               : _as<String>( j[ 'agent_type' ] ),
+    questionText            : asOrNull<String>( j[ 'question_text' ] ),
+    timestamp               : asOrNull<String>( j[ 'timestamp' ] ),
+    userId                  : asOrNull<String>( j[ 'user_id' ] ),
+    userEmail               : asOrNull<String>( j[ 'user_email' ] ),
+    sessionId               : asOrNull<String>( j[ 'session_id' ] ),
+    agentType               : asOrNull<String>( j[ 'agent_type' ] ),
     status                  : ( j[ 'status' ] as String? ) ?? 'queued',
-    startedAt               : _as<String>( j[ 'started_at' ] ),
-    completedAt             : _as<String>( j[ 'completed_at' ] ),
-    error                   : _as<String>( j[ 'error' ] ),
-    scheduledAt             : _as<String>( j[ 'scheduled_at' ] ),
+    startedAt               : asOrNull<String>( j[ 'started_at' ] ),
+    completedAt             : asOrNull<String>( j[ 'completed_at' ] ),
+    error                   : asOrNull<String>( j[ 'error' ] ),
+    scheduledAt             : asOrNull<String>( j[ 'scheduled_at' ] ),
     monopolize              : ( j[ 'monopolize' ] as bool? ) ?? false,
     paused                  : ( j[ 'paused' ] as bool? ) ?? false,
-    responseText            : _as<String>( j[ 'response_text' ] ),
+    responseText            : asOrNull<String>( j[ 'response_text' ] ),
     hasInteractions         : ( j[ 'has_interactions' ] as bool? ) ?? false,
     isCacheHit              : ( j[ 'is_cache_hit' ] as bool? ) ?? false,
     durationSeconds         : ( j[ 'duration_seconds' ] as num? )?.toDouble(),
-    reportPath              : _as<String>( j[ 'report_path' ] ),
-    pptxPath                : _as<String>( j[ 'pptx_path' ] ),
-    yamlPath                : _as<String>( j[ 'yaml_path' ] ),
-    abstract                : _as<String>( j[ 'abstract' ] ),
+    reportPath              : asOrNull<String>( j[ 'report_path' ] ),
+    pptxPath                : asOrNull<String>( j[ 'pptx_path' ] ),
+    yamlPath                : asOrNull<String>( j[ 'yaml_path' ] ),
+    abstract                : asOrNull<String>( j[ 'abstract' ] ),
     costSummary             : j[ 'cost_summary' ] as Map<String, dynamic>?,
-    planPath                : _as<String>( j[ 'plan_path' ] ),
-    remediationSnapshotPath : _as<String>( j[ 'remediation_snapshot_path' ] ),
+    planPath                : asOrNull<String>( j[ 'plan_path' ] ),
+    remediationSnapshotPath : asOrNull<String>( j[ 'remediation_snapshot_path' ] ),
   );
 }
 
@@ -788,21 +785,21 @@ class JobHistoryEntry {
   /// Parses the wire JSON; `id_hash` is required and `status` defaults to `unknown`.
   factory JobHistoryEntry.fromJson( Map<String, dynamic> j ) => JobHistoryEntry(
     idHash          : j[ 'id_hash' ]         as String,
-    jobType         : _as<String>( j[ 'job_type' ] ),
-    userId          : _as<String>( j[ 'user_id' ] ),
-    userEmail       : _as<String>( j[ 'user_email' ] ),
-    sessionId       : _as<String>( j[ 'session_id' ] ),
-    routingCommand  : _as<String>( j[ 'routing_command' ] ),
+    jobType         : asOrNull<String>( j[ 'job_type' ] ),
+    userId          : asOrNull<String>( j[ 'user_id' ] ),
+    userEmail       : asOrNull<String>( j[ 'user_email' ] ),
+    sessionId       : asOrNull<String>( j[ 'session_id' ] ),
+    routingCommand  : asOrNull<String>( j[ 'routing_command' ] ),
     status          : ( j[ 'status' ] as String? ) ?? 'unknown',
-    questionText    : _as<String>( j[ 'question_text' ] ),
-    error           : _as<String>( j[ 'error' ] ),
+    questionText    : asOrNull<String>( j[ 'question_text' ] ),
+    error           : asOrNull<String>( j[ 'error' ] ),
     isCacheHit      : ( j[ 'is_cache_hit' ] as bool? ) ?? false,
     durationSeconds : ( j[ 'duration_seconds' ] as num? )?.toDouble(),
-    metadataJson    : _as<String>( j[ 'metadata_json' ] ),
-    createdAt       : _as<String>( j[ 'created_at' ] ),
-    startedAt       : _as<String>( j[ 'started_at' ] ),
-    completedAt     : _as<String>( j[ 'completed_at' ] ),
-    updatedAt       : _as<String>( j[ 'updated_at' ] ),
+    metadataJson    : asOrNull<String>( j[ 'metadata_json' ] ),
+    createdAt       : asOrNull<String>( j[ 'created_at' ] ),
+    startedAt       : asOrNull<String>( j[ 'started_at' ] ),
+    completedAt     : asOrNull<String>( j[ 'completed_at' ] ),
+    updatedAt       : asOrNull<String>( j[ 'updated_at' ] ),
   );
 }
 
@@ -889,13 +886,13 @@ class JobInteraction {
   /// Parses the wire JSON; `id` is required and the other fields default.
   factory JobInteraction.fromJson( Map<String, dynamic> j ) => JobInteraction(
     id                : j[ 'id' ]        as String,
-    type              : _as<String>( j[ 'type' ] ),
+    type              : asOrNull<String>( j[ 'type' ] ),
     message           : ( j[ 'message' ] as String? ) ?? '',
     timestamp         : ( j[ 'timestamp' ] as String? ) ?? '',
     responseRequested : ( j[ 'response_requested' ] as bool? ) ?? false,
-    responseValue     : _as<String>( j[ 'response_value' ] ),
-    priority          : _as<String>( j[ 'priority' ] ),
-    abstract          : _as<String>( j[ 'abstract' ] ),
+    responseValue     : asOrNull<String>( j[ 'response_value' ] ),
+    priority          : asOrNull<String>( j[ 'priority' ] ),
+    abstract          : asOrNull<String>( j[ 'abstract' ] ),
   );
 }
 
@@ -929,7 +926,7 @@ class JobInteractionsResponse {
   factory JobInteractionsResponse.fromJson( Map<String, dynamic> j ) =>
       JobInteractionsResponse(
         jobId            : j[ 'job_id' ]    as String,
-        sessionId        : _as<String>( j[ 'session_id' ] ),
+        sessionId        : asOrNull<String>( j[ 'session_id' ] ),
         jobMetadata      : j[ 'job_metadata' ] as Map<String, dynamic>?,
         interactions     : ( ( j[ 'interactions' ] as List<dynamic>? ) ?? [] )
             .map( ( e ) => JobInteraction.fromJson( e as Map<String, dynamic> ) )
@@ -969,7 +966,10 @@ class MessageDeliveredResponse {
       );
 }
 
-/// Response from `POST /api/jobs/{id_hash}/resume-from-checkpoint`.
+/// Response from either resume call: a queue checkpoint or a test-fix-expediter job.
+///
+/// The routes are `POST /api/jobs/{id_hash}/resume-from-checkpoint` and
+/// `POST /api/test-fix-expediter/resume-from`.
 class ResumeCheckpointResponse {
   /// Outcome reported by the server.
   final String  status;
@@ -999,14 +999,19 @@ class ResumeCheckpointResponse {
     this.resumeCount = 1,
   } );
 
-  /// Parses the wire JSON; the status and both job ids are required.
-  factory ResumeCheckpointResponse.fromJson( Map<String, dynamic> j ) =>
+  /// Parses the wire JSON; both job ids are required.
+  ///
+  /// Requires:
+  ///   - `status` is present, unless [statusIfMissing] gives the word to use instead
+  factory ResumeCheckpointResponse.fromJson( Map<String, dynamic> j, { String? statusIfMissing } ) =>
       ResumeCheckpointResponse(
-        status          : j[ 'status' ]          as String,
+        status          : statusIfMissing == null
+            ? j[ 'status' ] as String
+            : ( j[ 'status' ] as String? ) ?? statusIfMissing,
         resumedJobId    : j[ 'resumed_job_id' ]  as String,
         originalJobId   : j[ 'original_job_id' ] as String,
         resumeFromPhase : j[ 'resume_from_phase' ] as int?,
-        phaseName       : _as<String>( j[ 'phase_name' ] ),
+        phaseName       : asOrNull<String>( j[ 'phase_name' ] ),
         resumeCount     : ( j[ 'resume_count' ] as int? ) ?? 1,
       );
 }

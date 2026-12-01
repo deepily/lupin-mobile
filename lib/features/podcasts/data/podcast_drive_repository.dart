@@ -1,5 +1,7 @@
 import 'package:dio/dio.dart';
 
+import '../../../core/utils/json_fields.dart';
+
 /// One audio file inside a podcast's Drive folder.
 class DrivePodcastFile {
   /// The file name in Drive.
@@ -91,7 +93,7 @@ class DrivePodcastFolder {
     return DrivePodcastFolder(
       jobFolder : folder,
       title     : title.isEmpty ? folder : title,
-      created   : json[ "created_ts" ] is String ? DateTime.tryParse( json[ "created_ts" ] as String )?.toLocal() : null,
+      created   : parseDateTime( json[ "created_ts" ], toLocal: true ),
       files     : files.map( ( f ) => DrivePodcastFile.fromJson( Map<String, dynamic>.from( f as Map ) ) ).toList(),
     );
   }
@@ -155,7 +157,7 @@ class PodcastDriveRepository {
       throw const PodcastDriveException( "Only the login that owns the Drive link can see the Drive podcasts.", statusCode: 403 );
     }
     if ( status < 200 || status >= 300 ) {
-      final detail = data is Map && data[ "detail" ] is String ? data[ "detail" ] as String : "The server answered $status.";
+      final detail = asOrNull<String>( fastApiDetail( data ) ) ?? "The server answered $status.";
       throw PodcastDriveException( detail, statusCode: status );
     }
     if ( data is! List ) throw PodcastDriveException( "The server sent an unexpected reply.", statusCode: status );

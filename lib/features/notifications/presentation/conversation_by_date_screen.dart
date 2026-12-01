@@ -10,6 +10,8 @@ import '../data/notification_models.dart';
 import '../domain/notification_bloc.dart';
 import '../domain/notification_event.dart';
 import '../domain/notification_state.dart';
+import '../../../shared/widgets/refreshable_empty_state.dart';
+import '../../../shared/widgets/section_header_row.dart';
 import 'interactive_prompt_sheet.dart';
 import 'persona_badge.dart';
 
@@ -83,17 +85,7 @@ class _ConversationByDateScreenState extends State<ConversationByDateScreen> {
           }
           if ( state is NotificationsConversationByDateLoaded ) {
             if ( state.byDate.isEmpty ) {
-              return RefreshIndicator(
-                onRefresh: _refresh,
-                child: ListView(
-                  children: const [
-                    Padding(
-                      padding: EdgeInsets.all( 32 ),
-                      child: Center( child: Text( "No messages" ) ),
-                    ),
-                  ],
-                ),
-              );
+              return RefreshableEmptyState( message: "No messages", onRefresh: _refresh );
             }
             // Sort dates descending (most recent first) for a chronological feed.
             final dates = state.byDate.keys.toList()..sort( ( a, b ) => b.compareTo( a ) );
@@ -103,21 +95,12 @@ class _ConversationByDateScreenState extends State<ConversationByDateScreen> {
                 padding: const EdgeInsets.symmetric( vertical: 8 ),
                 children: [
                   for ( final date in dates ) ...[
-                    Padding(
-                      key: Key( '${TestKeys.convByDateSectionHeaderPrefix}$date' ),
-                      padding: const EdgeInsets.fromLTRB( 16, 16, 16, 4 ),
-                      child: Row(
-                        children: [
-                          const Icon( Icons.calendar_today, size: 14 ),
-                          const SizedBox( width: 8 ),
-                          Text( date, style: Theme.of( context ).textTheme.titleSmall ),
-                          const SizedBox( width: 6 ),
-                          Text(
-                            "(${state.byDate[ date ]!.length})",
-                            style: Theme.of( context ).textTheme.bodySmall,
-                          ),
-                        ],
-                      ),
+                    SectionHeaderRow(
+                      key      : Key( '${TestKeys.convByDateSectionHeaderPrefix}$date' ),
+                      icon     : Icons.calendar_today,
+                      iconSize : 14,
+                      title    : date,
+                      count    : state.byDate[ date ]!.length,
                     ),
                     ...state.byDate[ date ]!.map( ( item ) =>
                       _NotificationItemCard( item: item ),

@@ -31,6 +31,7 @@ import '../../services/audio/podcast_catalog.dart';
 import '../queue/domain/queue_bloc.dart';
 import '../queue/presentation/queue_dashboard_screen.dart';
 import '../settings/presentation/notification_audio_settings_screen.dart';
+import '../../shared/widgets/nav_card.dart';
 
 /// Whether the Trust Dashboard is offered anywhere on the home screen.
 ///
@@ -122,7 +123,7 @@ class LupinHomeScreen extends StatelessWidget {
         //
         // ONE deliberate exception, Rick 2026-09-23: Lupin Focus goes FIRST — "it's
         // the one I use the most lately." The rest keep the web's order.
-        _NavCard(
+        NavCard(
           key        : const Key( TestKeys.homeLupinFocusCard ),
           icon       : Icons.center_focus_strong_outlined,
           title      : kLupinFocusTitle,
@@ -133,7 +134,7 @@ class LupinHomeScreen extends StatelessWidget {
           onTap      : () => Navigator.of( context ).popUntil( ( route ) => route.isFirst ),
         ),
         const SizedBox( height: 12 ),
-        _NavCard(
+        NavCard(
           icon       : Icons.smart_toy_outlined,
           title      : 'Agentic Jobs',
           subtitle   : 'Submit deep research, podcast, presentation and more',
@@ -145,7 +146,7 @@ class LupinHomeScreen extends StatelessWidget {
           ) ),
         ),
         const SizedBox( height: 12 ),
-        _NavCard(
+        NavCard(
           icon       : Icons.terminal_outlined,
           title      : 'Claude Code',
           subtitle   : 'Interactive Claude Code sessions',
@@ -160,7 +161,7 @@ class LupinHomeScreen extends StatelessWidget {
         // inside the guard, same reason as the Trust Dashboard card below.
         if ( _kShowNotificationsInbox ) ...[
           const SizedBox( height: 12 ),
-          _NavCard(
+          NavCard(
             icon       : Icons.inbox_outlined,
             title      : 'Notifications',
             subtitle   : 'View notification inbox',
@@ -175,7 +176,7 @@ class LupinHomeScreen extends StatelessWidget {
           ),
         ],
         const SizedBox( height: 12 ),
-        _NavCard(
+        NavCard(
           key        : const Key( TestKeys.homeBroadcastCard ),
           icon       : Icons.campaign_outlined,
           title      : 'Broadcast',
@@ -193,7 +194,7 @@ class LupinHomeScreen extends StatelessWidget {
           ) ),
         ),
         const SizedBox( height: 12 ),
-        _NavCard(
+        NavCard(
           key        : const Key( TestKeys.homeFleetStatusCard ),
           icon       : Icons.groups_outlined,
           title      : 'Fleet Status',
@@ -217,7 +218,7 @@ class LupinHomeScreen extends StatelessWidget {
           ) ),
         ),
         const SizedBox( height: 12 ),
-        _NavCard(
+        NavCard(
           key        : const Key( TestKeys.homeFinishedTasksCard ),
           icon       : Icons.task_alt_outlined,
           title      : 'Finished Tasks',
@@ -241,7 +242,7 @@ class LupinHomeScreen extends StatelessWidget {
         // arrive on a socket frame only `app.dart` can route and its tally has to
         // survive leaving the pane. That asymmetry is deliberate and is explained at
         // both registration sites.
-        _NavCard(
+        NavCard(
           key        : const Key( TestKeys.homeTaskListCard ),
           icon       : Icons.checklist_outlined,
           title      : 'Task List',
@@ -255,7 +256,7 @@ class LupinHomeScreen extends StatelessWidget {
           ) ),
         ),
         const SizedBox( height: 12 ),
-        _NavCard(
+        NavCard(
           key        : const Key( TestKeys.homeHoldingAreaCard ),
           icon       : Icons.inbox_outlined,
           title      : 'Holding Area',
@@ -269,7 +270,7 @@ class LupinHomeScreen extends StatelessWidget {
           ) ),
         ),
         const SizedBox( height: 12 ),
-        _NavCard(
+        NavCard(
           icon       : Icons.queue_outlined,
           title      : 'Job Queue',
           subtitle   : 'View and manage CJ Flow jobs',
@@ -281,7 +282,7 @@ class LupinHomeScreen extends StatelessWidget {
           ) ),
         ),
         const SizedBox( height: 12 ),
-        _NavCard(
+        NavCard(
           key        : const Key( TestKeys.homeScheduledJobsCard ),
           icon       : Icons.schedule_outlined,
           title      : 'Scheduled Jobs',
@@ -295,7 +296,7 @@ class LupinHomeScreen extends StatelessWidget {
           ) ),
         ),
         const SizedBox( height: 12 ),
-        _NavCard(
+        NavCard(
           key        : const Key( TestKeys.homePodcastsCard ),
           icon       : Icons.podcasts,
           title      : 'Podcasts',
@@ -309,7 +310,7 @@ class LupinHomeScreen extends StatelessWidget {
         // where it used to be, which reads as a rendering bug rather than an absence.
         if ( _kShowTrustDashboard ) ...[
           const SizedBox( height: 12 ),
-          _NavCard(
+          NavCard(
             icon       : Icons.shield_outlined,
             title      : 'Trust Dashboard',
             subtitle   : 'Manage decision proxy approvals',
@@ -324,34 +325,6 @@ class LupinHomeScreen extends StatelessWidget {
           ),
         ],
       ] ),
-    );
-  }
-}
-
-class _NavCard extends StatelessWidget {
-  final IconData icon;
-  final String   title;
-  final String   subtitle;
-  final VoidCallback onTap;
-
-  const _NavCard( {
-    super.key,
-    required this.icon,
-    required this.title,
-    required this.subtitle,
-    required this.onTap,
-  } );
-
-  @override
-  Widget build( BuildContext context ) {
-    return Card(
-      child: ListTile(
-        leading  : Icon( icon, size: 32 ),
-        title    : Text( title ),
-        subtitle : Text( subtitle ),
-        trailing : const Icon( Icons.chevron_right ),
-        onTap    : onTap,
-      ),
     );
   }
 }

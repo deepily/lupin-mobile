@@ -6,6 +6,8 @@ import '../data/decision_proxy_models.dart';
 import '../domain/decision_proxy_bloc.dart';
 import '../domain/decision_proxy_event.dart';
 import '../domain/decision_proxy_state.dart';
+import '../../../shared/widgets/refreshable_empty_state.dart';
+import '../../../shared/widgets/section_header_row.dart';
 
 /// Per-domain trust details for one user, grouped by domain and refreshable by pulling down.
 ///
@@ -59,17 +61,7 @@ class _TrustStateScreenState extends State<TrustStateScreen> {
           if ( state is DecisionProxyTrustLoaded ) {
             final items = state.trust.trustStates;
             if ( items.isEmpty ) {
-              return RefreshIndicator(
-                onRefresh: _refresh,
-                child: ListView(
-                  children: const [
-                    Padding(
-                      padding: EdgeInsets.all( 32 ),
-                      child: Center( child: Text( "No trust states" ) ),
-                    ),
-                  ],
-                ),
-              );
+              return RefreshableEmptyState( message: "No trust states", onRefresh: _refresh );
             }
             final grouped = _groupByDomain( items );
             final domains = grouped.keys.toList()..sort();
@@ -78,16 +70,11 @@ class _TrustStateScreenState extends State<TrustStateScreen> {
               child: ListView(
                 children: [
                   for ( final domain in domains ) ...[
-                    Padding(
-                      key: Key( '${TestKeys.trustStateDomainHeaderPrefix}$domain' ),
-                      padding: const EdgeInsets.fromLTRB( 16, 16, 16, 4 ),
-                      child: Row(
-                        children: [
-                          const Icon( Icons.domain, size: 18 ),
-                          const SizedBox( width: 8 ),
-                          Text( domain, style: Theme.of( context ).textTheme.titleSmall ),
-                        ],
-                      ),
+                    SectionHeaderRow(
+                      key      : Key( '${TestKeys.trustStateDomainHeaderPrefix}$domain' ),
+                      icon     : Icons.domain,
+                      iconSize : 18,
+                      title    : domain,
                     ),
                     ...grouped[ domain ]!.map( ( item ) => _TrustStateRow( item: item ) ),
                   ],

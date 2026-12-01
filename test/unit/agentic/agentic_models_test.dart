@@ -8,6 +8,7 @@ import 'package:lupin_mobile/features/agentic/data/presentation_models.dart';
 import 'package:lupin_mobile/features/agentic/data/swe_team_models.dart';
 import 'package:lupin_mobile/features/agentic/data/test_fix_expediter_models.dart';
 import 'package:lupin_mobile/features/agentic/data/test_suite_models.dart';
+import 'package:lupin_mobile/features/queue/data/queue_models.dart';
 
 void main() {
   // ─────────────────────────────────────────────
@@ -41,7 +42,7 @@ void main() {
   // ─────────────────────────────────────────────
   group( 'TfeResumeResponse', () {
     test( 'fromJson parses all fields', () {
-      final r = TfeResumeResponse.fromJson( {
+      final r = ResumeCheckpointResponse.fromJson( {
         'status'          : 'queued',
         'resumed_job_id'  : 'tfe-001',
         'original_job_id' : 'tfe-000',
@@ -55,6 +56,21 @@ void main() {
       expect( r.resumeFromPhase,  3           );
       expect( r.phaseName,        'fix_apply' );
       expect( r.resumeCount,      1           );
+    } );
+
+    test( 'a missing status takes the word the resume-from call supplies', () {
+      final r = ResumeCheckpointResponse.fromJson(
+        { 'resumed_job_id': 'a', 'original_job_id': 'b' },
+        statusIfMissing: 'resumed',
+      );
+      expect( r.status, 'resumed' );
+    } );
+
+    test( 'a missing status is an error for the checkpoint resume', () {
+      expect(
+        () => ResumeCheckpointResponse.fromJson( { 'resumed_job_id': 'a', 'original_job_id': 'b' } ),
+        throwsA( isA<TypeError>() ),
+      );
     } );
   } );
 

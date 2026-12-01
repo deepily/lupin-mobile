@@ -4,6 +4,8 @@
 /// The classes import neither Flutter nor IO, so they run without a widget harness.
 library;
 
+import '../../../core/utils/json_fields.dart';
+
 /// What the server says about a file it will accept for a podcast.
 class DocPodcastFacts {
   /// The file's name, as the server measured it.
@@ -43,7 +45,7 @@ class DocPodcastStarted {
 ///   - the server's own message when it sent one
 ///   - otherwise "Podcast failed (HTTP <status>)"
 String podcastRefusalText( int status, Object? body ) {
-  final detail = body is Map ? body[ "detail" ] : null;
+  final detail = fastApiDetail( body );
   if ( detail is Map && detail[ "message" ] is String && ( detail[ "message" ] as String ).isNotEmpty ) {
     return detail[ "message" ] as String;
   }

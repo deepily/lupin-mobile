@@ -6,6 +6,7 @@ import '../data/finished_tasks_models.dart';
 import '../domain/finished_tasks_bloc.dart';
 import '../domain/finished_tasks_event.dart';
 import '../domain/finished_tasks_state.dart';
+import "../../../shared/widgets/error_retry_view.dart";
 
 /// The Finished Tasks pane: what just got done, by whom, and why it closed.
 ///
@@ -76,7 +77,8 @@ class _FinishedTasksScreenState extends State<FinishedTasksScreen> {
             return const Center( child: CircularProgressIndicator() );
           }
           if ( state is FinishedTasksError ) {
-            return _ErrorView(
+            return ErrorRetryView(
+              key     : const Key( TestKeys.finishedErrorView ),
               message : state.message,
               onRetry : () => context
                   .read<FinishedTasksBloc>()
@@ -350,31 +352,6 @@ class FinishedTaskRow extends StatelessWidget {
                 overflow : TextOverflow.ellipsis,
               ),
             ),
-          ],
-        ),
-      ),
-    );
-  }
-}
-
-/// The full-pane error with a Retry button.
-class _ErrorView extends StatelessWidget {
-  final String        message;
-  final VoidCallback  onRetry;
-  const _ErrorView( { required this.message, required this.onRetry } );
-
-  @override
-  Widget build( BuildContext context ) {
-    return Center(
-      key: const Key( TestKeys.finishedErrorView ),
-      child: Padding(
-        padding: const EdgeInsets.all( 24 ),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Text( message, textAlign: TextAlign.center ),
-            const SizedBox( height: 12 ),
-            FilledButton( onPressed: onRetry, child: const Text( "Retry" ) ),
           ],
         ),
       ),
