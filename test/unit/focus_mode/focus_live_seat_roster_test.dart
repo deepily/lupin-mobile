@@ -51,10 +51,11 @@ void main() {
 
     ActiveSession seat( String? senderId, { DateTime? lastSeen, String? name, String icon = '💍' } ) =>
         ActiveSession(
-          sessionId : 'sess',
-          senderId  : senderId,
-          persona   : name == null ? null : VoicePersona( name: name, icon: icon ),
-          lastSeen  : lastSeen,
+          sessionId   : 'sess',
+          senderId    : senderId,
+          personaName : name,
+          personaIcon : name == null ? null : icon,
+          lastSeenIso : lastSeen?.toIso8601String(),
         );
 
     Future<void> coldStart() async {
@@ -210,10 +211,11 @@ void main() {
     Future<void> pump() => drainEventLoop();
 
     ActiveSession seat( String sid, String name ) => ActiveSession(
-      sessionId : 'sess-$name',
-      senderId  : sid,
-      persona   : VoicePersona( name: name, icon: '🙂' ),
-      lastSeen  : clock,
+      sessionId   : 'sess-$name',
+      senderId    : sid,
+      personaName : name,
+      personaIcon : '🙂',
+      lastSeenIso : clock.toIso8601String(),
     );
 
     test( 'the exact report: three worktree seats that have written, served under seat-… ids', () async {

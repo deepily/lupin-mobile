@@ -186,10 +186,11 @@ void main() {
 
     when( () => repo.activeSessions() ).thenAnswer( ( _ ) async => [
       ActiveSession(
-        sessionId : 'sess',
-        senderId  : _spawned,
-        persona   : const VoicePersona( name: 'Tiffany', icon: '💍' ),
-        lastSeen  : clock,
+        sessionId   : 'sess',
+        senderId    : _spawned,
+        personaName : 'Tiffany',
+        personaIcon : '💍',
+        lastSeenIso : clock.toIso8601String(),
       ),
     ] );
     await tester.tap( byKey( TestKeys.focusRosterRefreshButton ) );

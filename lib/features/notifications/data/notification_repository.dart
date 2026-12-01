@@ -330,11 +330,8 @@ class NotificationRepository {
   Future<List<ActiveSession>> activeSessions() async {
     try {
       final res  = await _dio.get<Map<String, dynamic>>( "/api/commons/active-sessions" );
-      final list = res.data?["sessions"];
-      if ( list is! List ) return const [];
-      return list
-          .whereType<Map>()
-          .map( ( m ) => ActiveSession.fromJson( Map<String, dynamic>.from( m ) ) )
+      return ActiveSessionRoster.fromJson( res.data ?? const {} )
+          .sessions
           .where( ( s ) => s.sessionId.isNotEmpty )
           .toList();
     } on DioException catch ( e ) {

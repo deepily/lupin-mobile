@@ -9,6 +9,7 @@ import 'voice_persona.dart';
 
 import '../../../core/utils/json_fields.dart';
 
+export '../../../shared/models/active_session.dart';
 export 'voice_persona.dart' show VoicePersona;
 
 /// Speakerphone state of one session, kept for diagnostics only.
@@ -451,52 +452,6 @@ class SenderSummary {
       newCount       : ( json["new_count"] as num? )?.toInt(),
       voicePersona   : _persona( json["voice_persona"] ),
       managerPersona : _persona( json["manager_persona"] ),
-    );
-  }
-}
-
-/// One live Claude Code seat from `GET /api/commons/active-sessions`.
-///
-/// Lists every seat the session bridges know, including seats that never notified.
-/// The mux broadcast card reads the same endpoint for its recipient chips.
-/// A null `senderId` means an older server, so the seat is listed but not addressable.
-class ActiveSession {
-  /// Bridge session id.
-  final String        sessionId;
-  /// Rail key in `email#hash` form, or null from an older server.
-  final String?       senderId;
-  /// Persona assembled from the flat persona fields, or null when unnamed.
-  final VoicePersona? persona;
-  /// When the bridge last saw the session.
-  final DateTime?     lastSeen;
-  /// Whether the session's speakerphone is on.
-  final bool          speakerphoneOn;
-
-  /// Builds a [ActiveSession] from already-parsed fields.
-  const ActiveSession( {
-    required this.sessionId,
-    this.senderId,
-    this.persona,
-    this.lastSeen,
-    this.speakerphoneOn = false,
-  } );
-
-  /// Parses a seat, building the persona from the flat `persona_*` fields.
-  ///
-  /// This endpoint does not nest a `voice_persona` block.
-  /// A seat with no persona name gets a null persona, not an empty badge.
-  factory ActiveSession.fromJson( Map<String, dynamic> json ) {
-    final name = asOrNull<String>( json["persona_name"] );
-    return ActiveSession(
-      sessionId      : ( json["session_id"] ?? "" ).toString(),
-      senderId       : asOrNull<String>( json["sender_id"] ),
-      persona        : ( name == null || name.isEmpty ) ? null : VoicePersona(
-        name  : name,
-        icon  : asOrNull<String>( json["persona_icon"]  ),
-        color : asOrNull<String>( json["persona_color"] ),
-      ),
-      lastSeen       : parseDateTime( json["last_seen_iso"]?.toString() ),
-      speakerphoneOn : json["speakerphone_on"] == true,
     );
   }
 }
