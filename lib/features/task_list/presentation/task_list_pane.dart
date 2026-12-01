@@ -165,7 +165,7 @@ class _TaskListPaneState extends State<TaskListPane> {
       padding : const EdgeInsets.fromLTRB( TaskGroupHeader.textInset, 4, 16, 4 ),
       child   : TaskRow(
         model        : item.row!,
-        verbs        : _verbsFor( item.row! ),
+        verbs        : enabledVerbNeeds( item.row!.status ),
         ownerOptions : state.reassignTargets,
         // The row wears what the operator did that has not landed: visible state, not only
         // a notice, because the notice says "something failed" while they look at fifty
@@ -189,21 +189,6 @@ class _TaskListPaneState extends State<TaskListPane> {
             ) ),
       ),
     );
-  }
-
-  // Which verbs a row offers, passed as data; both task panes may pass the same list. The
-  // legality lives in `verbLegality`, not here, because two derivations of one rule agree
-  // until they do not, and then the row offers a move the server refuses, which reads as a
-  // broken board. Only the legal verbs are rendered, where the web greys the illegal
-  // ones. A greyed option in a web select costs nothing, but a greyed button in a 360 dp
-  // `Wrap` costs a line of height on every row and puts a dead 48 dp target beside a live
-  // one, on the surface where a mis-tap is likelier than a mis-click. The reason each verb
-  // is unavailable is still computed and tested.
-  List<VerbNeeds> _verbsFor( TaskRowModel row ) {
-    return verbLegality( row.status )
-        .where( ( entry ) => entry.enabled )
-        .map( ( entry ) => entry.needs )
-        .toList( growable: false );
   }
 
   // Flattens groups and rows into one lazy index space, honouring collapse.

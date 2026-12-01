@@ -482,9 +482,7 @@ class _LupinMobileAppState extends State<LupinMobileApp> {
           ws         : ServiceLocator.get<WebSocketService>(),
           userId     : userId,
           email      : email,
-          tapRouter  : ServiceLocator.isRegistered<NotificationTapRouter>()
-              ? ServiceLocator.get<NotificationTapRouter>()
-              : null,
+          tapRouter  : ServiceLocator.maybeGet<NotificationTapRouter>(),
         ),
         onSignedOut: () async {
           final ws = ServiceLocator.get<WebSocketService>();
@@ -501,9 +499,7 @@ class _LupinMobileAppState extends State<LupinMobileApp> {
           // Above the Navigator, so sheets and dialogs see it too. No registered
           // recorder means no scope service, and every text box stays plain.
           builder  : ( context, child ) => DictationScope(
-            asr   : ServiceLocator.isRegistered<AsrService>()
-                ? ServiceLocator.get<AsrService>()
-                : null,
+            asr   : ServiceLocator.maybeGet<AsrService>(),
             // The podcast mini-player rides under every screen (row 3469e9db, P2).
             child : Column( children: [
               Expanded( child: child! ),

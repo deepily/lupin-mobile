@@ -132,9 +132,7 @@ class _SpeechSilencedBannerState extends State<SpeechSilencedBanner> {
     Navigator.of( context ).push( MaterialPageRoute<void>(
       builder : ( _ ) => NotificationManagementScreen(
         prefs         : widget.prefs,
-        stopList      : ServiceLocator.isRegistered<NotificationStopList>()
-            ? ServiceLocator.get<NotificationStopList>()
-            : null,
+        stopList      : ServiceLocator.maybeGet<NotificationStopList>(),
         loadSenders   : muteRosterLoader( context ),
         pushPause     : pushPauseRepository(),
         heartbeatPoke : heartbeatPokeRepository(),

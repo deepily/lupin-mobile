@@ -224,3 +224,29 @@ class FleetApiException implements Exception {
       ? "FleetApiException: $message"
       : "FleetApiException($statusCode): $message";
 }
+
+/// Reads the live fleet once and returns the personas a row may be reassigned to.
+///
+/// It is a courtesy read for the owner control, so every failure collapses to null.
+/// An unreachable arbiter means the control offers less, not that the pane is broken.
+/// A bloc handler must never see an error here, because it could take the bloc down.
+///
+/// Requires:
+///   - fleet may be null
+///
+/// Ensures:
+///   - returns null when [fleet] is null, the arbiter is unreachable or the read is cancelled
+///   - otherwise returns `activeReassignTargets` of the composite
+///   - never throws
+Future<List<String>?> readReassignTargets( FleetRepository? fleet ) async {
+  if ( fleet == null ) return null;
+  try {
+    return activeReassignTargets( await fleet.fetchState() );
+  } on FleetApiException {
+    // The phone cannot see the fleet.
+    return null;
+  } on DioException {
+    // Includes the cancelled case, which is the lifecycle rule working.
+    return null;
+  }
+}

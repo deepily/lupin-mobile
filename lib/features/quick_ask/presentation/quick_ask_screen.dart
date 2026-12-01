@@ -40,8 +40,8 @@ class QuickAskScreen extends StatelessWidget {
 
     // The earbuds work here only when the app's media session exists; widget tests that don't register one get none.
     return EarbudHandsFree(
-      handler : ServiceLocator.isRegistered<LupinMediaHandler>()  ? ServiceLocator.get<LupinMediaHandler>()  : null,
-      cues    : ServiceLocator.isRegistered<HandsFreeCuePlayer>() ? ServiceLocator.get<HandsFreeCuePlayer>() : null,
+      handler : ServiceLocator.maybeGet<LupinMediaHandler>(),
+      cues    : ServiceLocator.maybeGet<HandsFreeCuePlayer>(),
       child   : Scaffold(
         appBar : AppBar(
           title   : const Text( 'Quick Ask' ),

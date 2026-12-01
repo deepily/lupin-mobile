@@ -3,6 +3,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../../core/di/service_locator.dart';
 import '../../../core/testing/test_keys.dart';
+import '../../../shared/widgets/collapsible_group.dart';
 import '../../docs/data/doc_repository.dart';
 import '../../docs/presentation/abstract_body.dart';
 import 'podcast_done_actions.dart';
@@ -54,9 +55,7 @@ class _ConversationScreenState extends State<ConversationScreen> {
   void initState() {
     super.initState();
     _stopList = widget.stopList ??
-        ( ServiceLocator.isRegistered<NotificationStopList>()
-            ? ServiceLocator.get<NotificationStopList>()
-            : null );
+        ServiceLocator.maybeGet<NotificationStopList>();
     _stopList?.addListener( _onStopListChanged );
     context.read<NotificationBloc>().add( NotificationsLoadConversation(
       senderId  : widget.senderId,
@@ -74,9 +73,10 @@ class _ConversationScreenState extends State<ConversationScreen> {
     if ( mounted ) setState( () {} );
   }
 
-  // A message awaiting a response has no group key, so it is never collapsed.
-  static String? _groupKey( ConversationMessage m ) =>
-      m.responseRequested ? null : m.progressGroupId;
+  static String? _groupKey( ConversationMessage m ) => collapseGroupKey(
+        responseRequested : m.responseRequested,
+        progressGroupId   : m.progressGroupId,
+      );
 
   // Drops stop-listed messages unless the "N hidden" chip was tapped.
   // The bloc state keeps every message.
@@ -224,8 +224,10 @@ class _ConversationScreenState extends State<ConversationScreen> {
                             itemBuilder: ( _, i ) {
                               final g = groups[ i ];
                               if ( !g.isCollapsed ) return _MessageCard( message: g.items.single );
-                              return _CollapsedCards(
+                              return CollapsibleGroup(
                                 key   : Key( '${TestKeys.conversationGroupPrefix}${g.key}-${g.latest.id}' ),
+                                togglePrefix : TestKeys.conversationGroupTogglePrefix,
+                                childPadding : const EdgeInsets.only( top: 8 ),
                                 count : g.count,
                                 summary : _MessageCard( message: g.latest ),
                                 children: [ for ( final m in g.items.reversed ) _MessageCard( message: m ) ],
@@ -353,51 +355,6 @@ class _MessageCard extends StatelessWidget {
           ],
         ),
       ),
-    );
-  }
-}
-
-/// Collapsed burst of same-progress-group cards.
-///
-/// Shows the latest card and a count chip; tapping expands the burst in place.
-class _CollapsedCards extends StatefulWidget {
-  final int          count;
-  final Widget       summary;
-  final List<Widget> children;
-  const _CollapsedCards( { super.key, required this.count, required this.summary, required this.children } );
-
-  @override
-  State<_CollapsedCards> createState() => _CollapsedCardsState();
-}
-
-class _CollapsedCardsState extends State<_CollapsedCards> {
-  bool _expanded = false;
-
-  @override
-  Widget build( BuildContext context ) {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        InkWell(
-          key   : Key( '${TestKeys.conversationGroupTogglePrefix}${widget.key.toString()}' ),
-          onTap : () => setState( () => _expanded = !_expanded ),
-          child : Row(
-            children: [
-              Expanded( child: _expanded ? const SizedBox.shrink() : widget.summary ),
-              Padding(
-                padding: const EdgeInsets.symmetric( horizontal: 8 ),
-                child: Chip(
-                  visualDensity : VisualDensity.compact,
-                  avatar        : Icon( _expanded ? Icons.unfold_less : Icons.unfold_more, size: 14 ),
-                  label         : Text( '×${widget.count}' ),
-                ),
-              ),
-            ],
-          ),
-        ),
-        if ( _expanded )
-          for ( final c in widget.children ) Padding( padding: const EdgeInsets.only( top: 8 ), child: c ),
-      ],
     );
   }
 }

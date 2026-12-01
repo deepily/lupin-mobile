@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../../core/testing/test_keys.dart';
+import '../../../shared/widgets/icon_notice.dart';
+import '../../fleet/presentation/pane_visibility_binding.dart';
 import '../domain/transcript_stream_bloc.dart';
 import 'transcript_block_view.dart';
 
@@ -58,11 +60,10 @@ class _ConsoleView extends StatefulWidget {
   State<_ConsoleView> createState() => _ConsoleViewState();
 }
 
-class _ConsoleViewState extends State<_ConsoleView> {
-  // Held as a field because `dispose()` cannot look up an ancestor. `context.read<...>()`
-  // inside `dispose()` throws "Looking up a deactivated widget's ancestor is unsafe", so
-  // `onPaneHidden()` would never run. The reference is saved in `didChangeDependencies()`.
-  late final TranscriptStreamBloc _bloc;
+class _ConsoleViewState extends State<_ConsoleView>
+    with PaneVisibilityBinding<_ConsoleView, TranscriptStreamBloc> {
+  @override
+  void startPaneBloc( TranscriptStreamBloc bloc ) => bloc.start();
 
   final ScrollController _scroll = ScrollController();
 
@@ -70,32 +71,13 @@ class _ConsoleViewState extends State<_ConsoleView> {
   bool _following = true;
 
   @override
-  void didChangeDependencies() {
-    super.didChangeDependencies();
-    _bloc = context.read<TranscriptStreamBloc>();
-  }
-
-  @override
   void initState() {
     super.initState();
     _scroll.addListener( _onScroll );
-
-    // Deferred to the first frame: `initState` runs before `didChangeDependencies`, so the
-    // bloc is not resolved yet.
-    WidgetsBinding.instance.addPostFrameCallback( ( _ ) {
-      if ( !mounted ) return;
-      _bloc.start();
-      // The route says the screen is on view. The mixin's hook then runs the catch-up and
-      // the watch, and runs it again on every return from the background.
-      _bloc.onPaneVisible();
-    } );
   }
 
   @override
   void dispose() {
-    // Uses the saved reference. This sends `cc_transcript_unwatch` and cancels the in-flight
-    // fetch, so neither outlives the route.
-    _bloc.onPaneHidden();
     _scroll.removeListener( _onScroll );
     _scroll.dispose();
     super.dispose();
@@ -291,24 +273,14 @@ class _ConsoleViewState extends State<_ConsoleView> {
 
   // A retryable failure with nothing yet to show. It is distinct from a refusal: the console
   // keeps trying on the next lifecycle event, so this says so and offers no dead button.
-  Widget _errorView( BuildContext context, TranscriptViewState state ) => Center(
-    child: Padding(
-      padding : const EdgeInsets.all( 24 ),
-      child   : Column(
-        mainAxisSize : MainAxisSize.min,
-        children     : [
-          const Icon( Icons.signal_wifi_off, size: 40 ),
-          const SizedBox( height: 12 ),
-          const Text( "Could not read the console" ),
-          const SizedBox( height: 6 ),
-          Text(
-            state.error!,
-            key       : const Key( TestKeys.liveConsoleError ),
-            textAlign : TextAlign.center,
-            style     : Theme.of( context ).textTheme.bodySmall,
-          ),
-        ],
-      ),
+  Widget _errorView( BuildContext context, TranscriptViewState state ) => IconNotice(
+    icon   : Icons.signal_wifi_off,
+    title  : const Text( "Could not read the console" ),
+    detail : Text(
+      state.error!,
+      key       : const Key( TestKeys.liveConsoleError ),
+      textAlign : TextAlign.center,
+      style     : Theme.of( context ).textTheme.bodySmall,
     ),
   );
 }

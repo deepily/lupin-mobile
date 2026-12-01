@@ -1,6 +1,6 @@
 import 'package:dio/dio.dart';
 
-import '../../task_list/data/task_list_repository.dart' show TaskListPage;
+import '../../task_list/data/task_list_repository.dart' show TaskListPage, fetchTaskPage;
 
 /// Reads the Holding Area page.
 ///
@@ -33,17 +33,12 @@ class HoldingAreaRepository {
   ///     cancellation from failure
   ///   - any other [DioException] is thrown as a [HoldingAreaFetchException]
   Future<TaskListPage> fetch( { CancelToken? cancelToken } ) async {
-    final Response<Map<String, dynamic>> res;
-    try {
-      res = await _dio.get<Map<String, dynamic>>( path, cancelToken: cancelToken );
-    } on DioException catch ( e ) {
-      // A cancellation is the lifecycle rule working, not a failure. It goes through
-      // untranslated so the bloc can tell the two apart and stay quiet about one.
-      if ( CancelToken.isCancel( e ) ) rethrow;
-      throw HoldingAreaFetchException( 'holding area fetch failed', cause: e );
-    }
-
-    return TaskListPage.fromJson( res.data ?? const <String, dynamic>{} );
+    return fetchTaskPage(
+      _dio,
+      path,
+      cancelToken : cancelToken,
+      onFailure   : ( e ) => HoldingAreaFetchException( 'holding area fetch failed', cause: e ),
+    );
   }
 }
 

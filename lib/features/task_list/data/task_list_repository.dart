@@ -35,17 +35,12 @@ class TaskListRepository {
   /// lifecycle cancellation from a failure; any other failure raises
   /// [TaskListFetchException].
   Future<TaskListPage> fetch( { CancelToken? cancelToken } ) async {
-    final Response<Map<String, dynamic>> res;
-    try {
-      res = await _dio.get<Map<String, dynamic>>( path, cancelToken: cancelToken );
-    } on DioException catch ( e ) {
-      // A cancellation is the lifecycle rule working, not a failure; let it through
-      // untranslated.
-      if ( CancelToken.isCancel( e ) ) rethrow;
-      throw TaskListFetchException( 'task list fetch failed', cause: e );
-    }
-
-    return TaskListPage.fromJson( res.data ?? const <String, dynamic>{} );
+    return fetchTaskPage(
+      _dio,
+      path,
+      cancelToken : cancelToken,
+      onFailure   : ( e ) => TaskListFetchException( 'task list fetch failed', cause: e ),
+    );
   }
 
   /// Fetches one row by a lookup path from `taskLookupPath`.
@@ -95,6 +90,37 @@ class TaskListRepository {
       return NewTicketResponse( response?.statusCode ?? 0, response?.data );
     }
   }
+}
+
+/// Gets one `/api/tasks` page from [path] and parses its envelope.
+///
+/// The Task List and the Holding Area read the same envelope.
+/// They differ only in the query and in the exception they raise.
+///
+/// Requires:
+///   - path is an `/api/tasks` query
+///
+/// Ensures:
+///   - a cancelled request rethrows its [DioException] unchanged, so the bloc can tell a
+///     lifecycle cancellation from a failure
+///   - any other [DioException] is thrown as the exception [onFailure] builds from it
+Future<TaskListPage> fetchTaskPage(
+  Dio dio,
+  String path, {
+  CancelToken? cancelToken,
+  required Exception Function( DioException cause ) onFailure,
+} ) async {
+  final Response<Map<String, dynamic>> res;
+  try {
+    res = await dio.get<Map<String, dynamic>>( path, cancelToken: cancelToken );
+  } on DioException catch ( e ) {
+    // A cancellation is the lifecycle rule working, not a failure; let it through
+    // untranslated.
+    if ( CancelToken.isCancel( e ) ) rethrow;
+    throw onFailure( e );
+  }
+
+  return TaskListPage.fromJson( res.data ?? const <String, dynamic>{} );
 }
 
 /// One page, envelope included.

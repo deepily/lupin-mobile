@@ -6,6 +6,7 @@ import '../../../core/di/service_locator.dart';
 import '../../../core/testing/test_keys.dart';
 import '../../../services/artifacts/io_file_service.dart';
 import '../../../shared/widgets/error_snack_bar.dart';
+import '../../../shared/widgets/icon_notice.dart';
 import '../../fleet/data/task_write_repository.dart';
 import '../../task_list/data/task_list_repository.dart';
 import '../data/doc_link.dart';
@@ -483,28 +484,21 @@ class _ErrorView extends StatelessWidget {
         ? ( error as DocApiException ).message
         : error.toString();
 
-    return Center(
-      child: Padding(
-        padding: const EdgeInsets.all( 24 ),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Icon( Icons.error_outline, size: 48, color: theme.colorScheme.error ),
-            const SizedBox( height: 16 ),
-            SelectableText(
-              message,
-              key      : const Key( TestKeys.docViewerError ),
-              textAlign: TextAlign.center,
-              style    : theme.textTheme.bodyMedium,
-            ),
-            const SizedBox( height: 24 ),
-            FilledButton.tonalIcon(
-              onPressed: onRetry,
-              icon     : const Icon( Icons.refresh ),
-              label    : const Text( "Try again" ),
-            ),
-          ],
-        ),
+    return IconNotice(
+      icon      : Icons.error_outline,
+      iconSize  : 48,
+      iconColor : theme.colorScheme.error,
+      iconGap   : 16,
+      detail    : SelectableText(
+        message,
+        key      : const Key( TestKeys.docViewerError ),
+        textAlign: TextAlign.center,
+        style    : theme.textTheme.bodyMedium,
+      ),
+      action    : FilledButton.tonalIcon(
+        onPressed: onRetry,
+        icon     : const Icon( Icons.refresh ),
+        label    : const Text( "Try again" ),
       ),
     );
   }

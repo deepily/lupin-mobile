@@ -9,6 +9,7 @@ import '../../../services/notification_audio/notification_preferences.dart';
 import '../../../services/notification_filter/notification_stop_list.dart';
 import '../../../services/notification_filter/progress_group_collapse.dart';
 import '../../../services/tts/speech_intent.dart';
+import '../../../shared/widgets/collapsible_group.dart';
 import '../../../shared/widgets/prompt_bodies.dart';
 import '../../docs/data/doc_repository.dart';
 import '../../docs/presentation/abstract_body.dart';
@@ -92,13 +93,9 @@ class _FocusChatPaneState extends State<FocusChatPane> {
   void initState() {
     super.initState();
     _prefs = widget.prefs ??
-        ( ServiceLocator.isRegistered<NotificationPreferences>()
-            ? ServiceLocator.get<NotificationPreferences>()
-            : null );
+        ServiceLocator.maybeGet<NotificationPreferences>();
     _stopList = widget.stopList ??
-        ( ServiceLocator.isRegistered<NotificationStopList>()
-            ? ServiceLocator.get<NotificationStopList>()
-            : null );
+        ServiceLocator.maybeGet<NotificationStopList>();
     _stopList?.addListener( _onPrefsChanged );
   }
 
@@ -136,9 +133,10 @@ class _FocusChatPaneState extends State<FocusChatPane> {
     if ( mounted ) setState( () {} );
   }
 
-  /// A pending ask is never buried inside a collapsed group.
-  static String? _groupKey( FocusMessage m ) =>
-      m.item.responseRequested ? null : m.item.progressGroupId;
+  static String? _groupKey( FocusMessage m ) => collapseGroupKey(
+        responseRequested : m.item.responseRequested,
+        progressGroupId   : m.item.progressGroupId,
+      );
 
   @override
   Widget build( BuildContext context ) {
@@ -331,8 +329,10 @@ class _FocusChatPaneState extends State<FocusChatPane> {
                                   child : bubble )
                               : bubble;
                         }
-                        final group = _CollapsedGroup(
+                        final group = CollapsibleGroup(
                           key      : Key( '${TestKeys.focusGroupPrefix}${g.key}-${g.latest.item.id}' ),
+                          togglePrefix : TestKeys.focusGroupTogglePrefix,
+                          countStyle   : Theme.of( context ).textTheme.labelSmall,
                           count    : g.count,
                           // A buried target is expanded, or ensureVisible has no element to find.
                           initiallyExpanded : holdsTarget,
@@ -651,60 +651,6 @@ class _MessageBubble extends StatelessWidget {
     return Padding(
       padding : const EdgeInsets.only( top: 8 ),
       child   : body,
-    );
-  }
-}
-
-/// One expandable row standing in for a burst of same-progress-group messages.
-///
-/// The latest message is the summary, a count badge sits beside it, and a tap expands or
-/// collapses in place. The state is render-only.
-class _CollapsedGroup extends StatefulWidget {
-  final int          count;
-  final Widget       summary;
-  final List<Widget> children;
-
-  /// Starts open because a notification tap points at a message inside this group.
-  ///
-  /// Scrolling to a bubble that is not built resolves to nothing, so a buried target is
-  /// expanded first. The user keeps the toggle and can fold it again.
-  final bool         initiallyExpanded;
-
-  const _CollapsedGroup( { super.key, required this.count, required this.summary,
-      required this.children, this.initiallyExpanded = false } );
-
-  @override
-  State<_CollapsedGroup> createState() => _CollapsedGroupState();
-}
-
-class _CollapsedGroupState extends State<_CollapsedGroup> {
-  late bool _expanded = widget.initiallyExpanded;
-
-  @override
-  Widget build( BuildContext context ) {
-    final theme = Theme.of( context );
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        InkWell(
-          key   : Key( '${TestKeys.focusGroupTogglePrefix}${widget.key.toString()}' ),
-          onTap : () => setState( () => _expanded = !_expanded ),
-          child : Row(
-            children: [
-              Expanded( child: _expanded ? const SizedBox.shrink() : widget.summary ),
-              Padding(
-                padding: const EdgeInsets.symmetric( horizontal: 8 ),
-                child: Chip(
-                  visualDensity : VisualDensity.compact,
-                  avatar        : Icon( _expanded ? Icons.unfold_less : Icons.unfold_more, size: 14 ),
-                  label         : Text( '×${widget.count}', style: theme.textTheme.labelSmall ),
-                ),
-              ),
-            ],
-          ),
-        ),
-        if ( _expanded ) ...widget.children,
-      ],
     );
   }
 }

@@ -133,15 +133,11 @@ Future<List<MutableSender>> Function()? muteRosterLoader( BuildContext context )
 
 /// The server push-pause client, or null when none is registered (hides the section).
 PushPauseRepository? pushPauseRepository() =>
-    ServiceLocator.isRegistered<PushPauseRepository>()
-        ? ServiceLocator.get<PushPauseRepository>()
-        : null;
+    ServiceLocator.maybeGet<PushPauseRepository>();
 
 /// The stop poke client, or null when none is registered (hides the section).
 HeartbeatPokeRepository? heartbeatPokeRepository() =>
-    ServiceLocator.isRegistered<HeartbeatPokeRepository>()
-        ? ServiceLocator.get<HeartbeatPokeRepository>()
-        : null;
+    ServiceLocator.maybeGet<HeartbeatPokeRepository>();
 
 /// The drawer's settings block, listed after the Home-grid surfaces under their own divider.
 ///
@@ -153,9 +149,7 @@ List<FocusDrawerSurface> focusDrawerTools( BuildContext context ) {
     FocusDrawerSurface( Icons.notifications_outlined, 'Notifications', ( _ ) =>
       NotificationManagementScreen(
         prefs       : ServiceLocator.get<NotificationPreferences>(),
-        stopList    : ServiceLocator.isRegistered<NotificationStopList>()
-            ? ServiceLocator.get<NotificationStopList>()
-            : null,
+        stopList    : ServiceLocator.maybeGet<NotificationStopList>(),
         loadSenders : muteRosterLoader( context ),
         pushPause   : pushPauseRepository(),
         heartbeatPoke : heartbeatPokeRepository(),
@@ -308,9 +302,7 @@ class _FocusModeScreenState extends State<FocusModeScreen> {
             child: DocSplitHost(
               key       : _splitKey,
               repository: () => ServiceLocator.instance<DocRepository>(),
-              prefs     : ServiceLocator.isRegistered<NotificationPreferences>()
-                  ? ServiceLocator.get<NotificationPreferences>()
-                  : null,
+              prefs     : ServiceLocator.maybeGet<NotificationPreferences>(),
               child: Row(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
@@ -580,9 +572,7 @@ class _FocusModeScreenState extends State<FocusModeScreen> {
             title   : const Text( 'Notifications' ),
             onTap   : () => push( NotificationManagementScreen(
               prefs       : ServiceLocator.get<NotificationPreferences>(),
-              stopList    : ServiceLocator.isRegistered<NotificationStopList>()
-                  ? ServiceLocator.get<NotificationStopList>()
-                  : null,
+              stopList    : ServiceLocator.maybeGet<NotificationStopList>(),
               loadSenders : muteRosterLoader( context ),
               pushPause   : pushPauseRepository(),
               heartbeatPoke : heartbeatPokeRepository(),

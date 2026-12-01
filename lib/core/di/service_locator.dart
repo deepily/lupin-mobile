@@ -743,6 +743,19 @@ class ServiceLocator {
   ///   - has no side effects and never throws for unregistered types
   static bool isRegistered<T extends Object>() => _getIt.isRegistered<T>();
 
+  /// Returns the registered service of type T, or null when none is registered.
+  ///
+  /// For the optional services a screen degrades without, where the alternative is
+  /// `isRegistered` followed by `get`.
+  ///
+  /// Requires:
+  ///   - Type T is a valid object type
+  ///
+  /// Ensures:
+  ///   - returns the same instance [get] would return when T is registered
+  ///   - returns null, and never throws, when T is not registered
+  static T? maybeGet<T extends Object>() => _getIt.isRegistered<T>() ? _getIt<T>() : null;
+
   /// Resets all registered dependencies for testing or reinitialization.
   /// 
   /// Requires:

@@ -7,7 +7,6 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import '../../../services/network/connectivity_refresh.dart';
 import '../../../services/network/network_connectivity_service.dart';
 import '../../fleet/data/task_write_repository.dart';
-import '../../fleet_status/data/fleet_models.dart';
 import '../../fleet_status/data/fleet_repository.dart';
 import '../../fleet/domain/pane_polling_mixin.dart';
 import '../../fleet/domain/pane_visibility_mixin.dart';
@@ -235,7 +234,7 @@ class HoldingAreaState extends Equatable {
   String reasonFor( String filer ) => reasons[ filer ] ?? '';
 
   /// What the operator did to this row that has not landed, if anything.
-  String? unsentLabelFor( String taskId ) => unsent[ taskId ]?.label;
+  String? unsentLabelFor( String taskId ) => unsentLabelOf( unsent, taskId );
 
   /// Whether one persona's rows are on screen. Folded unless the operator said otherwise.
   bool isExpanded( String filer ) => expanded.contains( filer );
@@ -304,7 +303,7 @@ class HoldingAreaBloc extends Bloc<HoldingAreaEvent, HoldingAreaState>
   ) async {
     if ( state.unsent.isEmpty ) return;
 
-    final outcome = await retryUnsentWrites( state.unsent, _send );
+    final outcome = await retryUnsentWrites( state.unsent, ( w ) => resendUnsentWrite( _writes, w ) );
 
     emit( state.copyWith(
       unsent           : outcome.remaining,
@@ -312,23 +311,6 @@ class HoldingAreaBloc extends Bloc<HoldingAreaEvent, HoldingAreaState>
       clearBatchNotice : outcome.refusals.isEmpty,
     ) );
   }
-
-  // Sends one remembered write through the door it came from. The door follows what the
-  // write changes: a PATCH carrying a status is refused with a 422.
-  Future<void> _send( UnsentWrite write ) {
-    final verb = write.verb;
-    if ( verb != null ) {
-      return _writes.transition( id: write.taskId, verb: verb );
-    }
-    return _writes.patchFields(
-      id           : write.taskId,
-      priority     : write.priority,
-      ownerPersona : write.ownerPersona,
-    );
-  }
-
-  Map<String, UnsentWrite> _withUnsent( UnsentWrite write ) =>
-      <String, UnsentWrite>{ ...state.unsent, write.taskId : write };
 
   @override
   NetworkConnectivityService get connectivity => _network;
@@ -375,7 +357,7 @@ class HoldingAreaBloc extends Bloc<HoldingAreaEvent, HoldingAreaState>
       emit( state.copyWith(
         batchNotice : _writeError( e ),
         unsent      : isTransportFailure( e )
-            ? _withUnsent( UnsentWrite(
+            ? withUnsentWrite( state.unsent, UnsentWrite(
                 taskId : event.id,
                 label  : verbLabel( event.verb.name ),
                 verb   : event.verb,
@@ -512,7 +494,7 @@ class HoldingAreaBloc extends Bloc<HoldingAreaEvent, HoldingAreaState>
       emit( state.copyWith(
         batchNotice : _writeError( e ),
         unsent      : isTransportFailure( e )
-            ? _withUnsent( UnsentWrite(
+            ? withUnsentWrite( state.unsent, UnsentWrite(
                 taskId       : event.id,
                 label        : event.priority != null ? 'Priority' : 'Owner',
                 priority     : event.priority,
@@ -535,17 +517,8 @@ class HoldingAreaBloc extends Bloc<HoldingAreaEvent, HoldingAreaState>
     HoldingAreaRosterRequested event,
     Emitter<HoldingAreaState> emit,
   ) async {
-    final fleet = _fleet;
-    if ( fleet == null ) return;
-
-    try {
-      final composite = await fleet.fetchState();
-      emit( state.copyWith( reassignTargets: activeReassignTargets( composite ) ) );
-    } on FleetApiException {
-      // The phone cannot see the fleet. The held set is fine; the roster is empty.
-    } on DioException {
-      // Includes the cancelled case, which is the lifecycle rule working.
-    }
+    final targets = await readReassignTargets( _fleet );
+    if ( targets != null ) emit( state.copyWith( reassignTargets: targets ) );
   }
 
   // Folds or unfolds one persona's rows. Opening one group does not close the others, so

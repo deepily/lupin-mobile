@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../../core/testing/test_keys.dart';
+import '../../../shared/widgets/icon_notice.dart';
 import '../data/fleet_models.dart';
 import 'fleet_cap_dial.dart';
 import 'fleet_row_card.dart';
@@ -243,21 +244,11 @@ class _FleetStatusPaneState extends State<FleetStatusPane> {
     required String   title,
     required String   detail,
   } ) {
-    return Center(
-      key   : Key( key ),
-      child : Padding(
-        padding : const EdgeInsets.all( 24 ),
-        child   : Column(
-          mainAxisSize : MainAxisSize.min,
-          children     : [
-            Icon( icon, size: 40 ),
-            const SizedBox( height: 12 ),
-            Text( title, textAlign: TextAlign.center ),
-            const SizedBox( height: 6 ),
-            Text( detail, textAlign: TextAlign.center ),
-          ],
-        ),
-      ),
+    return IconNotice(
+      key    : Key( key ),
+      icon   : icon,
+      title  : Text( title, textAlign: TextAlign.center ),
+      detail : Text( detail, textAlign: TextAlign.center ),
     );
   }
 }

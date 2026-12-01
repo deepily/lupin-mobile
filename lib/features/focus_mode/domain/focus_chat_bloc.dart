@@ -824,16 +824,36 @@ class FocusChatBloc extends Bloc<FocusChatEvent, FocusChatState> {
     return jsonEncode( { 'answers': { header: text } } );
   }
 
-  Map<String, List<FocusMessage>> _windowsWithUnsent( String senderId, String targetId, String text ) {
-    final windows = _copyWindows();
-    final window  = List<FocusMessage>.from( windows[ senderId ] ?? const [] );
+  /// Copies [source] with the message whose id is [targetId] replaced by [update] of it.
+  ///
+  /// Always returns a copy, so a caller can store it unconditionally; [found] says whether
+  /// the id was in the window. Only the first match changes. A window the caller does not
+  /// own is never mutated.
+  ///
+  /// Ensures:
+  ///   - the copy equals [source] when [found] is false
+  ({ List<FocusMessage> window, bool found }) _replaceMessage(
+    List<FocusMessage> source,
+    String targetId,
+    FocusMessage Function( FocusMessage message ) update,
+  ) {
+    final window = List<FocusMessage>.from( source );
     for ( var i = 0; i < window.length; i++ ) {
       if ( window[ i ].item.id == targetId ) {
-        window[ i ] = window[ i ].copyWith( unsentAnswer: text );
-        break;
+        window[ i ] = update( window[ i ] );
+        return ( window: window, found: true );
       }
     }
-    windows[ senderId ] = window;
+    return ( window: window, found: false );
+  }
+
+  Map<String, List<FocusMessage>> _windowsWithUnsent( String senderId, String targetId, String text ) {
+    final windows = _copyWindows();
+    windows[ senderId ] = _replaceMessage(
+      windows[ senderId ] ?? const [],
+      targetId,
+      ( m ) => m.copyWith( unsentAnswer: text ),
+    ).window;
     return windows;
   }
 
@@ -883,20 +903,16 @@ class FocusChatBloc extends Bloc<FocusChatEvent, FocusChatState> {
   ) {
     final windows = _copyWindows();
     for ( final entry in windows.entries ) {
-      final window = List<FocusMessage>.from( entry.value );
-      var touched  = false;
-      for ( var i = 0; i < window.length; i++ ) {
-        if ( window[ i ].item.id == notificationId ) {
-          window[ i ] = window[ i ].copyWith(
-            answered         : true,
-            resolution       : resolution,
-            resolutionDetail : detail,
-          );
-          touched = true;
-          break;
-        }
-      }
-      if ( touched ) windows[ entry.key ] = window;
+      final replaced = _replaceMessage(
+        entry.value,
+        notificationId,
+        ( m ) => m.copyWith(
+          answered         : true,
+          resolution       : resolution,
+          resolutionDetail : detail,
+        ),
+      );
+      if ( replaced.found ) windows[ entry.key ] = replaced.window;
     }
     return windows;
   }
@@ -911,14 +927,11 @@ class FocusChatBloc extends Bloc<FocusChatEvent, FocusChatState> {
     AskResolution resolution,
   ) {
     final windows = _copyWindows();
-    final window  = List<FocusMessage>.from( windows[ senderId ] ?? const [] );
-    for ( var i = 0; i < window.length; i++ ) {
-      if ( window[ i ].item.id == targetId ) {
-        window[ i ] = window[ i ].copyWith( answered: true, resolution: resolution );
-        break;
-      }
-    }
-    windows[ senderId ] = window;
+    windows[ senderId ] = _replaceMessage(
+      windows[ senderId ] ?? const [],
+      targetId,
+      ( m ) => m.copyWith( answered: true, resolution: resolution ),
+    ).window;
     return windows;
   }
 

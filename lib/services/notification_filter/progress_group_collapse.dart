@@ -40,3 +40,10 @@ List<MessageGroup<T>> collapseByProgressGroup<T>(
   }
   return out;
 }
+
+/// The group key a message gets for [collapseByProgressGroup].
+///
+/// A message awaiting a response has no key, so a pending ask is never buried inside a
+/// collapsed group. Every other message uses its own progress-group id.
+String? collapseGroupKey( { required bool responseRequested, required String? progressGroupId } ) =>
+    responseRequested ? null : progressGroupId;

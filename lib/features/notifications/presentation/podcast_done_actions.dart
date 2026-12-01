@@ -68,7 +68,7 @@ class PodcastDoneActions extends StatelessWidget {
     if ( audio.isEmpty ) return const SizedBox.shrink();
 
     final play   = onPlay ?? podcastPlayFor( context: context );
-    final store  = cache ?? ( ServiceLocator.isRegistered<PodcastCache>() ? ServiceLocator.get<PodcastCache>() : null );
+    final store  = cache ?? ServiceLocator.maybeGet<PodcastCache>();
     if ( store == null ) return _buttons( audio, play, ( _ ) => false );
     return ListenableBuilder( listenable: store, builder: ( _, __ ) => _buttons( audio, play, ( url ) => store.isCached( podcastCacheName( url ) ) ) );
   }

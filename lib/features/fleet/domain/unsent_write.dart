@@ -148,3 +148,35 @@ Future<RetryOutcome> retryUnsentWrites(
 
   return RetryOutcome( remaining: remaining, refusals: refusals );
 }
+
+/// Sends one remembered write back through the door it came from.
+///
+/// The door follows what the write changes, as for a fresh write.
+/// A PATCH carrying a status is refused with a 422, and so is a transition carrying a priority.
+///
+/// Requires:
+///   - write is a record this pane made
+///
+/// Ensures:
+///   - a write with a verb goes through `transition`, any other through `patchFields`
+///   - throws as [TaskWriteRepository] does
+Future<void> resendUnsentWrite( TaskWriteRepository writes, UnsentWrite write ) {
+  final verb = write.verb;
+  if ( verb != null ) {
+    return writes.transition( id: write.taskId, verb: verb );
+  }
+  return writes.patchFields(
+    id           : write.taskId,
+    priority     : write.priority,
+    ownerPersona : write.ownerPersona,
+  );
+}
+
+/// Returns a copy of [unsent] with [write] recorded under its task id.
+///
+/// A second write on the same row replaces the first.
+Map<String, UnsentWrite> withUnsentWrite( Map<String, UnsentWrite> unsent, UnsentWrite write ) =>
+    <String, UnsentWrite>{ ...unsent, write.taskId : write };
+
+/// What the operator did to [taskId] that has not landed, or null.
+String? unsentLabelOf( Map<String, UnsentWrite> unsent, String taskId ) => unsent[ taskId ]?.label;

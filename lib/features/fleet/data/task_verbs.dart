@@ -326,3 +326,20 @@ TaskVerb buildTaskVerb( String verb, { String? reason, DateTime? chaseTs } ) {
   // Unreachable: verbNeeds already refused anything outside kTaskVerbs.
   throw ArgumentError( 'unknown verb: $verb' );
 }
+
+/// The verbs a row in [status] may take right now, in [kTaskVerbs] order.
+///
+/// Both task panes render only the legal verbs, so the filter lives here once.
+/// A greyed button in a 360 dp `Wrap` costs a line of height on every row.
+/// It also puts a dead 48 dp target beside a live one, where a mis-tap is likelier.
+///
+/// Requires:
+///   - status is the row's status string, or null
+///
+/// Ensures:
+///   - returns the [VerbNeeds] of every entry [verbLegality] marks enabled, and nothing else
+///   - a terminal row returns an empty list
+List<VerbNeeds> enabledVerbNeeds( String? status ) => verbLegality( status )
+    .where( ( entry ) => entry.enabled )
+    .map( ( entry ) => entry.needs )
+    .toList( growable: false );

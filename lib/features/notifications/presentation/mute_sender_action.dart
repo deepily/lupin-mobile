@@ -47,9 +47,7 @@ Future<void> showMuteSenderMenu(
   if ( key == null ) return;
 
   final store = prefs ??
-      ( ServiceLocator.isRegistered<NotificationPreferences>()
-          ? ServiceLocator.get<NotificationPreferences>()
-          : null );
+      ServiceLocator.maybeGet<NotificationPreferences>();
   if ( store == null ) return;
 
   final label      = notificationSenderLabel( item );

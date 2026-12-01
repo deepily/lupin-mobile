@@ -8,7 +8,6 @@ import '../../../services/network/connectivity_refresh.dart';
 import '../../../services/network/network_connectivity_service.dart';
 import '../../fleet/data/task_row_model.dart';
 import '../../fleet/data/task_write_repository.dart';
-import '../../fleet_status/data/fleet_models.dart';
 import '../../fleet_status/data/fleet_repository.dart';
 import '../../fleet/domain/pane_polling_mixin.dart';
 import '../../fleet/domain/pane_visibility_mixin.dart';
@@ -144,7 +143,7 @@ class TaskListState extends Equatable {
   } );
 
   /// What the operator did to this row that has not landed, if anything.
-  String? unsentLabelFor( String taskId ) => unsent[ taskId ]?.label;
+  String? unsentLabelFor( String taskId ) => unsentLabelOf( unsent, taskId );
 
   /// Copies the state with changes; [clearError] drops the error.
   TaskListState copyWith( {
@@ -324,7 +323,7 @@ class TaskListBloc extends Bloc<TaskListEvent, TaskListState>
         model  : before,
         error  : e.message,
         unsent : isTransportFailure( e )
-            ? _withUnsent( UnsentWrite(
+            ? withUnsentWrite( state.unsent, UnsentWrite(
                 taskId : event.taskId,
                 label  : verbLabel( event.verb.name ),
                 verb   : event.verb,
@@ -342,17 +341,8 @@ class TaskListBloc extends Bloc<TaskListEvent, TaskListState>
   // bloc handler surfaces through `onError` and can take the bloc down, turning "arbiter
   // unreachable" into "the Task List stopped polling".
   Future<void> _onRoster( TaskListRosterRequested event, Emitter<TaskListState> emit ) async {
-    final fleet = _fleet;
-    if ( fleet == null ) return;
-
-    try {
-      final composite = await fleet.fetchState();
-      emit( state.copyWith( reassignTargets: activeReassignTargets( composite ) ) );
-    } on FleetApiException {
-      // The phone cannot see the fleet. The board is fine; the roster is empty.
-    } on DioException {
-      // Includes the cancelled case, which is the lifecycle rule working.
-    }
+    final targets = await readReassignTargets( _fleet );
+    if ( targets != null ) emit( state.copyWith( reassignTargets: targets ) );
   }
 
   // The field door: priority and owner only, never status. Status goes through _onVerb.
@@ -370,7 +360,7 @@ class TaskListBloc extends Bloc<TaskListEvent, TaskListState>
         model  : before,
         error  : e.message,
         unsent : isTransportFailure( e )
-            ? _withUnsent( UnsentWrite(
+            ? withUnsentWrite( state.unsent, UnsentWrite(
                 taskId       : event.taskId,
                 label        : event.priority != null ? 'Priority' : 'Owner',
                 priority     : event.priority,
@@ -393,7 +383,7 @@ class TaskListBloc extends Bloc<TaskListEvent, TaskListState>
   ) async {
     if ( state.unsent.isEmpty ) return;
 
-    final outcome = await retryUnsentWrites( state.unsent, _send );
+    final outcome = await retryUnsentWrites( state.unsent, ( w ) => resendUnsentWrite( _writes, w ) );
 
     emit( state.copyWith(
       unsent     : outcome.remaining,
@@ -401,24 +391,6 @@ class TaskListBloc extends Bloc<TaskListEvent, TaskListState>
       clearError : outcome.refusals.isEmpty,
     ) );
   }
-
-  // Sends one remembered write back through the door it came from. The door is decided by
-  // what the write changes, as for a fresh write: a PATCH carrying a status is refused with
-  // a 422, and so is a transition carrying a priority.
-  Future<void> _send( UnsentWrite write ) {
-    final verb = write.verb;
-    if ( verb != null ) {
-      return _writes.transition( id: write.taskId, verb: verb );
-    }
-    return _writes.patchFields(
-      id           : write.taskId,
-      priority     : write.priority,
-      ownerPersona : write.ownerPersona,
-    );
-  }
-
-  Map<String, UnsentWrite> _withUnsent( UnsentWrite write ) =>
-      <String, UnsentWrite>{ ...state.unsent, write.taskId : write };
 
   // Drops one row from the rendered model without refetching: the optimistic half.
   TaskListModel? _withoutRow( TaskListModel? model, String taskId ) {

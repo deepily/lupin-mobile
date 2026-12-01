@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../../core/testing/test_keys.dart';
-import '../../fleet/data/task_row_model.dart';
 import '../../fleet/data/task_verbs.dart';
 import '../../fleet/presentation/task_row.dart';
 import '../data/holding_area_models.dart';
@@ -121,7 +120,7 @@ class _HoldingAreaPaneState extends State<HoldingAreaPane> {
             // pass the same way.
             child : TaskRow(
               model        : row,
-              verbs        : _heldRowVerbs( row ),
+              verbs        : enabledVerbNeeds( row.status ),
               ownerOptions : state.reassignTargets,
               // The row shows what the operator did that has not landed. The batch notice
               // gives the count of rows that did not move; this says which.
@@ -142,16 +141,6 @@ class _HoldingAreaPaneState extends State<HoldingAreaPane> {
           ),
       const Divider( height: 24 ),
     ];
-  }
-
-  // The verbs a held row offers, taken from `verbLegality` for the row's own status.
-  // Legality is that function's rule, so a hand-written status check here would be a
-  // second copy. It takes the row because a row can change status between polls.
-  List<VerbNeeds> _heldRowVerbs( TaskRowModel row ) {
-    return verbLegality( row.status )
-        .where( ( entry ) => entry.enabled )
-        .map( ( entry ) => entry.needs )
-        .toList( growable: false );
   }
 
   Widget _incompleteBanner( BuildContext context, HoldingAreaState state ) {
