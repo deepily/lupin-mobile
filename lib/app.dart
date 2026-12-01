@@ -124,13 +124,25 @@ Future<void> onWsAuthenticated( {
 void _routePendingTap( NotificationTapRouter? router, String email ) {
   final tap = router?.takePending();
   if ( tap == null ) return;
+  _revealTap( tap, email );
+}
+
+/// Asks the focus surface to reveal the message [tap] points at.
+///
+/// The login drain and the live tap listener share it, so both reveal a tap the same way.
+///
+/// Ensures:
+///   - a tap with a sender is dispatched as one [FocusMessageRevealRequested]; returns true
+///   - a tap without a sender (a fallback notification: Focus mode, no target) dispatches nothing; returns false
+bool _revealTap( NotificationTapPayload tap, String email ) {
   final sender = tap.senderId;
-  if ( sender == null ) return;   // a fallback notification: Focus mode, no target
+  if ( sender == null ) return false;
   ServiceLocator.get<FocusChatBloc>().add( FocusMessageRevealRequested(
     senderId       : sender,
     notificationId : tap.notificationId,
     userEmail      : email,
   ) );
+  return true;
 }
 
 /// Bridges WebSocket frames to bloc events.
@@ -384,14 +396,7 @@ class _LupinMobileAppState extends State<LupinMobileApp> {
       // Dropping it here is the one thing that must not happen — that is the
       // exact case Rick hit, where the tap is what WOKE the app.
       if ( email == null ) return;
-      final sender = tap.senderId;
-      if ( sender == null ) return;
-      router.markHandled( tap );
-      ServiceLocator.get<FocusChatBloc>().add( FocusMessageRevealRequested(
-        senderId       : sender,
-        notificationId : tap.notificationId,
-        userEmail      : email,
-      ) );
+      if ( _revealTap( tap, email ) ) router.markHandled( tap );
     } );
   }
 

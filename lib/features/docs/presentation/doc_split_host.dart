@@ -89,36 +89,31 @@ class DocSplitHostState extends State<DocSplitHost> {
   /// Shows [link] beside or below the child, replacing any open document.
   void open( DocLink link ) {
     if ( !link.isFetchable ) return;
-    setState( () {
-      _link      = link;
-      _rootsOpen = false;
-      _text      = null;
-      _textTitle = null;
-      _docKey    = GlobalKey( debugLabel: 'doc-split-viewer' );   // a NEW document is a new viewer
-    } );
+    _show( link: link );
   }
 
   /// Shows io's listing with every root unfolded above it, for the global file-viewer button.
   ///
   /// Any scope is then one tap away, and Upload is right there.
-  void openRoots() {
-    setState( () {
-      _link      = docLinkFor( ioScope, "" );
-      _rootsOpen = true;
-      _text      = null;
-      _textTitle = null;
-      _docKey    = GlobalKey( debugLabel: 'doc-split-viewer' );
-    } );
-  }
+  void openRoots() => _show( link: docLinkFor( ioScope, "" ), rootsOpen: true );
 
   /// Shows [markdown] the caller already has, such as an abstract, in the same half.
   ///
   /// It replaces any open document.
-  void openText( { required String title, required String markdown } ) {
+  void openText( { required String title, required String markdown } ) => _show(
+    text      : DocContent( kind: DocContentKind.markdown, mediaType: "text/markdown", text: markdown ),
+    textTitle : title,
+  );
+
+  /// Replaces whatever the half shows with one document, listing or text, in a new viewer.
+  ///
+  /// A new key per call means a new document never inherits the last one's scroll or state.
+  void _show( { DocLink? link, bool rootsOpen = false, DocContent? text, String? textTitle } ) {
     setState( () {
-      _link      = null;
-      _text      = DocContent( kind: DocContentKind.markdown, mediaType: "text/markdown", text: markdown );
-      _textTitle = title;
+      _link      = link;
+      _rootsOpen = rootsOpen;
+      _text      = text;
+      _textTitle = textTitle;
       _docKey    = GlobalKey( debugLabel: 'doc-split-viewer' );
     } );
   }
