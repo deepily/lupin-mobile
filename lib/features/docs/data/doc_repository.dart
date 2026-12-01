@@ -60,7 +60,7 @@ class DocRepository {
       }
 
       final mediaType = ( res.headers.value( "content-type" ) ?? "" ).trim();
-      return _toContent( mediaType, bytes );
+      return toContent( mediaType, bytes );
     } on DioException catch ( e ) {
       throw DocApiException(
         e.message ?? "Could not reach the document server.",
@@ -72,10 +72,7 @@ class DocRepository {
   /// Maps a media type plus its bytes onto a renderable DocContent.
   ///
   /// It is public so tests can cover the dispatch without a live Dio.
-  static DocContent toContent( String mediaType, List<int> bytes ) =>
-      _toContent( mediaType, bytes );
-
-  static DocContent _toContent( String mediaType, List<int> bytes ) {
+  static DocContent toContent( String mediaType, List<int> bytes ) {
     final lower = mediaType.toLowerCase();
 
     if ( lower.startsWith( "image/" ) ) {
