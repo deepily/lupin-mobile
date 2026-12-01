@@ -102,6 +102,33 @@ void main() {
       expect( find.text( "2" ), findsOneWidget );
     });
 
+    // Row d7d47eb3, finding d-6993fb85d2: the inbox had its own age helper without
+    // relativeAge's clock-skew clamp, so a server clock ahead of the phone printed "-3m ago".
+    testWidgets( "a last activity in the future (clock skew) reads 0m ago, never a negative age", ( tester ) async {
+      whenListen(
+        bloc,
+        Stream.fromIterable( <NotificationState>[
+          NotificationsInboxLoaded(
+            senders: [
+              SenderSummary(
+                senderId     : "s-1",
+                lastActivity : DateTime.now().add( const Duration( minutes: 3 ) ),
+                count        : 1,
+              ),
+            ],
+            userEmail: "u@x.y",
+          ),
+        ] ),
+        initialState: const NotificationsInitial(),
+      );
+
+      await tester.pumpWidget( underTest() );
+      await tester.pump();
+
+      expect( find.text( "1 message  ·  0m ago" ), findsOneWidget );
+      expect( find.textContaining( RegExp( r"-\d+m ago" ) ), findsNothing );
+    });
+
     testWidgets( "renders empty state when no senders", ( tester ) async {
       whenListen(
         bloc,

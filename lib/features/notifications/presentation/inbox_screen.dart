@@ -7,6 +7,7 @@ import '../domain/notification_bloc.dart';
 import '../domain/notification_event.dart';
 import '../domain/notification_state.dart';
 import "../../../shared/widgets/error_retry_view.dart";
+import '../../finished_tasks/data/finished_tasks_models.dart' show relativeAge;
 import 'conversation_screen.dart';
 import 'mute_sender_action.dart';
 import 'persona_badge.dart';
@@ -168,7 +169,7 @@ class _SenderTile extends StatelessWidget {
         ),
         subtitle: Text(
           "${sender.count} message${sender.count == 1 ? '' : 's'}${sender.lastActivity != null
-              ? "  ·  ${_relativeTime( sender.lastActivity! )}"
+              ? "  ·  ${relativeAge( sender.lastActivity, DateTime.now() )} ago"
               : ""}",
         ),
         trailing: newCount > 0
@@ -199,10 +200,3 @@ class _SenderTile extends StatelessWidget {
   }
 }
 
-String _relativeTime( DateTime ts ) {
-  final delta = DateTime.now().difference( ts );
-  if ( delta.inSeconds < 60 ) return "${delta.inSeconds}s ago";
-  if ( delta.inMinutes < 60 ) return "${delta.inMinutes}m ago";
-  if ( delta.inHours   < 24 ) return "${delta.inHours}h ago";
-  return "${delta.inDays}d ago";
-}
