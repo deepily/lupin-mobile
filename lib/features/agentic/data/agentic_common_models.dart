@@ -5,8 +5,7 @@
 library;
 
 import '../../queue/data/queue_models.dart';
-
-T? _as<T>( dynamic v ) => v is T ? v : null;
+import '../../../core/utils/json_fields.dart';
 
 // ─────────────────────────────────────────────
 // Job type enum
@@ -87,7 +86,7 @@ class AgenticSubmitResponse {
         status        : ( j[ 'status' ] as String? ) ?? 'queued',
         jobId         : j[ 'job_id' ]          as String,
         queuePosition : ( j[ 'queue_position' ] as int? ) ?? 0,
-        message       : _as<String>( j[ 'message' ] ),
+        message       : asOrNull<String>( j[ 'message' ] ),
       );
 }
 
@@ -127,7 +126,7 @@ class TfeResumeResponse {
         resumedJobId    : j[ 'resumed_job_id' ]    as String,
         originalJobId   : j[ 'original_job_id' ]   as String,
         resumeFromPhase : j[ 'resume_from_phase' ]  as int?,
-        phaseName       : _as<String>( j[ 'phase_name' ] ),
+        phaseName       : asOrNull<String>( j[ 'phase_name' ] ),
         resumeCount     : ( j[ 'resume_count' ] as int? ) ?? 1,
       );
 }

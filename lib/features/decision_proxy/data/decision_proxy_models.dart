@@ -3,10 +3,10 @@
 /// Field names match the server's JSON exactly.
 library;
 
+import '../../../core/utils/json_fields.dart';
+
 DateTime? _parseDt( dynamic v ) =>
     v == null ? null : DateTime.tryParse( v.toString() );
-
-T? _as<T>( dynamic v ) => v is T ? v : null;
 
 /// Trust modes the backend recognizes.
 enum TrustMode {
@@ -124,11 +124,11 @@ class ProxyDecision {
   factory ProxyDecision.fromJson( Map<String, dynamic> json ) {
     return ProxyDecision(
       id                : json["id"].toString(),
-      notificationId    : _as<String>( json["notification_id"] ),
+      notificationId    : asOrNull<String>( json["notification_id"] ),
       domain            : ( json["domain"] ?? "" ).toString(),
       category          : ( json["category"] ?? "" ).toString(),
       question          : ( json["question"] ?? "" ).toString(),
-      senderId          : _as<String>( json["sender_id"] ),
+      senderId          : asOrNull<String>( json["sender_id"] ),
       action            : ( json["action"] ?? "" ).toString(),
       decisionValue     : json["decision_value"],
       confidence        : ( json["confidence"] as num? )?.toDouble() ?? 0.0,
@@ -136,7 +136,7 @@ class ProxyDecision {
       reason            : ( json["reason"] ?? "" ).toString(),
       ratificationState : ( json["ratification_state"] ?? "pending" ).toString(),
       dataOrigin        : ( json["data_origin"] ?? "organic" ).toString(),
-      metadataJson      : _as<Map<String, dynamic>>( json["metadata_json"] ),
+      metadataJson      : asOrNull<Map<String, dynamic>>( json["metadata_json"] ),
       createdAt         : _parseDt( json["created_at"] ),
       raw               : Map<String, dynamic>.from( json ),
     );
@@ -263,9 +263,9 @@ class RatifyResponse {
       ratificationState : ( json["ratification_state"] ?? "" ).toString(),
       ratifiedBy        : ( json["ratified_by"] ?? "" ).toString(),
       ratifiedAt        : _parseDt( json["ratified_at"] ),
-      feedback          : _as<String>( json["feedback"] ),
-      domain            : _as<String>( json["domain"] ),
-      category          : _as<String>( json["category"] ),
+      feedback          : asOrNull<String>( json["feedback"] ),
+      domain            : asOrNull<String>( json["domain"] ),
+      category          : asOrNull<String>( json["category"] ),
     );
   }
 }
@@ -354,7 +354,7 @@ class TrustStateItem {
       totalDecisions      : ( json["total_decisions"] as num? )?.toInt() ?? 0,
       successfulDecisions : ( json["successful_decisions"] as num? )?.toInt() ?? 0,
       rejectedDecisions   : ( json["rejected_decisions"] as num? )?.toInt() ?? 0,
-      circuitBreakerState : _as<String>( json["circuit_breaker_state"] ),
+      circuitBreakerState : asOrNull<String>( json["circuit_breaker_state"] ),
       createdAt           : _parseDt( json["created_at"] ),
       updatedAt           : _parseDt( json["updated_at"] ),
     );
@@ -510,11 +510,11 @@ class TrustModeStatus {
   factory TrustModeStatus.fromJson( Map<String, dynamic> json ) {
     return TrustModeStatus(
       status        : ( json["status"] ?? "" ).toString(),
-      iniMode       : trustModeFromString( _as<String>( json["ini_mode"] ) ),
+      iniMode       : trustModeFromString( asOrNull<String>( json["ini_mode"] ) ),
       runningMode   : json["running_mode"] == null
           ? null
-          : trustModeFromString( _as<String>( json["running_mode"] ) ),
-      effective     : trustModeFromString( _as<String>( json["effective"] ) ),
+          : trustModeFromString( asOrNull<String>( json["running_mode"] ) ),
+      effective     : trustModeFromString( asOrNull<String>( json["effective"] ) ),
       hasRunningJob : json["has_running_job"] == true,
     );
   }
@@ -575,11 +575,11 @@ class TrustModeUpdateResponse {
   factory TrustModeUpdateResponse.fromJson( Map<String, dynamic> json ) {
     return TrustModeUpdateResponse(
       status  : ( json["status"] ?? "" ).toString(),
-      oldMode : trustModeFromString( _as<String>( json["old_mode"] ) ),
-      newMode : trustModeFromString( _as<String>( json["new_mode"] ) ),
+      oldMode : trustModeFromString( asOrNull<String>( json["old_mode"] ) ),
+      newMode : trustModeFromString( asOrNull<String>( json["new_mode"] ) ),
       target  : ( json["target"] ?? "" ).toString(),
-      jobId   : _as<String>( json["job_id"] ),
-      message : _as<String>( json["message"] ),
+      jobId   : asOrNull<String>( json["job_id"] ),
+      message : asOrNull<String>( json["message"] ),
     );
   }
 }

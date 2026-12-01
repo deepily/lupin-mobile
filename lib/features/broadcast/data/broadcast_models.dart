@@ -1,5 +1,7 @@
 import 'package:equatable/equatable.dart';
 
+import '../../../core/utils/json_fields.dart';
+
 /// One live Claude Code session, a potential recipient of a broadcast.
 ///
 /// The roster's length is half the Send button's enabled condition. The persona fields are
@@ -140,8 +142,8 @@ class BroadcastSendResult extends Equatable {
     return BroadcastSendResult(
       broadcastId      : json[ 'broadcast_id' ]?.toString() ?? '',
       recipients       : ( json[ 'recipients' ] as num? )?.toInt() ?? 0,
-      failedRecipients : _stringList( json[ 'failed_recipients' ] ),
-      filteredOut      : _stringList( json[ 'filtered_out' ] ),
+      failedRecipients : stringList( json[ 'failed_recipients' ] ),
+      filteredOut      : stringList( json[ 'filtered_out' ] ),
       status           : json[ 'status' ]?.toString() ?? '',
     );
   }
@@ -153,11 +155,6 @@ class BroadcastSendResult extends Equatable {
 
   /// At least one recipient the server tried and could not reach.
   bool get hasFailures => failedRecipients.isNotEmpty;
-
-  static List<String> _stringList( Object? raw ) {
-    if ( raw is! List ) return const [];
-    return raw.map( ( e ) => e.toString() ).toList();
-  }
 
   @override
   List<Object?> get props =>

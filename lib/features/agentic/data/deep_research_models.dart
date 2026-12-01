@@ -1,7 +1,7 @@
 /// Models for POST /api/deep-research/submit and GET /api/deep-research/report.
 library;
 
-T? _as<T>( dynamic v ) => v is T ? v : null;
+import '../../../core/utils/json_fields.dart';
 
 // ─────────────────────────────────────────────
 // Request
@@ -98,7 +98,7 @@ class DeepResearchReport {
       DeepResearchReport(
         jobId        : ( j[ 'job_id' ] as String? ) ?? '',
         markdownText : ( j[ 'report' ] as String? ) ?? ( j[ 'content' ] as String? ) ?? '',
-        title        : _as<String>( j[ 'title' ] ),
-        createdAt    : _as<String>( j[ 'created_at' ] ),
+        title        : asOrNull<String>( j[ 'title' ] ),
+        createdAt    : asOrNull<String>( j[ 'created_at' ] ),
       );
 }
