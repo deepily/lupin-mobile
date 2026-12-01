@@ -127,8 +127,8 @@ class LupinHomeScreen extends StatelessWidget {
             ),
           ) ),
         ),
-        // Superseded by the Lupin Focus tab — see `_kShowNotificationsInbox`. Spacer
-        // inside the guard, same reason as the Trust Dashboard card below.
+        // Superseded by the Lupin Focus tab — see `_kShowNotificationsInbox`. The spacer is
+        // inside the guard, or hiding the card would leave a gap where it used to be.
         if ( _kShowNotificationsInbox ) ...[
           const SizedBox( height: 12 ),
           NavCard(

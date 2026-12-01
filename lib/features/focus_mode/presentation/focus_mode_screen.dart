@@ -57,8 +57,7 @@ import 'voice_reply_field.dart';
 /// The Home grid's destinations, in the grid's own top-to-bottom order.
 ///
 /// The Focus view is not in this list: the drawer gives it a fixed entry of its own under
-/// Quick Ask. Notifications, Job Queue and Trust Dashboard are left out of the surfaces
-/// drawer.
+/// Quick Ask. Notifications and Job Queue are left out of the surfaces drawer.
 ///
 /// The route wiring mirrors `home_screen.dart` bloc for bloc.
 /// The four polling panes build their bloc inside the route, because an app-root bloc would
@@ -452,8 +451,8 @@ class _FocusModeScreenState extends State<FocusModeScreen> {
   /// [kShowHomeGridInSurfacesDrawer].
   /// Every Home-grid destination follows top to bottom, then Settings and the stop-list,
   /// then Log out.
-  /// Inbox, Queue Dashboard and Trust Dashboard are absent here and present in
-  /// [_legacyDrawer], hidden behind the switch and not deleted.
+  /// Inbox and Queue Dashboard are absent here and present in [_legacyDrawer],
+  /// hidden behind the switch and not deleted.
   Drawer _surfacesDrawer( BuildContext context ) {
     return Drawer(
       child: _withBuildFooter( ListView(

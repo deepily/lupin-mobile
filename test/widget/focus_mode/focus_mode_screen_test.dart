@@ -914,10 +914,11 @@ void main() {
       expect( find.text( 'Legacy surfaces' ), findsOneWidget );
       expect( find.text( kFocusDrawerHeader ), findsNothing );
       for ( final back in <String>[ 'Quick Ask', 'Home grid', 'Inbox', 'Queue Dashboard',
-                                    'Trust Dashboard', 'Settings', 'Notification stop-list',
-                                    'Log out' ] ) {
+                                    'Settings', 'Notification stop-list', 'Log out' ] ) {
         expect( find.text( back ), findsOneWidget, reason: '$back belongs to the old drawer' );
       }
+      // Row f53ee491: the trust system is retired, so neither drawer offers it.
+      expect( find.text( 'Trust Dashboard' ), findsNothing );
       // …and the experiment's additions are gone with it.
       // 🔴 `find.text`, NOT the key finder (Clayton, 2026-09-28): the legacy
       // drawer's tiles carry NO keys, so a key-based absence check passes even
