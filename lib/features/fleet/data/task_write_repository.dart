@@ -2,6 +2,8 @@ import 'dart:convert';
 
 import 'package:dio/dio.dart';
 
+import '../../../core/utils/json_fields.dart';
+
 /// The shared write surface for the task panes; both write doors live here.
 ///
 /// Which door a control uses depends on what it changes, not which pane it is in.
@@ -247,9 +249,9 @@ class TaskWriteException implements Exception {
   String? get serverMessage {
     final c = cause;
     if ( c is! DioException ) return null;
-    final data = c.response?.data;
-    if ( data is Map && data[ 'detail' ] != null ) {
-      final detail = data[ 'detail' ];
+    final data   = c.response?.data;
+    final detail = fastApiDetail( data );
+    if ( detail != null ) {
       return detail is String ? detail : jsonEncode( detail );
     }
     if ( data is String && data.isNotEmpty ) return data;

@@ -1,5 +1,7 @@
 import 'package:dio/dio.dart';
 
+import '../../core/utils/json_fields.dart';
+
 /// An access and refresh token pair from the backend.
 class AuthTokens {
   /// Short-lived token sent as `Authorization: Bearer`.
@@ -168,7 +170,7 @@ class AuthRepository {
   AuthException _mapError( DioException e, String fallback ) {
     final sc  = e.response?.statusCode;
     final msg = e.response?.data is Map<String, dynamic>
-        ? ( ( e.response!.data as Map )["detail"]?.toString() ?? fallback )
+        ? ( fastApiDetail( e.response!.data )?.toString() ?? fallback )
         : ( e.message ?? fallback );
     return AuthException( msg, statusCode: sc );
   }

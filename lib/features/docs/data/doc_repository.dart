@@ -2,6 +2,7 @@ import 'dart:convert';
 
 import 'package:dio/dio.dart';
 
+import '../../../core/utils/json_fields.dart';
 import 'doc_link.dart';
 import 'doc_models.dart';
 import 'doc_podcast.dart';
@@ -154,7 +155,7 @@ class DocRepository {
       if ( status == 201 || status == 200 ) {
         return DocUploadResult.fromJson( Map<String, dynamic>.from( data as Map ) );
       }
-      final detail = data is Map ? data[ "detail" ] : null;
+      final detail = fastApiDetail( data );
       if ( status == 409 ) {
         final d = detail is Map ? detail : const {};
         throw DocUploadConflict(
@@ -230,7 +231,7 @@ class DocRepository {
       if ( status >= 200 && status < 300 && data is Map && data[ "job_id" ] is String ) {
         return DocPodcastStarted( jobId: data[ "job_id" ] as String );
       }
-      final detail = data is Map ? data[ "detail" ] : null;
+      final detail = fastApiDetail( data );
       if ( status == 409 && detail is Map && detail[ "job_id" ] is String ) {
         return DocPodcastStarted( jobId: detail[ "job_id" ] as String, alreadyStarted: true );
       }
@@ -258,7 +259,7 @@ class DocRepository {
       final status = res.statusCode ?? 0;
       final data   = res.data;
       if ( status < 200 || status >= 300 || data == null ) {
-        final detail = data?[ "detail" ]?.toString();
+        final detail = fastApiDetail( data )?.toString();
         throw DocApiException(
           detail ?? "The document server returned status $status.",
           statusCode: status,
@@ -312,9 +313,8 @@ class DocRepository {
   static String _detailFrom( List<int> bytes, int status ) {
     try {
       final decoded = jsonDecode( _decode( bytes ) );
-      if ( decoded is Map && decoded[ "detail" ] != null ) {
-        return decoded[ "detail" ].toString();
-      }
+      final detail = fastApiDetail( decoded );
+      if ( detail != null ) return detail.toString();
     } catch ( _ ) {
       // A non-JSON error body falls through to the generic message.
     }

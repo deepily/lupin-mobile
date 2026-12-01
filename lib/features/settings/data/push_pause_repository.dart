@@ -114,7 +114,7 @@ class PushPauseRepository {
   PushPauseException _err( DioException e, String fallback ) {
     final sc   = e.response?.statusCode;
     final data = e.response?.data;
-    final msg  = data is Map ? ( data["detail"]?.toString() ?? fallback )
+    final msg  = data is Map ? ( fastApiDetail( data )?.toString() ?? fallback )
                              : ( e.message ?? fallback );
     return PushPauseException( msg, statusCode: sc );
   }

@@ -1,5 +1,6 @@
 import 'package:dio/dio.dart';
 
+import '../../../core/utils/json_fields.dart';
 import 'decision_proxy_models.dart';
 
 /// A failed decision-proxy request, carrying the server's message and HTTP status.
@@ -183,7 +184,7 @@ class DecisionProxyRepository {
   DecisionProxyApiException _err( DioException e, String fallback ) {
     final sc  = e.response?.statusCode;
     final msg = e.response?.data is Map<String, dynamic>
-        ? ( ( e.response!.data as Map )["detail"]?.toString() ?? fallback )
+        ? ( fastApiDetail( e.response!.data )?.toString() ?? fallback )
         : ( e.message ?? fallback );
     return DecisionProxyApiException( msg, statusCode: sc );
   }

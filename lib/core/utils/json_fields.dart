@@ -23,3 +23,8 @@ DateTime? parseDateTime( Object? value, { bool toLocal = false } ) {
   final parsed = value is String ? DateTime.tryParse( value ) : null;
   return toLocal ? parsed?.toLocal() : parsed;
 }
+
+/// Reads the `detail` field of a FastAPI error body, or null when [body] is not a map.
+///
+/// FastAPI sends a string, a list or a map here, so each caller does its own formatting.
+Object? fastApiDetail( Object? body ) => body is Map ? body[ "detail" ] : null;

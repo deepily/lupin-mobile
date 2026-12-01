@@ -37,4 +37,17 @@ void main() {
       expect( parseDateTime( 20260102 ), isNull );
     } );
   } );
+
+  group( 'fastApiDetail', () {
+    test( 'returns the detail field as the server sent it', () {
+      expect( fastApiDetail( { 'detail': 'no' } ), 'no' );
+      expect( fastApiDetail( { 'detail': [ 1 ] } ), [ 1 ] );
+    } );
+
+    test( 'gives null for a body without the field or one that is not a map', () {
+      expect( fastApiDetail( <String, dynamic>{} ), isNull );
+      expect( fastApiDetail( 'detail' ), isNull );
+      expect( fastApiDetail( null ), isNull );
+    } );
+  } );
 }

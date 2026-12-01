@@ -1,6 +1,7 @@
 import 'package:dio/dio.dart';
 import 'package:flutter/foundation.dart';
 
+import '../../../core/utils/json_fields.dart';
 import 'fleet_models.dart';
 import 'fleet_watchable_models.dart';
 
@@ -202,10 +203,8 @@ class FleetRepository {
   /// Ensures:
   ///     - never returns an empty string, so a refusal always says something
   static String detailFrom( Object? body, int status ) {
-    if ( body is Map ) {
-      final detail = body[ "detail" ];
-      if ( detail is String && detail.isNotEmpty ) return detail;
-    }
+    final detail = fastApiDetail( body );
+    if ( detail is String && detail.isNotEmpty ) return detail;
     return "HTTP $status";
   }
 }

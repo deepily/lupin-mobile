@@ -1,5 +1,6 @@
 import 'package:dio/dio.dart';
 
+import '../../../core/utils/json_fields.dart';
 import 'finished_tasks_models.dart';
 
 /// Fetches the finished-work event stream over the shared Dio.
@@ -105,8 +106,8 @@ class FinishedTasksRepository {
   }
 
   String _detail( DioException e, String what ) {
-    final data = e.response?.data;
-    if ( data is Map && data[ "detail" ] != null ) return "${data[ "detail" ]}";
+    final detail = fastApiDetail( e.response?.data );
+    if ( detail != null ) return "$detail";
     return "$what failed: ${e.message ?? e.type.name}";
   }
 }

@@ -1,5 +1,6 @@
 import 'package:dio/dio.dart';
 
+import '../../../core/utils/json_fields.dart';
 import 'notification_models.dart';
 
 /// Failure of a notifications API call, carrying the server's message.
@@ -343,7 +344,7 @@ class NotificationRepository {
   NotificationApiException _err( DioException e, String fallback ) {
     final sc  = e.response?.statusCode;
     final msg = e.response?.data is Map<String, dynamic>
-        ? ( ( e.response!.data as Map )["detail"]?.toString() ?? fallback )
+        ? ( fastApiDetail( e.response!.data )?.toString() ?? fallback )
         : ( e.message ?? fallback );
     return NotificationApiException( msg, statusCode: sc );
   }
