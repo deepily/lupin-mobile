@@ -16,6 +16,7 @@ Rick approved the names. Drafted from the symbol index of `lupin-mobile` at gene
 - [[app-lifecycle]] — foreground and background state and the connection strategy that follows it. `services/lifecycle`, `features/auth/presentation/ws_lifecycle_listener.dart`
 - [[test-keys-and-fixtures]] — stable widget keys shared by the app and its tests. `core/testing`
 - [[theme-and-shared-widgets]] — themes, constants, the dashed border painter and the build footer. `core/constants`, `shared/painters`, `core/build_info_footer.dart`
+  - [[shared-list-and-error-widgets]] — The confirm sheet, error banner, retry view, snackbar, nav card, empty state and section header. `shared/widgets`
 
 ## Auth
 
@@ -71,6 +72,7 @@ Rick approved the names. Drafted from the symbol index of `lupin-mobile` at gene
 - [[pane-polling-and-visibility]] — mixins that poll a pane only while it is visible. `features/fleet/domain`, `features/fleet/presentation`
 - [[fleet-status]] — fleet rows, watchables, the cap dial and the status screen. `features/fleet_status`
   - [[fleet-status-models-and-bloc]] — Fleet row and watchable models, repository and bloc events. `features/fleet_status`
+- [[scheduled-jobs]] — the server's cron jobs and their on/off switches, administrator only. `features/scheduled_jobs`
 - [[heartbeat-and-push-switches]] — the settings sections for the heartbeat poke and the push pause. `features/settings`
 
 ## Sessions, docs and artifacts
@@ -90,3 +92,12 @@ Rick approved the names. Drafted from the symbol index of `lupin-mobile` at gene
   - [[podcast-downloads]] — the cache, the metered-link rule, the mobile-data sheet and prefetch. `services/audio`, `features/artifacts`
   - [[podcast-library]] — the Podcasts screen, the Drive listing and the Play buttons on a done card. `features/podcasts`, `features/notifications`, `services/audio`
   - [[podcast-from-viewer]] — the doc viewer's podcast button: check, confirm, start and refusal text. `features/docs`
+
+## Tooling and scripts
+
+- [[doc-gates-and-baselines]] — the doc coverage, doc ignore and doc marker gates and their baselines. `tool`
+- [[test-failure-gates]] — the known-failures gate and the passing-test-set baseline. `tool`
+- [[fixture-capture-lib]] — the shared helpers of the fixture capture scripts. `src/scripts`
+  - [[fixture-capture-scripts]] — The auth, broadcast, finished-tasks, notifications and tasks captures. `src/scripts`
+  - [[transcript-capture-scripts]] — The transcript captures and the WebSocket frame collector. `src/scripts`
+- [[tts-scenario-script]] — the script that fires the on-device speech scenarios. `src/scripts`

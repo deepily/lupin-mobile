@@ -5,6 +5,10 @@ pins:
   - lupin-mobile:lib.services.auth.auth_interceptor.AuthInterceptor@b447bb8eb5
   - lupin-mobile:lib.services.network.http_service.requestLogContext@ca7e6c6d9d
   - lupin-mobile:lib.services.network.http_service.HttpService@0f6fe7a6e2
+  - lupin-mobile:lib.core.utils.json_fields.asOrNull@44e5e11604
+  - lupin-mobile:lib.core.utils.json_fields.fastApiDetail@3ba1d48b93
+  - lupin-mobile:lib.core.utils.json_fields.parseDateTime@684ab99e57
+  - lupin-mobile:lib.core.utils.json_fields.stringList@948c1778d7
 ---
 # HTTP client
 
@@ -18,6 +22,9 @@ One shared `Dio` carries every call to the Lupin FastAPI server. `AuthIntercepto
 - On a 401 the interceptor reads the stored refresh token, refreshes once, updates the access token and replays the request. A multipart body is cloned for the replay.
 - If another writer rotated the refresh token first, it retries once with the new stored token. Any other failure calls `onRefreshFailed`, which signs the user out.
 - `requestLogContext( path )` gives log metadata with the path and no query string.
+- `json_fields` holds the readers that wire models and repositories share. `asOrNull<T>` returns the value when it is a `T`, else null.
+- `stringList` stringifies a list and gives an empty list for anything else. `parseDateTime` returns null for a non-string or unparseable date, so one bad row cannot fail a list.
+- `fastApiDetail` returns a FastAPI error body's `detail`, or null when the body is not a map. The detail may be a string, a list or a map.
 
 ## Don't
 - Don't log a query string. It can carry a token. Use `requestLogContext`.

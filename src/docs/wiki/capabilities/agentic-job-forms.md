@@ -14,6 +14,7 @@ pins:
   - lupin-mobile:lib.features.agentic.data.chained_models.ResearchToPodcastRequest@a264a3d81b
   - lupin-mobile:lib.features.agentic.data.chained_models.ResearchToPresentationRequest@9479cff0b4
   - lupin-mobile:lib.features.agentic.data.deep_research_models.DeepResearchRequest@8fcbeef01b
+  - lupin-mobile:lib.features.agentic.presentation.agentic_form_reset.AgenticFormResetOnOpen@5ea8dd6081
 ---
 # Agentic job forms
 
@@ -21,8 +22,8 @@ The nine forms that submit long-running agentic jobs from the phone, the request
 
 ## What it does
 - `AgenticHubScreen` lists nine cards and opens a form from each, passing the shared `AgenticSubmissionBloc` down. `AgenticJobType` names the same nine kinds.
-- A form sends `AgenticSubmitRequested` with a type and a request object. The bloc emits `AgenticSubmissionInProgress`, then `AgenticSubmissionSuccess` or `AgenticSubmissionFailure`.
-- `TestFixExpediterForm` resumes a job rather than creating one, so the bloc emits `TfeResumeSuccess` carrying a `TfeResumeResponse`.
+- `AgenticFormResetOnOpen` sends `AgenticFormReset` from each form's `initState`, so none opens showing the previous form's result. A form sends `AgenticSubmitRequested` with a type and a request object. The bloc emits `AgenticSubmissionInProgress`, then `AgenticSubmissionSuccess` or `AgenticSubmissionFailure`.
+- `TestFixExpediterForm` resumes a job rather than creating one, so the bloc emits `TfeResumeSuccess` carrying a `ResumeCheckpointResponse`.
 - `AgenticRepository` posts eight submit methods to `/api/v2/submit` through one helper. Each request model has a spoken `submitCommand` and a `toSubmitArgs` map.
 - Queue directives (`scheduledAt`, `monopolize`) go top-level in the `SubmitRequest`, never inside `args`.
 - `AgenticSubmitResponse.fromAsk` counts only status `waiting` or `done` with a job id as success. `needs_input` throws `AgenticApiException` naming the missing arguments. The queue position is always 0.

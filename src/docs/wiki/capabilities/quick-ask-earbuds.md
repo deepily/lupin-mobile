@@ -10,6 +10,7 @@ pins:
   - lupin-mobile:lib.features.quick_ask.data.hands_free_cues.CueTones@fc500dc4bb
   - lupin-mobile:lib.features.quick_ask.data.hands_free_cues.HandsFreeCuePlayer@24033b59bd
   - lupin-mobile:lib.features.quick_ask.data.hands_free_cues.ToneCuePlayer@488450d6eb
+  - lupin-mobile:lib.features.quick_ask.data.hands_free_cues.CueToneFiles@3373ac64e3
 ---
 # Quick ask earbuds
 
@@ -22,6 +23,7 @@ Hands-free Quick Ask: with the screen in front, an earbud tap records and a doub
 - A gesture that cannot act plays the `refused` tone and sends no event.
 - `HandsFreeCue` names the tones: ready, started, stopped, sent, refused. The phone may not be in view, so each outcome has a sound.
 - `CueTones` builds the tones as mono 16-bit WAV bytes. `ToneCuePlayer` plays them on the media stream and cuts off one still playing.
+- `CueToneFiles.path` writes a cue's tone as a WAV file in the support folder, not the cache, which Android may clear. It rewrites a deleted file, and overlapping calls share one write.
 
 ## Don't
 - Don't map a gesture to anything the on-screen buttons cannot do.

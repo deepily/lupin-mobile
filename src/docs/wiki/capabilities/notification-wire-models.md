@@ -9,7 +9,6 @@ pins:
   - lupin-mobile:lib.features.notifications.data.notification_models.NextNotificationResponse@28625a8cbc
   - lupin-mobile:lib.features.notifications.data.notification_models.StatusAckResponse@50c32d2db8
   - lupin-mobile:lib.features.notifications.data.notification_models.BulkDeleteResponse@11252f447b
-  - lupin-mobile:lib.features.notifications.data.notification_models.ActiveSession@7f80c933d1
   - lupin-mobile:lib.features.notifications.data.notification_models.DateSummary@f9ff4d8c6b
   - lupin-mobile:lib.features.notifications.data.notification_models.ConversationDeleteResponse@4fc31fae4d
   - lupin-mobile:lib.features.notifications.data.notification_models.DateDeleteResponse@7749af8053
@@ -30,7 +29,7 @@ The response and request models behind the `/api/notifications/...` and `/api/no
 ## What it does
 - Each response class has a `fromJson` that fills defaults for missing keys. `NotificationListResponse`, `NextNotificationResponse`, `StatusAckResponse`, `BulkDeleteResponse` and the two delete responses mirror one route each.
 - `NotificationResponsePayload` serializes the answer to `POST /api/notify/response`; `NotificationResponseAck` is its reply. `NotifyRequest.toQuery` omits null fields because the backend reads the query string.
-- `ActiveSession` here is one seat from the commons active-sessions route. Its persona is built from flat `persona_*` keys; a seat with no persona name gets no persona.
+- One seat from the commons active-sessions route is the shared `ActiveSession`, covered on [[broadcast-bloc-and-models]].
 - `classifyRespondFailure` and `classifyResumeStatus` turn "already responded", "grace period exceeded", `already_resumed` and `pending_expired` into `AskResolution` values.
 
 ## Don't
