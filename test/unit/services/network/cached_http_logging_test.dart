@@ -9,7 +9,6 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lupin_mobile/core/cache/network_cache.dart';
-import 'package:lupin_mobile/core/cache/offline_manager.dart';
 import 'package:lupin_mobile/core/logging/logger.dart';
 import 'package:lupin_mobile/core/storage/storage_manager.dart';
 import 'package:lupin_mobile/services/network/cached_http_service.dart';
@@ -54,7 +53,6 @@ void main() {
   late _ScriptedAdapter adapter;
   late CachedHttpService service;
   late NetworkCache     networkCache;
-  late OfflineManager   offline;
   late DebugPrintCallback originalDebugPrint;
   late List<String>     debugLines;
 
@@ -72,9 +70,8 @@ void main() {
       const EventChannel( "dev.fluttercommunity.plus/connectivity_status" ),
       MockStreamHandler.inline( onListen: ( _, __ ) {} ),
     );
-    SharedPreferences.setMockInitialValues( { "offline_mode": false } );
+    SharedPreferences.setMockInitialValues( {} );
     await StorageManager.getInstance();
-    offline      = await OfflineManager.getInstance();
     networkCache = await NetworkCache.getInstance();
     await settle();
   } );
@@ -146,52 +143,5 @@ void main() {
     final found = httpEntries( LogLevel.warning ).where( ( e ) => e.message == "Using stale cache due to network error" );
     expect( found, hasLength( 1 ) );
     expect( found.single.context!.metadata![ "path" ], "/stale-post" );
-  } );
-
-  group( "processQueuedRequests", () {
-    const failKey = "POST_/q?secret=query-secret_{note: body-secret}";
-    const okKey   = "GET_/ok?token=ok-secret_null";
-
-    test( "a failure logs method and path only; neither the queue key, query nor body reaches any log", () async {
-      adapter.okPaths.add( "/ok" );
-      await offline.queueRequest( failKey, {
-        "method": "POST", "path": "/q?secret=query-secret", "data": { "note": "body-secret" }, "queryParameters": null,
-      } );
-      await offline.queueRequest( okKey, {
-        "method": "GET", "path": "/ok?token=ok-secret", "queryParameters": null,
-      } );
-      capture.entries.clear();
-      debugLines.clear();
-
-      await service.processQueuedRequests();
-
-      final found = httpEntries( LogLevel.error ).where( ( e ) => e.message == "Failed to process queued request" );
-      expect( found, hasLength( 1 ) );
-      expect( found.single.context!.metadata, { "method": "POST", "path": "/q" } );
-      expect( found.single.stackTrace, isNotNull );
-
-      final everything = jsonEncode( capture.entries.map( ( e ) => e.toJson() ).toList() ) + debugLines.join( "\n" );
-      for ( final secret in [ "query-secret", "body-secret", "ok-secret", failKey, okKey ] ) {
-        expect( everything, isNot( contains( secret ) ), reason: secret );
-      }
-      expect( debugLines.any( ( l ) => l.contains( "Successfully processed queued request: GET /ok" ) ), isTrue );
-    } );
-
-    test( "a failed queued request stays queued for retry; the one that succeeded is gone", () async {
-      adapter.okPaths.add( "/ok" );
-      await offline.queueRequest( failKey, {
-        "method": "POST", "path": "/q?secret=query-secret", "data": { "note": "body-secret" }, "queryParameters": null,
-      } );
-      await offline.queueRequest( okKey, {
-        "method": "GET", "path": "/ok?token=ok-secret", "queryParameters": null,
-      } );
-
-      await service.processQueuedRequests();
-
-      final keys = offline.getQueuedRequests().map( ( r ) => r.key ).toList();
-      expect( keys, contains( failKey ) );
-      expect( keys, isNot( contains( okKey ) ) );
-      await offline.removeFromQueue( failKey );
-    } );
   } );
 }

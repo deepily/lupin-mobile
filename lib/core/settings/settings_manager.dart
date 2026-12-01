@@ -303,15 +303,6 @@ class SettingsManager {
     ));
 
     // Network settings
-    _registerSetting(const SettingDefinition<bool>(
-      key: 'network.offline_mode',
-      category: SettingsCategory.network,
-      type: SettingType.boolean,
-      defaultValue: false,
-      title: 'Offline Mode',
-      description: 'Use cached data when possible',
-    ));
-
     _registerSetting(const SettingDefinition<int>(
       key: 'network.timeout',
       category: SettingsCategory.network,

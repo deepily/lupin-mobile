@@ -1,5 +1,4 @@
 import 'dart:async';
-import 'package:flutter/foundation.dart';
 import 'package:dio/dio.dart';
 import '../../core/cache/network_cache.dart';
 import '../../core/cache/offline_manager.dart';
@@ -9,7 +8,7 @@ import 'http_service.dart';
 /// Enhanced HTTP service with intelligent caching and offline support.
 /// 
 /// Extends the base HttpService to provide automatic response caching,
-/// offline request queuing, and stale cache fallback capabilities.
+/// offline detection, and stale cache fallback capabilities.
 /// Optimizes network usage and provides resilient connectivity.
 class CachedHttpService extends HttpService {
   late final NetworkCache _networkCache;
@@ -55,7 +54,7 @@ class CachedHttpService extends HttpService {
   ///   - Returns cached response if available and fresh
   ///   - Falls back to network request if cache miss or stale
   ///   - Caches successful responses for future requests
-  ///   - Queues request if offline and no cache available
+  ///   - Sends nothing and keeps nothing if offline and no cache is available
   /// 
   /// Raises:
   ///   - DioException if offline and no cached response available
@@ -82,18 +81,8 @@ class CachedHttpService extends HttpService {
       }
     }
     
-    // If offline and no cache, queue request
+    // Offline and no cache: fail
     if (_offlineManager.isOffline) {
-      await _offlineManager.queueRequest(
-        'GET_${path}_${queryParameters?.toString() ?? ''}',
-        {
-          'method': 'GET',
-          'path': path,
-          'queryParameters': queryParameters,
-          'options': options?.extra,
-        },
-      );
-      
       throw DioException(
         requestOptions: RequestOptions(path: path),
         error: 'Device is offline and no cached response available',
@@ -147,11 +136,11 @@ class CachedHttpService extends HttpService {
   /// 
   /// Ensures:
   ///   - Returns cached response if available and useCache is true
-  ///   - Queues request if offline for later processing
+  ///   - Sends nothing and keeps nothing if offline
   ///   - Caches successful responses only for idempotent operations
   /// 
   /// Raises:
-  ///   - DioException if offline (request is queued)
+  ///   - DioException if offline
   ///   - NetworkException if request fails and no cache available
   @override
   Future<Response<T>> post<T>(
@@ -176,22 +165,11 @@ class CachedHttpService extends HttpService {
       }
     }
     
-    // If offline, queue request
+    // Offline: fail
     if (_offlineManager.isOffline) {
-      await _offlineManager.queueRequest(
-        'POST_${path}_${data.toString()}',
-        {
-          'method': 'POST',
-          'path': path,
-          'data': data,
-          'queryParameters': queryParameters,
-          'options': options?.extra,
-        },
-      );
-      
       throw DioException(
         requestOptions: RequestOptions(path: path),
-        error: 'Device is offline - request queued for later',
+        error: 'Device is offline',
         type: DioExceptionType.connectionError,
       );
     }
@@ -426,84 +404,5 @@ class CachedHttpService extends HttpService {
     await _ensureInitialized();
     final stats = await _networkCache.getStats();
     return stats.toJson();
-  }
-
-  /// Processes all queued requests when network connectivity is restored.
-  /// 
-  /// Requires:
-  ///   - Device must be online (offline requests are ignored)
-  ///   - Queued requests must have valid request data
-  /// 
-  /// Ensures:
-  ///   - All queued requests are processed in order
-  ///   - Successfully processed requests are removed from queue
-  ///   - Failed requests remain in queue for retry
-  /// 
-  /// Raises:
-  ///   - Individual request failures are logged but don't stop processing
-  ///   - nothing propagates out of this method
-  Future<void> processQueuedRequests() async {
-    await _ensureInitialized();
-    
-    if (_offlineManager.isOffline) {
-      debugPrint('[HTTP] Cannot process queued requests - still offline');
-      return;
-    }
-    
-    final queuedRequests = _offlineManager.getQueuedRequests();
-    debugPrint('[HTTP] Processing ${queuedRequests.length} queued requests');
-    
-    for (final request in queuedRequests) {
-      try {
-        final data = request.data;
-        final method = data['method'] as String;
-        final path = data['path'] as String;
-        
-        switch (method) {
-          case 'GET':
-            await super.get(
-              path,
-              queryParameters: data['queryParameters'],
-            );
-            break;
-          case 'POST':
-            await super.post(
-              path,
-              data: data['data'],
-              queryParameters: data['queryParameters'],
-            );
-            break;
-          case 'PUT':
-            await super.put(
-              path,
-              data: data['data'],
-              queryParameters: data['queryParameters'],
-            );
-            break;
-          case 'DELETE':
-            await super.delete(
-              path,
-              queryParameters: data['queryParameters'],
-            );
-            break;
-        }
-        
-        await _offlineManager.removeFromQueue(request.key);
-        // The queue key holds the query and the POST body, so only method and path are logged.
-        debugPrint('[HTTP] Successfully processed queued request: $method ${path.split( '?' ).first}');
-      } catch (e, st) {
-        final data = request.data;
-        Logger.error(
-          'Failed to process queued request',
-          tag       : 'HTTP',
-          error     : e,
-          stackTrace: st,
-          context   : LogContext( metadata: {
-            if ( data['method'] is String ) 'method': data['method'],
-            if ( data['path'] is String ) 'path'  : ( data['path'] as String ).split( '?' ).first,
-          } ),
-        );
-      }
-    }
   }
 }
