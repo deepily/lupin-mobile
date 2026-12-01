@@ -86,11 +86,6 @@ class SettingsService {
   Future<void> setTTSVoice(String voice) => _settingsManager.setSetting('audio.tts_voice', voice);
 
   // Network Settings
-  /// Whether cached data is used where possible.
-  bool get isOfflineMode => _settingsManager.getSetting<bool>('network.offline_mode');
-  /// Turns offline mode on or off.
-  Future<void> setOfflineMode(bool enabled) => _settingsManager.setSetting('network.offline_mode', enabled);
-
   /// Network request timeout, in seconds.
   int get networkTimeout => _settingsManager.getSetting<int>('network.timeout');
   /// Stores the network request timeout, in seconds.
@@ -173,7 +168,6 @@ class SettingsService {
   /// Get network configuration
   Map<String, dynamic> getNetworkConfig() {
     return {
-      'offlineMode': isOfflineMode,
       'timeout': networkTimeout,
       'wifiOnly': isWifiOnly,
       'apiEndpoint': apiEndpoint,
@@ -216,13 +210,11 @@ class SettingsService {
       case QuickSettingsPreset.batteryOptimized:
         await updateVoiceConfig(sensitivity: 0.3, maxDuration: 15);
         await updateTTSConfig(enabled: false);
-        await setOfflineMode(true);
         break;
         
       case QuickSettingsPreset.highQuality:
         await updateVoiceConfig(sensitivity: 0.7, maxDuration: 60);
         await updateTTSConfig(enabled: true, speed: 1.0, pitch: 1.0);
-        await setOfflineMode(false);
         break;
         
       case QuickSettingsPreset.accessibility:
@@ -236,7 +228,6 @@ class SettingsService {
         await setAnalyticsEnabled(false);
         await setCrashReportingEnabled(false);
         await setDataRetentionDays(7);
-        await setOfflineMode(true);
         break;
     }
     
@@ -254,16 +245,6 @@ class SettingsService {
         message: 'TTS is enabled but voice input is disabled',
         affectedSettings: ['voice.enabled', 'audio.tts_enabled'],
         suggestion: 'Enable voice input or disable TTS',
-      ));
-    }
-    
-    // Network and performance consistency
-    if (isWifiOnly && !isOfflineMode) {
-      issues.add(const SettingsValidationIssue(
-        type: SettingsValidationIssueType.info,
-        message: 'WiFi-only mode may cause issues without offline mode',
-        affectedSettings: ['network.wifi_only', 'network.offline_mode'],
-        suggestion: 'Consider enabling offline mode for better reliability',
       ));
     }
     
