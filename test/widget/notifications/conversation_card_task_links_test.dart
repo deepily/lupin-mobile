@@ -287,8 +287,11 @@ void main() {
       expect( gets(), isEmpty );
     } );
 
-    test( 'the request path URL-encodes the id', () {
-      expect( TaskWriteRepository.encodeId( 'a/b?c#d' ), 'a%2Fb%3Fc%23d' );
+    test( 'the request path URL-encodes the id', () async {
+      final stub = StubAdapter( {} );
+      final repo = TaskWriteRepository( makeDio( stub ), actorEmail: () => 'rick@example.com' );
+      await repo.transition( id: 'a/b?c#d', verb: TaskVerb.approve() ).then( ( _ ) {}, onError: ( _ ) {} );
+      expect( stub.captured.single.path, '/api/tasks/a%2Fb%3Fc%23d/transition' );
     } );
   } );
 }

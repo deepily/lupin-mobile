@@ -49,12 +49,6 @@ class TaskWriteRepository {
   /// The browser client and the server pin the same string.
   static const awaitingHumanApproval = 'awaiting_human_approval';
 
-  /// URL-encodes a task id; both doors use it.
-  ///
-  /// A raw and an encoded id are identical until the id contains `/`, `?` or `#`, and
-  /// then the request lands on a different route. The test drives this with `a/b?c#d`.
-  static String encodeId( String id ) => Uri.encodeComponent( id );
-
   // ─── Door 1: fields ──────────────────────────────────────────────────────────
   //
   /// Changes a row's priority or owner; `status` is not addressable here.
@@ -85,7 +79,8 @@ class TaskWriteRepository {
     }
 
     try {
-      await _dio.patch<Map<String, dynamic>>( '/api/tasks/${encodeId( id )}', data: body );
+      // Both doors encode the id: a raw one containing `/`, `?` or `#` lands on another route.
+      await _dio.patch<Map<String, dynamic>>( '/api/tasks/${Uri.encodeComponent( id )}', data: body );
     } on DioException catch ( e ) {
       throw TaskWriteException( 'field update failed for $id', cause: e );
     }
@@ -105,7 +100,7 @@ class TaskWriteRepository {
     final Response<Map<String, dynamic>> res;
     try {
       res = await _dio.post<Map<String, dynamic>>(
-        '/api/tasks/${encodeId( id )}/transition',
+        '/api/tasks/${Uri.encodeComponent( id )}/transition',
         data : <String, dynamic>{ ...verb.payload, ..._provenance() },
       );
     } on DioException catch ( e ) {

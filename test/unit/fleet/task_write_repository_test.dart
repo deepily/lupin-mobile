@@ -57,7 +57,7 @@ void main() {
     const nasty = "a/b?c#d";
 
     test("the transition door encodes the id", () async {
-      final path = "/api/tasks/${TaskWriteRepository.encodeId(nasty)}/transition";
+      final path = "/api/tasks/${Uri.encodeComponent(nasty)}/transition";
       adapter.handlers["POST $path"] = (_) => jsonBody({"status": "ok"});
 
       await repo.transition(id: nasty, verb: TaskVerb.approve());
@@ -67,7 +67,7 @@ void main() {
     });
 
     test("the field door encodes the id", () async {
-      final path = "/api/tasks/${TaskWriteRepository.encodeId(nasty)}";
+      final path = "/api/tasks/${Uri.encodeComponent(nasty)}";
       adapter.handlers["PATCH $path"] = (_) => jsonBody({"status": "ok"});
 
       await repo.patchFields(id: nasty, priority: "P1");
