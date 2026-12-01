@@ -85,6 +85,25 @@ class IoFileService {
     await Share.shareXFiles( [ XFile( file.path ) ] );
   }
 
+  /// Writes [text] to a temporary file named [fileName] and opens the share sheet for it.
+  ///
+  /// Static, because it needs no server: viewers that already hold the text call it directly.
+  static Future<void> shareText( String text, String fileName ) async {
+    final file = await _tempFile( fileName );
+    await file.writeAsString( text );
+    await Share.shareXFiles( [ XFile( file.path ) ] );
+  }
+
+  /// Writes [bytes] to a temporary file named [fileName] and opens the share sheet for it.
+  static Future<void> shareBytes( List<int> bytes, String fileName ) async {
+    final file = await _tempFile( fileName );
+    await file.writeAsBytes( bytes );
+    await Share.shareXFiles( [ XFile( file.path ) ] );
+  }
+
+  static Future<File> _tempFile( String fileName ) async =>
+      File( '${( await getTemporaryDirectory() ).path}/$fileName' );
+
   // ─────────────────────────────────────────────
   // Open in external app (PPTX, PDF)
   // ─────────────────────────────────────────────

@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../../core/di/service_locator.dart';
 import '../../services/artifacts/io_file_service.dart';
+import '../../shared/widgets/error_snack_bar.dart';
 
 /// Metadata card + open-in-external-app for PPTX/PDF slide decks.
 class SlideDeckViewer extends StatefulWidget {
@@ -48,11 +49,7 @@ class _SlideDeckViewerState extends State<SlideDeckViewer> {
       final file = await svc.downloadToCache( widget.deckPath, '${widget.jobId}.pptx' );
       await svc.shareToExternalApp( file );
     } catch ( e ) {
-      if ( mounted ) {
-        ScaffoldMessenger.of( context ).showSnackBar(
-          SnackBar( content: Text( 'Share failed: $e' ), backgroundColor: Colors.red ),
-        );
-      }
+      if ( mounted ) showErrorSnackBar( context, 'Share failed: $e' );
     } finally {
       if ( mounted ) setState( () => _loading = false );
     }
