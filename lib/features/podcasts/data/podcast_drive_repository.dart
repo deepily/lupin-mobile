@@ -1,5 +1,7 @@
 import 'package:dio/dio.dart';
 
+import '../../../core/utils/json_fields.dart';
+
 /// One audio file inside a podcast's Drive folder.
 class DrivePodcastFile {
   /// The file name in Drive.
@@ -91,7 +93,7 @@ class DrivePodcastFolder {
     return DrivePodcastFolder(
       jobFolder : folder,
       title     : title.isEmpty ? folder : title,
-      created   : json[ "created_ts" ] is String ? DateTime.tryParse( json[ "created_ts" ] as String )?.toLocal() : null,
+      created   : parseDateTime( json[ "created_ts" ], toLocal: true ),
       files     : files.map( ( f ) => DrivePodcastFile.fromJson( Map<String, dynamic>.from( f as Map ) ) ).toList(),
     );
   }

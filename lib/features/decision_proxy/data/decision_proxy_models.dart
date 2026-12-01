@@ -5,9 +5,6 @@ library;
 
 import '../../../core/utils/json_fields.dart';
 
-DateTime? _parseDt( dynamic v ) =>
-    v == null ? null : DateTime.tryParse( v.toString() );
-
 /// Trust modes the backend recognizes.
 enum TrustMode {
   /// The proxy is off.
@@ -137,7 +134,7 @@ class ProxyDecision {
       ratificationState : ( json["ratification_state"] ?? "pending" ).toString(),
       dataOrigin        : ( json["data_origin"] ?? "organic" ).toString(),
       metadataJson      : asOrNull<Map<String, dynamic>>( json["metadata_json"] ),
-      createdAt         : _parseDt( json["created_at"] ),
+      createdAt         : parseDateTime( json["created_at"]?.toString() ),
       raw               : Map<String, dynamic>.from( json ),
     );
   }
@@ -178,7 +175,7 @@ class PendingSummary {
       totalPending  : ( json["total_pending"] as num? )?.toInt() ?? 0,
       byCategory    : intMap( json["by_category"] ),
       byTrustLevel  : intMap( json["by_trust_level"] ),
-      oldestPending : _parseDt( json["oldest_pending"] ),
+      oldestPending : parseDateTime( json["oldest_pending"]?.toString() ),
     );
   }
 }
@@ -262,7 +259,7 @@ class RatifyResponse {
       decisionId        : ( json["decision_id"] ?? "" ).toString(),
       ratificationState : ( json["ratification_state"] ?? "" ).toString(),
       ratifiedBy        : ( json["ratified_by"] ?? "" ).toString(),
-      ratifiedAt        : _parseDt( json["ratified_at"] ),
+      ratifiedAt        : parseDateTime( json["ratified_at"]?.toString() ),
       feedback          : asOrNull<String>( json["feedback"] ),
       domain            : asOrNull<String>( json["domain"] ),
       category          : asOrNull<String>( json["category"] ),
@@ -355,8 +352,8 @@ class TrustStateItem {
       successfulDecisions : ( json["successful_decisions"] as num? )?.toInt() ?? 0,
       rejectedDecisions   : ( json["rejected_decisions"] as num? )?.toInt() ?? 0,
       circuitBreakerState : asOrNull<String>( json["circuit_breaker_state"] ),
-      createdAt           : _parseDt( json["created_at"] ),
-      updatedAt           : _parseDt( json["updated_at"] ),
+      createdAt           : parseDateTime( json["created_at"]?.toString() ),
+      updatedAt           : parseDateTime( json["updated_at"]?.toString() ),
     );
   }
 }

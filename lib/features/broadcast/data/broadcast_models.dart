@@ -263,7 +263,7 @@ class BroadcastAck extends Equatable {
       // `ack_status`, not `status`; see the doc above.
       status       : json[ 'ack_status' ]?.toString(),
       bodySummary  : json[ 'body_summary' ]?.toString() ?? '',
-      createdAt    : DateTime.tryParse( json[ 'created_at' ]?.toString() ?? '' ),
+      createdAt    : parseDateTime( json[ 'created_at' ]?.toString() ),
     );
   }
 

@@ -1,5 +1,7 @@
 import 'package:dio/dio.dart';
 
+import '../../../core/utils/json_fields.dart';
+
 /// The server's global push pause, as `GET /api/fcm/push-pause` reports it.
 class PushPauseState {
   /// Whether the server is currently holding back push notifications.
@@ -36,14 +38,11 @@ class PushPauseState {
   ///       shows the wall-clock time the user will see
   factory PushPauseState.fromJson( Map<String, dynamic> json ) => PushPauseState(
     paused      : json["paused"] == true,
-    resumesAt   : _time( json["resumes_at"] ),
+    resumesAt   : parseDateTime( json["resumes_at"], toLocal: true ),
     setBy       : json["set_by"] as String?,
-    setAt       : _time( json["set_at"] ),
+    setAt       : parseDateTime( json["set_at"], toLocal: true ),
     pushEnabled : json["push_enabled"] as bool?,
   );
-
-  static DateTime? _time( Object? v ) =>
-      v is String ? DateTime.tryParse( v )?.toLocal() : null;
 }
 
 /// A failed push-pause call, carrying the server's message and HTTP status.

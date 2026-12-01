@@ -20,4 +20,21 @@ void main() {
       expect( stringList( 'a' ), isEmpty );
     } );
   } );
+
+  group( 'parseDateTime', () {
+    test( 'parses a timestamp string, keeping its zone', () {
+      expect( parseDateTime( '2026-01-02T03:04:05Z' ), DateTime.utc( 2026, 1, 2, 3, 4, 5 ) );
+    } );
+
+    test( 'converts to local time when asked', () {
+      expect( parseDateTime( '2026-01-02T03:04:05Z', toLocal: true )!.isUtc, isFalse );
+    } );
+
+    test( 'gives null for a malformed, empty, absent or non-string value', () {
+      expect( parseDateTime( 'soon' ), isNull );
+      expect( parseDateTime( '' ), isNull );
+      expect( parseDateTime( null, toLocal: true ), isNull );
+      expect( parseDateTime( 20260102 ), isNull );
+    } );
+  } );
 }

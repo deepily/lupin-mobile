@@ -6,6 +6,7 @@ import '../../../core/testing/test_keys.dart';
 import '../../notifications/presentation/persona_badge.dart';
 import '../data/broadcast_models.dart';
 import '../domain/broadcast_bloc.dart';
+import '../../../core/utils/json_fields.dart';
 
 /// Say something to the whole fleet at once.
 ///
@@ -310,7 +311,7 @@ class _BroadcastPaneState extends State<BroadcastPane> {
   // `persona · HH:MM`, in the phone's local time.
   String _historyTitle( Map<String, dynamic> entry ) {
     final who = entry[ 'persona_name' ]?.toString() ?? 'unknown';
-    final ts  = DateTime.tryParse( entry[ 'ts' ]?.toString() ?? '' )?.toLocal();
+    final ts  = parseDateTime( entry[ 'ts' ]?.toString(), toLocal: true );
     if ( ts == null ) return who;
     final hh  = ts.hour.toString().padLeft( 2, '0' );
     final mm  = ts.minute.toString().padLeft( 2, '0' );

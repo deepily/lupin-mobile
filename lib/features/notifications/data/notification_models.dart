@@ -11,9 +11,6 @@ import '../../../core/utils/json_fields.dart';
 
 export 'voice_persona.dart' show VoicePersona;
 
-DateTime? _parseDt( dynamic v ) =>
-    v == null ? null : DateTime.tryParse( v.toString() );
-
 /// Speakerphone state of one session, kept for diagnostics only.
 ///
 /// `NotificationBloc` stores one per `senderId` and updates it on `speakerphone_changed`.
@@ -145,11 +142,11 @@ class NotificationItem {
       priority                : ( json["priority"] ?? "low" ).toString(),
       source                  : asOrNull<String>( json["source"] ),
       userId                  : json["user_id"]?.toString(),
-      timestamp               : _parseDt( json["timestamp"] ) ?? DateTime.now(),
+      timestamp               : parseDateTime( json["timestamp"]?.toString() ) ?? DateTime.now(),
       timeDisplay             : asOrNull<String>( json["time_display"] ),
       played                  : json["played"] == true,
       playCount               : ( json["play_count"] as num? )?.toInt() ?? 0,
-      lastPlayed              : _parseDt( json["last_played"] ),
+      lastPlayed              : parseDateTime( json["last_played"]?.toString() ),
       responseRequested       : json["response_requested"] == true,
       responseType            : asOrNull<String>( json["response_type"] ),
       responseDefault         : asOrNull<String>( json["response_default"] ),
@@ -253,15 +250,15 @@ class ConversationMessage {
       state             : asOrNull<String>( json["state"] ),
       isHidden          : json["is_hidden"] == true,
       abstractText      : asOrNull<String>( json["abstract"] ),
-      createdAt         : _parseDt( json["created_at"] ),
-      deliveredAt       : _parseDt( json["delivered_at"] ),
-      respondedAt       : _parseDt( json["responded_at"] ),
+      createdAt         : parseDateTime( json["created_at"]?.toString() ),
+      deliveredAt       : parseDateTime( json["delivered_at"]?.toString() ),
+      respondedAt       : parseDateTime( json["responded_at"]?.toString() ),
       responseRequested : json["response_requested"] == true,
       responseType      : asOrNull<String>( json["response_type"] ),
       responseValue     : json["response_value"],
       jobId             : asOrNull<String>( json["job_id"] ),
       progressGroupId   : asOrNull<String>( json["progress_group_id"] ),
-      timestamp         : _parseDt( json["timestamp"] ) ?? DateTime.now(),
+      timestamp         : parseDateTime( json["timestamp"]?.toString() ) ?? DateTime.now(),
       timeDisplay       : asOrNull<String>( json["time_display"] ),
       raw               : Map<String, dynamic>.from( json ),
     );
@@ -309,7 +306,7 @@ class NotificationListResponse {
           .whereType<Map>()
           .map( ( m ) => NotificationItem.fromJson( Map<String, dynamic>.from( m ) ) )
           .toList(),
-      timestamp         : _parseDt( json["timestamp"] ) ?? DateTime.now(),
+      timestamp         : parseDateTime( json["timestamp"]?.toString() ) ?? DateTime.now(),
     );
   }
 }
@@ -342,7 +339,7 @@ class NextNotificationResponse {
       notification : notif is Map
           ? NotificationItem.fromJson( Map<String, dynamic>.from( notif ) )
           : null,
-      timestamp    : _parseDt( json["timestamp"] ) ?? DateTime.now(),
+      timestamp    : parseDateTime( json["timestamp"]?.toString() ) ?? DateTime.now(),
     );
   }
 }
@@ -375,7 +372,7 @@ class StatusAckResponse {
       status         : ( json["status"] ?? "" ).toString(),
       message        : asOrNull<String>( json["message"] ),
       notificationId : asOrNull<String>( json["notification_id"] ),
-      timestamp      : _parseDt( json["timestamp"] ),
+      timestamp      : parseDateTime( json["timestamp"]?.toString() ),
       raw            : Map<String, dynamic>.from( json ),
     );
   }
@@ -449,7 +446,7 @@ class SenderSummary {
   factory SenderSummary.fromJson( Map<String, dynamic> json ) {
     return SenderSummary(
       senderId       : ( json["sender_id"] ?? "" ).toString(),
-      lastActivity   : _parseDt( json["last_activity"] ),
+      lastActivity   : parseDateTime( json["last_activity"]?.toString() ),
       count          : ( json["count"] as num? )?.toInt() ?? 0,
       newCount       : ( json["new_count"] as num? )?.toInt(),
       voicePersona   : _persona( json["voice_persona"] ),
@@ -498,7 +495,7 @@ class ActiveSession {
         icon  : asOrNull<String>( json["persona_icon"]  ),
         color : asOrNull<String>( json["persona_color"] ),
       ),
-      lastSeen       : _parseDt( json["last_seen_iso"] ),
+      lastSeen       : parseDateTime( json["last_seen_iso"]?.toString() ),
       speakerphoneOn : json["speakerphone_on"] == true,
     );
   }
@@ -643,7 +640,7 @@ class ProjectSession {
     return ProjectSession(
       sessionId    : ( json["session_id"] ?? "" ).toString(),
       senderId     : ( json["sender_id"] ?? "" ).toString(),
-      lastActivity : _parseDt( json["last_activity"] ),
+      lastActivity : parseDateTime( json["last_activity"]?.toString() ),
       count        : ( json["count"] as num? )?.toInt() ?? 0,
       isActive     : json["is_active"] == true,
     );
@@ -717,7 +714,7 @@ class NotificationResponseAck {
       message        : asOrNull<String>( json["message"] ),
       notificationId : ( json["notification_id"] ?? "" ).toString(),
       responseValue  : json["response_value"],
-      timestamp      : _parseDt( json["timestamp"] ),
+      timestamp      : parseDateTime( json["timestamp"]?.toString() ),
       timeDisplay    : asOrNull<String>( json["time_display"] ),
       dateDisplay    : asOrNull<String>( json["date_display"] ),
     );
