@@ -8,6 +8,7 @@ import '../data/agentic_common_models.dart';
 import '../data/chained_models.dart';
 import '../domain/agentic_submission_bloc.dart';
 import '../domain/agentic_submission_event.dart';
+import 'agentic_form_reset.dart';
 import '../domain/agentic_submission_state.dart';
 import '../../../shared/widgets/dictation_text_field.dart';
 
@@ -22,7 +23,7 @@ class ResearchToPresentationForm extends StatefulWidget {
   State<ResearchToPresentationForm> createState() => _ResearchToPresentationFormState();
 }
 
-class _ResearchToPresentationFormState extends State<ResearchToPresentationForm> {
+class _ResearchToPresentationFormState extends State<ResearchToPresentationForm> with AgenticFormResetOnOpen<ResearchToPresentationForm> {
   final _queryCtrl    = TextEditingController();
   final _budgetCtrl   = TextEditingController();
   final _durationCtrl = TextEditingController();
@@ -32,12 +33,6 @@ class _ResearchToPresentationFormState extends State<ResearchToPresentationForm>
 
   static const _themes    = [ 'default', 'minimal', 'dark', 'corporate' ];
   static const _audiences = [ 'beginner', 'general', 'expert', 'academic' ];
-
-  @override
-  void initState() {
-    super.initState();
-    context.read<AgenticSubmissionBloc>().add( const AgenticFormReset() );
-  }
 
   @override
   void dispose() {

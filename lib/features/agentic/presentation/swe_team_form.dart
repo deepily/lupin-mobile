@@ -8,6 +8,7 @@ import '../data/agentic_common_models.dart';
 import '../data/swe_team_models.dart';
 import '../domain/agentic_submission_bloc.dart';
 import '../domain/agentic_submission_event.dart';
+import 'agentic_form_reset.dart';
 import '../domain/agentic_submission_state.dart';
 import '../../../shared/widgets/dictation_text_field.dart';
 
@@ -22,15 +23,9 @@ class SweTeamForm extends StatefulWidget {
   State<SweTeamForm> createState() => _SweTeamFormState();
 }
 
-class _SweTeamFormState extends State<SweTeamForm> {
+class _SweTeamFormState extends State<SweTeamForm> with AgenticFormResetOnOpen<SweTeamForm> {
   final _taskCtrl   = TextEditingController();
   final _budgetCtrl = TextEditingController();
-
-  @override
-  void initState() {
-    super.initState();
-    context.read<AgenticSubmissionBloc>().add( const AgenticFormReset() );
-  }
 
   @override
   void dispose() {
