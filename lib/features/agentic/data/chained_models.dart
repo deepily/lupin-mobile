@@ -102,14 +102,5 @@ class ResearchToPresentationRequest {
   };
 
   /// Builds the JSON body of this job's own submit endpoint.
-  Map<String, dynamic> toJson() => {
-    'query'                                              : query,
-    if ( budget != null                  ) 'budget'                   : budget,
-    if ( targetDurationMinutes != null   ) 'target_duration_minutes'  : targetDurationMinutes,
-    if ( theme != null                   ) 'theme'                    : theme,
-    if ( audience != null                ) 'audience'                 : audience,
-    if ( audienceContext != null         ) 'audience_context'         : audienceContext,
-    if ( leadModel != null               ) 'lead_model'               : leadModel,
-    if ( dryRun                          ) 'dry_run'                  : dryRun,
-  };
+  Map<String, dynamic> toJson() => toSubmitArgs();
 }
