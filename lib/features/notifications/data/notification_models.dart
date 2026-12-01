@@ -47,7 +47,7 @@ class NotificationItem {
   final String   message;
   /// Optional heading.
   final String?  title;
-  /// Kind of item: task, progress, alert, custom, user_initiated_message or session_topic.
+  /// Kind: task, progress, alert, custom, info, user_initiated_message or session_topic.
   final String   type;
   /// Urgency: low, medium, high or urgent.
   final String   priority;

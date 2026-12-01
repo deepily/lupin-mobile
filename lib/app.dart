@@ -316,6 +316,7 @@ class WsBlocDispatcher {
       case 'progress':
       case 'alert':
       case 'custom':
+      case 'info':
       case 'user_initiated_message':
       case 'session_topic':
         focus.add( FocusInboundNotification( notif ) );
