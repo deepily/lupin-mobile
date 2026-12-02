@@ -3,6 +3,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../../core/di/service_locator.dart';
 import '../../../core/testing/test_keys.dart';
+import '../../../core/utils/stable_sort.dart';
 import '../../../shared/widgets/collapsible_group.dart';
 import '../../docs/data/doc_repository.dart';
 import '../../docs/presentation/abstract_body.dart';
@@ -91,14 +92,8 @@ class _ConversationScreenState extends State<ConversationScreen> {
   // result so the newest message is on top. It sorts ascending with an index
   // tiebreak instead of sorting descending and reversing, because a reverse
   // would flip tied messages out of wire order.
-  static List<ConversationMessage> _oldestFirst( List<ConversationMessage> ms ) {
-    final indexed = ms.asMap().entries.toList()
-      ..sort( ( a, b ) {
-        final c = a.value.timestamp.compareTo( b.value.timestamp );
-        return c != 0 ? c : a.key.compareTo( b.key );   // stable on ties
-      } );
-    return indexed.map( ( e ) => e.value ).toList( growable: false );
-  }
+  static List<ConversationMessage> _oldestFirst( List<ConversationMessage> ms ) =>
+      stableSortedBy( ms, ( m ) => m.timestamp, growable: false );
 
   @override
   Widget build( BuildContext context ) {

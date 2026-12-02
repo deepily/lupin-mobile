@@ -81,6 +81,7 @@ import argparse, collections, json, os, re, shlex, shutil, subprocess, sys, temp
 HERE = os.path.dirname( os.path.abspath( __file__ ) )
 sys.path.insert( 0, HERE )
 import pre_commit_gate as pcg
+from git_util import git
 
 ROOT = os.path.dirname( HERE )
 
@@ -210,22 +211,6 @@ def comments_differ( old, new ):
 
 # ---------------------------------------------------------------- git helpers
 
-def git( args, root=ROOT, check=True ):
-    """
-    Run git in root and return its stdout.
-
-    Requires:
-        - args is a list of git arguments
-
-    Ensures:
-        - returns stdout as text
-        - raises RuntimeError with git's stderr when check is set and git fails
-    """
-    p = subprocess.run( [ "git", *args ], cwd=root, capture_output=True, text=True )
-    if check and p.returncode != 0: raise RuntimeError( f"git {' '.join( args )}: {p.stderr.strip()}" )
-    return p.stdout
-
-
 def resolve_range( rev, base, root=ROOT ):
     """
     Turn the command-line choice into ( start_sha, end_sha ), end being the commit under review.
@@ -240,11 +225,11 @@ def resolve_range( rev, base, root=ROOT ):
         - raises RuntimeError when a name does not resolve or a single commit has no parent
     """
     if rev is None:                      # the common case: HEAD against the branch it will merge into
-        return git( [ "merge-base", base, "HEAD" ], root ).strip(), git( [ "rev-parse", "HEAD" ], root ).strip()
+        return git( root, "merge-base", base, "HEAD" ).strip(), git( root, "rev-parse", "HEAD" ).strip()
     if ".." in rev:
         a, b = rev.split( "..", 1 )
-        return git( [ "rev-parse", a ], root ).strip(), git( [ "rev-parse", b or "HEAD" ], root ).strip()
-    return git( [ "rev-parse", rev + "^" ], root ).strip(), git( [ "rev-parse", rev ], root ).strip()
+        return git( root, "rev-parse", a ).strip(), git( root, "rev-parse", b or "HEAD" ).strip()
+    return git( root, "rev-parse", rev + "^" ).strip(), git( root, "rev-parse", rev ).strip()
 
 
 def changed_dart_files( start, end, root=ROOT ):
@@ -258,7 +243,7 @@ def changed_dart_files( start, end, root=ROOT ):
         - returns ( dart_paths, other_paths ), both sorted
         - renames are reported as a delete plus an add, so each side is compared on its own
     """
-    names  = git( [ "diff", "--name-only", "--no-renames", f"{start}..{end}" ], root ).splitlines()
+    names  = git( root, "diff", "--name-only", "--no-renames", f"{start}..{end}" ).splitlines()
     dart   = sorted( p for p in names if p.endswith( ".dart" ) )
     return dart, sorted( p for p in names if not p.endswith( ".dart" ) )
 
@@ -285,7 +270,7 @@ def range_commits( start, end, root=ROOT ):
     Ensures:
         - returns the number of commits reachable from end and not from start; 0 means an empty range
     """
-    return len( git( [ "rev-list", f"{start}..{end}" ], root ).split() )
+    return len( git( root, "rev-list", f"{start}..{end}" ).split() )
 
 
 # Everything untracked is refused unless it is listed here with the reason nothing reads it. Searched 2026-10-03
@@ -318,7 +303,7 @@ def untracked_inputs( root=ROOT ):
           except those under src/rnd/, history/, todo-archive/, io/ and .claude/
         - a test may read any path (an asset, a fixture, src/docs/decisions/README.md), so no other directory is exempt
     """
-    names = git( [ "ls-files", "--others", "--exclude-standard" ], root ).splitlines()
+    names = git( root, "ls-files", "--others", "--exclude-standard" ).splitlines()
     return sorted( n for n in names if not n.startswith( ALLOWED_UNTRACKED ) )
 
 
@@ -450,7 +435,7 @@ def excluded_dart_files( rev, root=ROOT ):
         - such a file (for example one added with `git add -f` under the gitignored build/) is tracked, so the untracked-file
           rule lets it through, yet the analyzer never opens it, so no error in it is ever counted
     """
-    names = git( [ "ls-tree", "-r", "--name-only", rev ], root ).splitlines()
+    names = git( root, "ls-tree", "-r", "--name-only", rev ).splitlines()
     check_exclude_shape( show( rev, "analysis_options.yaml", root ) )
     for n in names:
         if os.path.basename( n ) == "analysis_options.yaml" and n != "analysis_options.yaml" and "exclude" in show( rev, n, root ).lower():
@@ -480,7 +465,7 @@ def dart_roots_at( rev, root=ROOT ):
     Ensures:
         - returns dart_roots of every file tracked at rev
     """
-    return dart_roots( git( [ "ls-tree", "-r", "--name-only", rev ], root ).splitlines() )
+    return dart_roots( git( root, "ls-tree", "-r", "--name-only", rev ).splitlines() )
 
 
 def analyzer_config_files( names ):
@@ -625,7 +610,7 @@ def check_analyzer( start, logdir, root=ROOT, allow_config=False, allow_ignores=
         - returns 1 when either analyzer run did not finish, or the start could not be exported
         - leaves the checkout untouched: the start is exported with git archive into a scratch directory
     """
-    touched = analyzer_config_files( git( [ "diff", "--name-only", "--no-renames", f"{start}..HEAD" ], root ).splitlines() )
+    touched = analyzer_config_files( git( root, "diff", "--name-only", "--no-renames", f"{start}..HEAD" ).splitlines() )
     ignored = ignore_additions( start, "HEAD", root )
     carrying = [ f for f in ignore_files_changed( start, "HEAD", root ) if f not in [ n for n, _ in ignored ] ]
     refusals = []
@@ -695,7 +680,7 @@ def tracked_lib_dart( root=ROOT ):
         - returns repo-relative paths, sorted, each starting with lib/ and ending in .dart
         - test/ and integration_test/ are never listed: the standard covers lib/ only
     """
-    names = git( [ "ls-files", "-z", "--", "lib" ], root ).split( "\0" )
+    names = git( root, "ls-files", "-z", "--", "lib" ).split( "\0" )
     return sorted( n for n in names if n.startswith( "lib/" ) and n.endswith( ".dart" ) )
 
 
@@ -852,8 +837,8 @@ def main( argv=None, root=ROOT ):
         print( f"CANNOT RUN — {msg}", file=sys.stderr ); return UNRUNNABLE
     try:
         start, end = resolve_range( args.rev, args.base, root )
-        head  = git( [ "rev-parse", "HEAD" ], root ).strip()
-        dirty = git( [ "status", "--porcelain", "--untracked-files=no" ], root ).strip()
+        head  = git( root, "rev-parse", "HEAD" ).strip()
+        dirty = git( root, "status", "--porcelain", "--untracked-files=no" ).strip()
         count = range_commits( start, end, root )
         loose = untracked_inputs( root )
     except RuntimeError as ex:
@@ -866,7 +851,7 @@ def main( argv=None, root=ROOT ):
     if absent:      return refuse( "; ".join( absent ) )
     logdir = args.log_dir or tempfile.mkdtemp( prefix="merge-gate-" )
     os.makedirs( logdir, exist_ok=True )
-    names    = git( [ "diff", "--name-only", "--no-renames", f"{start}..{end}" ], root ).splitlines()
+    names    = git( root, "diff", "--name-only", "--no-renames", f"{start}..{end}" ).splitlines()
     warnings = gate_input_files( names )
     rng      = range_label( start, end, count, args.comments_only, bool( analyzer_config_files( names ) ) and args.allow_analyzer_config,
                            bool( ignore_additions( start, end, root ) or ignore_files_changed( start, end, root ) ) and args.allow_ignores )

@@ -17,6 +17,7 @@
 library;
 
 import '../../core/utils/json_fields.dart';
+import '../../core/utils/stable_sort.dart';
 
 /// Oldest first, by parsed instant, stable.
 ///
@@ -30,19 +31,8 @@ import '../../core/utils/json_fields.dart';
 ///     starved behind well-formed ones
 ///   - ties (equal instants, or several undateable items) keep their original relative order
 ///   - never throws
-List<Map<String, dynamic>> oldestFirst( List<Map<String, dynamic>> items ) {
-  final decorated = <_Dated>[];
-  for ( var i = 0; i < items.length; i++ ) {
-    decorated.add( _Dated( items[ i ], _instantOf( items[ i ] ), i ) );
-  }
-  decorated.sort( ( a, b ) {
-    final byTime = a.at.compareTo( b.at );
-    // The index tiebreak makes the sort stable. Dart's List.sort is not guaranteed stable, so without it
-    // two items posted in the same second could swap between runs and a test pinning the order would flake.
-    return byTime != 0 ? byTime : a.index.compareTo( b.index );
-  } );
-  return [ for ( final d in decorated ) d.item ];
-}
+List<Map<String, dynamic>> oldestFirst( List<Map<String, dynamic>> items ) =>
+    stableSortedBy( items, _instantOf );
 
 /// The epoch stands for "no usable timestamp"; see the oldest-first contract.
 final DateTime _undateable = DateTime.fromMillisecondsSinceEpoch( 0, isUtc: true );
@@ -50,12 +40,4 @@ final DateTime _undateable = DateTime.fromMillisecondsSinceEpoch( 0, isUtc: true
 DateTime _instantOf( Map<String, dynamic> item ) {
   // parseDateTime is tryParse-based: a malformed timestamp must not take down a background handler whose whole job is to still work.
   return parseDateTime( item[ 'timestamp' ] )?.toUtc() ?? _undateable;
-}
-
-/// A timestamped item with its original index, for the stable sort.
-class _Dated {
-  final Map<String, dynamic> item;
-  final DateTime             at;
-  final int                  index;
-  const _Dated( this.item, this.at, this.index );
 }

@@ -20,6 +20,7 @@ sys.path.insert( 0, os.path.dirname( os.path.abspath( __file__ ) ) )
 from doc_lint.changed_ranges import HUNK_HEADER, PAGE_LEVEL_RULES, in_ranges
 from doc_lint.md_lint import lint_source
 from doc_lint.text_rules import Finding
+from git_util import git
 
 ROOT       = os.path.dirname( os.path.dirname( os.path.abspath( __file__ ) ) )
 SCOPE_PATH = "tool/data/markdown_scope.txt"
@@ -202,24 +203,6 @@ def waivers( source ):
         for m in WAIVER.finditer( text ):
             if REASON_WORD.search( m.group( "reason" ) ): found[ ( number, m.group( "rule" ) ) ] = m.group( "reason" )
     return found
-
-
-def git( root, *args ):
-    """
-    Run one git command in the working tree and return its output.
-
-    Requires:
-        - root is a git working tree
-
-    Ensures:
-        - returns stdout as text
-
-    Raises:
-        - RuntimeError naming the command and git's error when git exits non-zero
-    """
-    res = subprocess.run( [ "git", "-C", root, *args ], capture_output=True, text=True, encoding="utf-8", errors="replace" )
-    if res.returncode != 0: raise RuntimeError( f"git {' '.join( args )} failed: {res.stderr.strip()}" )
-    return res.stdout
 
 
 def changed_pages( root, staged, base ):

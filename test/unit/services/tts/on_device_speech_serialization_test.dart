@@ -260,6 +260,9 @@ void main() {
       final inner = svc.speakAcceptBudget + svc.completionBoundFor( text );
       final outer = o.fallbackOuterBound( text );
       expect( outer, greaterThan( inner ), reason: "outer must exceed the inner sum for $n chars" );
+      expect( svc.completionBoundFor( text ), speechCompletionBound( text ), reason: "the service uses the shared bound" );
+      expect( outer, TtsOrchestrator.defaultFallbackSpeakBudget + speechCompletionBound( text ) + const Duration( seconds: 5 ),
+          reason: "the outer net is the shared bound plus the fallback budget and the margin" );
     }
   } );
 

@@ -4,6 +4,7 @@ import 'dart:collection';
 import 'package:flutter/foundation.dart' show visibleForTesting;
 
 import '../../core/logging/logger.dart';
+import '../../core/utils/replay_stream.dart';
 import '../notification_audio/notification_audio_service.dart';
 import '../notification_audio/notification_preferences.dart';
 import '../notification_filter/notification_stop_list.dart';
@@ -208,24 +209,8 @@ class TtsOrchestrator {
   /// Consumers also seed from the synchronous [isPaused] getter through `initialData`. Keep that.
   /// `initialData` paints the first frame and the replay lands one microtask later. Dropping it trades
   /// a silent wrong state for a one-frame flash.
-  /// It mirrors `connectionStream` in `websocket_service.dart`, which has the same three properties. The two are
-  /// the same shape and could share one helper, to be extracted by whoever next owns both files.
-  Stream<bool> get pausedStream {
-    late StreamController<bool> out;
-    StreamSubscription<bool>?   sub;
-    out = StreamController<bool>(
-      onListen: () {
-        // Replay, then follow, in one synchronous block, so no transition can slip between the two and be missed.
-        out.add( _paused );
-        sub = _pausedCtrl.stream.listen( out.add, onError: out.addError );
-      },
-      onCancel: () async {
-        await sub?.cancel();
-        sub = null;
-      },
-    );
-    return out.stream;
-  }
+  /// It shares [replayThenFollow] with `connectionStream` in `websocket_service.dart`.
+  Stream<bool> get pausedStream => replayThenFollow( () => _paused, _pausedCtrl.stream );
 
   /// Emits whenever the stop-list (gate 1) suppresses an item on the [enqueueAlways] path.
   ///
@@ -860,7 +845,7 @@ class TtsOrchestrator {
   /// A stuck player is one that lost its completion event.
   /// It is 30 s plus the text at a slow 8 characters a second, unless a ceiling was injected.
   Duration _playbackCeiling( _Utterance utter ) =>
-      _maxPlaybackOverride ?? Duration( seconds: 30 + utter.text.length ~/ 8 );
+      _maxPlaybackOverride ?? speechCompletionBound( utter.text );
 
   /// Gives up on an utterance whose audio events stopped, and speaks it on-device.
   ///
@@ -944,7 +929,7 @@ class TtsOrchestrator {
   /// two never race.
   @visibleForTesting
   Duration fallbackOuterBound( String text ) =>
-      _fallbackBudget + ( _maxPlaybackOverride ?? Duration( seconds: 30 + text.length ~/ 8 ) ) + _outerMargin;
+      _fallbackBudget + ( _maxPlaybackOverride ?? speechCompletionBound( text ) ) + _outerMargin;
 
   Future<void> _speakViaFallback( String text ) async {
     // Intentional: `voiceId` is not piped through to the `flutter_tts` fallback.

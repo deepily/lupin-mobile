@@ -10,40 +10,16 @@ The shape follows doc_coverage_baseline.json, plus by_rule and a files_with_find
 import io
 import json
 import os
-import subprocess
 import sys
 
 TOOL = os.path.dirname( os.path.abspath( __file__ ) )
 sys.path.insert( 0, TOOL )
 
 from doc_lint.dartdoc_lint import main as lint_main
+from git_util import bucket, git
 
 ROOT     = os.path.dirname( TOOL )
 BASELINE = os.path.join( TOOL, "data", "doc_marker_baseline.json" )
-
-
-def bucket( path ):
-    """
-    Return ( top, feature_or_None ) for a repo-relative Dart path.
-
-    Requires:
-        - path is a posix path such as lib/features/queue/a.dart or test/unit/a_test.dart
-
-    Ensures:
-        - top is the first directory under lib/, "(lib root)" for a file directly in lib/,
-          "test" for anything under test/, and "(other)" for the rest
-        - feature is "features/<name>" for files under lib/features/<name>/, otherwise None
-
-    Raises:
-        - nothing
-    """
-    parts = path.split( "/" )
-    if parts[ 0 ] == "test": return "test", None
-    if parts[ 0 ] != "lib": return "(other)", None
-    rel  = parts[ 1 : ]
-    top  = rel[ 0 ] if len( rel ) > 1 else "(lib root)"
-    feat = f"features/{rel[ 1 ]}" if top == "features" and len( rel ) > 2 else None
-    return top, feat
 
 
 def measure():
@@ -90,11 +66,10 @@ def main( argv ):
     Raises:
         - RuntimeError when git cannot name the current sha
     """
-    res = subprocess.run( [ "git", "-C", ROOT, "rev-parse", "--short", "HEAD" ], capture_output=True, text=True )
-    if res.returncode != 0: raise RuntimeError( f"git rev-parse failed: {res.stderr.strip()}" )
+    head = git( ROOT, "rev-parse", "--short", "HEAD" ).strip()
     now = measure()
     if "--write" in argv:
-        with open( BASELINE, "w" ) as handle: json.dump( { "_captured_at_sha": res.stdout.strip(), "tool": "doc_lint (lupin f4637ecee)", **now }, handle, indent=2 )
+        with open( BASELINE, "w" ) as handle: json.dump( { "_captured_at_sha": head, "tool": "doc_lint (lupin f4637ecee)", **now }, handle, indent=2 )
         print( f"WROTE {BASELINE}" )
     print( json.dumps( now, indent=2 ) )
     return 0

@@ -19,7 +19,9 @@ Like tool/check_ac_g2.py this reads the testDone event stream, never `flutter te
 code (non-zero whenever anything failed). Ids are `<path relative to repo root>::<test name>`.
 A suite that fails to load is a failure too, id `<path>::(loading)`.
 """
-import json, os, subprocess, sys
+import json, os, sys
+
+from git_util import sha
 
 ROOT     = os.path.dirname( os.path.dirname( os.path.abspath( __file__ ) ) )
 BASELINE = os.path.join( ROOT, "tool", "data", "test_failures_baseline.json" )
@@ -78,16 +80,12 @@ def read_run( path ):
     return failed, passed
 
 
-def sha():
-    return subprocess.run( [ "git", "rev-parse", "--short", "HEAD" ], cwd=ROOT, capture_output=True, text=True ).stdout.strip()
-
-
 def build( paths ):
     runs   = [ read_run( p ) for p in paths ]
     sets   = [ r[ 0 ] for r in runs ]
     always = set.intersection( *sets )
     some   = set.union( *sets ) - always
-    data   = { "_captured_at_sha": sha(), "runs": len( runs ), "passed_per_run": [ r[ 1 ] for r in runs ],
+    data   = { "_captured_at_sha": sha( ROOT ), "runs": len( runs ), "passed_per_run": [ r[ 1 ] for r in runs ],
                "failed_per_run": [ len( s ) for s in sets ],
                "always_fail": sorted( always ), "sometimes_fail": sorted( some ) }
     os.makedirs( os.path.dirname( BASELINE ), exist_ok=True )
