@@ -259,6 +259,19 @@ void main() {
       expect( find.text( 'Tap to ask' ), findsOneWidget );
     } );
 
+    testWidgets( 'the inline error is announced to a screen reader', ( tester ) async {
+      final semantics = tester.ensureSemantics();
+      await tester.pumpWidget( host( const QuickAskState(
+        connected : true, errorMessage : 'Microphone permission denied' ) ) );
+      await tester.pump();
+
+      expect(
+        tester.getSemantics( find.text( 'Microphone permission denied' ) ),
+        matchesSemantics( label: 'Microphone permission denied', isLiveRegion: true ),
+      );
+      semantics.dispose();
+    } );
+
     testWidgets( 'dismissing the error tells the bloc', ( tester ) async {
       await tester.pumpWidget( host( const QuickAskState(
         connected : true, errorMessage : 'Microphone permission denied' ) ) );

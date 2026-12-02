@@ -31,9 +31,7 @@ class _InboxScreenState extends State<InboxScreen> {
   @override
   void initState() {
     super.initState();
-    context.read<NotificationBloc>().add(
-      NotificationsLoadInbox( userEmail: widget.userEmail ),
-    );
+    _refresh();
   }
 
   Future<void> _refresh() async {

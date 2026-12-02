@@ -5,6 +5,7 @@ import '../../../core/testing/test_keys.dart';
 import '../../../services/auth/server_context_service.dart';
 import '../../auth/domain/auth_bloc.dart';
 import '../../auth/domain/auth_event.dart';
+import '../../../shared/widgets/confirm_sheet.dart';
 
 /// Green for any dev server ("dev", "lan-dev"), orange for everything else.
 Color serverContextColor( String id ) =>
@@ -85,27 +86,17 @@ class _ServerContextToggleState extends State<ServerContextToggle> {
 
   Future<void> _onPick( String id ) async {
     if ( id == _selected ) return;
-    final confirmed = await showDialog<bool>(
-      context: context,
-      builder: ( ctx2 ) => AlertDialog(
-        title   : const Text( "Switch server?" ),
-        content : Text(
-          "This will log you out and clear the cached WebSocket session "
-          "before switching to ${widget.service.configFor( id ).label}.",
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.of( ctx2 ).pop( false ),
-            child: const Text( "Cancel" ),
-          ),
-          FilledButton(
-            onPressed: () => Navigator.of( ctx2 ).pop( true ),
-            child: const Text( "Switch" ),
-          ),
-        ],
+    final confirmed = await showConfirmDialog(
+      context,
+      title    : const Text( "Switch server?" ),
+      content  : Text(
+        "This will log you out and clear the cached WebSocket session "
+        "before switching to ${widget.service.configFor( id ).label}.",
       ),
+      noLabel  : "Cancel",
+      yesLabel : "Switch",
     );
-    if ( confirmed != true || !mounted ) return;
+    if ( !confirmed || !mounted ) return;
 
     // AuthBloc clears the current server's session, then switches; the
     // service listener above redraws this widget once the switch lands.

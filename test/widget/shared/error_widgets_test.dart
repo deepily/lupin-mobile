@@ -47,6 +47,30 @@ void main() {
     expect( tester.widget<Text>( find.text( "tinted" ) ).style?.color, scheme.onErrorContainer );
   } );
 
+  testWidgets( "ErrorNoticeBanner shows no close button without onDismiss", ( tester ) async {
+    await _pump( tester, const ErrorNoticeBanner( message: "plain" ) );
+    expect( find.byIcon( Icons.close ), findsNothing );
+  } );
+
+  testWidgets( "ErrorNoticeBanner's close button calls onDismiss", ( tester ) async {
+    var dismissed = 0;
+    await _pump( tester, ErrorNoticeBanner( message: "boom", onDismiss: () => dismissed++ ) );
+
+    await tester.tap( find.byIcon( Icons.close ) );
+    expect( dismissed, 1 );
+  } );
+
+  testWidgets( "a dismissible ErrorNoticeBanner still announces only its words", ( tester ) async {
+    final semantics = tester.ensureSemantics();
+    await _pump( tester, ErrorNoticeBanner( message: "refused", onDismiss: () {} ) );
+
+    expect(
+      tester.getSemantics( find.text( "refused" ) ),
+      matchesSemantics( label: "refused", isLiveRegion: true ),
+    );
+    semantics.dispose();
+  } );
+
   testWidgets( "RefreshableEmptyState refreshes when pulled down", ( tester ) async {
     var pulls = 0;
     await _pump( tester, RefreshableEmptyState( message: "nothing", onRefresh: () async => pulls++ ) );

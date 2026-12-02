@@ -8,6 +8,7 @@ import '../data/broadcast_models.dart';
 import '../domain/broadcast_bloc.dart';
 import '../../../core/utils/json_fields.dart';
 import "../../../shared/widgets/error_notice_banner.dart";
+import "../../../shared/widgets/confirm_sheet.dart";
 
 /// Say something to the whole fleet at once.
 ///
@@ -340,43 +341,33 @@ class _BroadcastPaneState extends State<BroadcastPane> {
   Future<void> _confirmThenSend( BuildContext context, BroadcastState state ) async {
     final bloc = context.read<BroadcastBloc>();
 
-    final ok = await showDialog<bool>(
-      context : context,
-      builder : ( dialogContext ) => AlertDialog(
-        key     : const Key( TestKeys.broadcastSendConfirm ),
-        title   : Text( 'Send to ${state.roster.count} session'
+    final ok = await showConfirmDialog(
+      context,
+      dialogKey : const Key( TestKeys.broadcastSendConfirm ),
+      title     : Text( 'Send to ${state.roster.count} session'
                         '${state.roster.count == 1 ? '' : 's'}?' ),
-        content : Column(
-          mainAxisSize       : MainAxisSize.min,
-          crossAxisAlignment : CrossAxisAlignment.start,
-          children : [
-            Wrap(
-              spacing  : 6,
-              children : [
-                for ( final s in state.roster.sessions )
-                  Chip( label: Text( '${s.personaIcon ?? ''} ${s.label}'.trim() ) ),
-              ],
-            ),
-            const SizedBox( height: 12 ),
-            // The operator's own text, so markdown, as in the preview.
-            MarkdownBody( data: state.body ),
-          ],
-        ),
-        actions : [
-          TextButton(
-            key       : const Key( TestKeys.broadcastSendConfirmNo ),
-            onPressed : () => Navigator.of( dialogContext ).pop( false ),
-            child     : const Text( 'Cancel' ),
+      content   : Column(
+        mainAxisSize       : MainAxisSize.min,
+        crossAxisAlignment : CrossAxisAlignment.start,
+        children : [
+          Wrap(
+            spacing  : 6,
+            children : [
+              for ( final s in state.roster.sessions )
+                Chip( label: Text( '${s.personaIcon ?? ''} ${s.label}'.trim() ) ),
+            ],
           ),
-          FilledButton(
-            key       : const Key( TestKeys.broadcastSendConfirmOk ),
-            onPressed : () => Navigator.of( dialogContext ).pop( true ),
-            child     : const Text( 'Send' ),
-          ),
+          const SizedBox( height: 12 ),
+          // The operator's own text, so markdown, as in the preview.
+          MarkdownBody( data: state.body ),
         ],
       ),
+      noKey     : const Key( TestKeys.broadcastSendConfirmNo ),
+      noLabel   : 'Cancel',
+      yesKey    : const Key( TestKeys.broadcastSendConfirmOk ),
+      yesLabel  : 'Send',
     );
 
-    if ( ok == true ) bloc.add( const BroadcastSendConfirmed() );
+    if ( ok ) bloc.add( const BroadcastSendConfirmed() );
   }
 }

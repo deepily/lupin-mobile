@@ -476,31 +476,6 @@ class _InterviewPrompt extends StatelessWidget {
   }
 }
 
-class _InlineError extends StatelessWidget {
-  final String message;
-  const _InlineError( { required this.message } );
-
-  @override
-  Widget build( BuildContext context ) {
-    final scheme = Theme.of( context ).colorScheme;
-    return Container(
-      key       : const Key( TestKeys.quickAskError ),
-      width     : double.infinity,
-      color     : scheme.errorContainer,
-      padding   : const EdgeInsets.all( 12 ),
-      child     : Row(
-        children: [
-          Expanded( child: Text( message, style: TextStyle( color: scheme.onErrorContainer ) ) ),
-          IconButton(
-            icon      : const Icon( Icons.close ),
-            onPressed : () => context.read<QuickAskBloc>().add( const QuickAskErrorDismissed() ),
-          ),
-        ],
-      ),
-    );
-  }
-}
-
 class _LostBanner extends StatelessWidget {
   const _LostBanner();
 
@@ -627,7 +602,13 @@ class _ScrollbackState extends State<_Scrollback> {
       if ( state.pendingPrompt != null )
         _PendingPrompt( key: ValueKey( state.pendingPrompt!.id ), prompt: state.pendingPrompt! ),
       if ( state.interview != null )     _InterviewPrompt( interview: state.interview! ),
-      if ( state.errorMessage != null )  _InlineError( message: state.errorMessage! ),
+      if ( state.errorMessage != null )  ErrorNoticeBanner(
+        key             : const Key( TestKeys.quickAskError ),
+        width           : double.infinity,
+        message         : state.errorMessage!,
+        onContainerText : true,
+        onDismiss       : () => context.read<QuickAskBloc>().add( const QuickAskErrorDismissed() ),
+      ),
       if ( state.lost )                  const _LostBanner(),
     ];
 

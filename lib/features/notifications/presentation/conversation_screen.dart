@@ -5,17 +5,14 @@ import '../../../core/di/service_locator.dart';
 import '../../../core/testing/test_keys.dart';
 import '../../../core/utils/stable_sort.dart';
 import '../../../shared/widgets/collapsible_group.dart';
-import '../../docs/data/doc_repository.dart';
-import '../../docs/presentation/abstract_body.dart';
-import 'podcast_done_actions.dart';
 import '../../../services/notification_filter/notification_stop_list.dart';
 import '../../../services/notification_filter/progress_group_collapse.dart';
 import '../data/notification_models.dart';
 import '../domain/notification_bloc.dart';
 import '../domain/notification_event.dart';
 import '../domain/notification_state.dart';
-import 'interactive_prompt_sheet.dart';
 import 'message_stamp.dart';
+import 'notification_card_body.dart';
 import 'persona_badge.dart';
 import 'sender_dates_screen.dart';
 
@@ -295,47 +292,18 @@ class _MessageCard extends StatelessWidget {
             Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
-                Chip(
-                  visualDensity: VisualDensity.compact,
-                  backgroundColor: _stateColor( context ).withValues( alpha: 0.15 ),
-                  side: BorderSide( color: _stateColor( context ) ),
-                  label: Text(
-                    message.state ?? "pending",
-                    style: TextStyle( color: _stateColor( context ), fontSize: 11 ),
-                  ),
-                ),
+                TintedStatusChip( label: message.state ?? "pending", color: _stateColor( context ) ),
               ],
             ),
             const SizedBox( height: 8 ),
-            if ( message.title != null && message.title!.isNotEmpty ) ...[
-              Text(
-                message.title!,
-                style: theme.textTheme.titleMedium,
-              ),
-              const SizedBox( height: 4 ),
-            ],
-            Text( message.message ),
-            if ( message.abstractText != null && message.abstractText!.isNotEmpty ) ...[
-              const SizedBox( height: 8 ),
-              AbstractBody(
-                abstractText : message.abstractText,
-                repository   : ServiceLocator.instance<DocRepository>(),
-              ),
-              PodcastDoneActions( abstractText: message.abstractText ),
-            ],
-            if ( hasResponse ) ...[
-              const SizedBox( height: 12 ),
-              FilledButton.tonalIcon(
-                onPressed: () => InteractivePromptSheet.show(
-                  context        : context,
-                  notificationId : message.id,
-                  responseType   : message.responseType ?? "open_ended",
-                  options        : null,
-                ),
-                icon  : const Icon( Icons.touch_app_outlined ),
-                label : const Text( "Respond" ),
-              ),
-            ],
+            NotificationCardBody(
+              title        : message.title,
+              titleStyle   : theme.textTheme.titleMedium,
+              message      : message.message,
+              abstractText : message.abstractText,
+              respondToId  : hasResponse ? message.id : null,
+              responseType : message.responseType,
+            ),
             if ( message.responseValue != null ) ...[
               const SizedBox( height: 8 ),
               Text(

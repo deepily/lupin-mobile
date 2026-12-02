@@ -1,4 +1,4 @@
-/// The two-button confirm sheet shared by the podcast prompts.
+/// The two-button confirm sheet and confirm dialog shared across the app.
 library;
 
 import 'package:flutter/material.dart';
@@ -59,6 +59,47 @@ Future<bool> showConfirmSheet(
           ),
         ],
       ),
+    ),
+  );
+  return yes == true;
+}
+
+/// Asks a yes or no question in a centred dialog with a Cancel-style and a confirm button.
+///
+/// Requires:
+///   - [context] is mounted
+///
+/// Ensures:
+///   - true only when the confirm button is tapped
+///   - false for the decline button and for a dismissed dialog
+Future<bool> showConfirmDialog(
+  BuildContext context, {
+  Key?            dialogKey,
+  required Widget title,
+  required Widget content,
+  Key?            noKey,
+  required String noLabel,
+  Key?            yesKey,
+  required String yesLabel,
+} ) async {
+  final yes = await showDialog<bool>(
+    context: context,
+    builder: ( dialogContext ) => AlertDialog(
+      key     : dialogKey,
+      title   : title,
+      content : content,
+      actions : [
+        TextButton(
+          key       : noKey,
+          onPressed : () => Navigator.of( dialogContext ).pop( false ),
+          child     : Text( noLabel ),
+        ),
+        FilledButton(
+          key       : yesKey,
+          onPressed : () => Navigator.of( dialogContext ).pop( true ),
+          child     : Text( yesLabel ),
+        ),
+      ],
     ),
   );
   return yes == true;

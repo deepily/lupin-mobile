@@ -7,6 +7,7 @@ import '../../core/di/service_locator.dart';
 import '../../core/testing/test_keys.dart';
 import '../../services/artifacts/io_file_service.dart';
 import '../../services/audio/podcast_player_service.dart';
+import '../../shared/widgets/error_snack_bar.dart';
 
 enum _PlaybackState { idle, loading, ready, error }
 
@@ -103,10 +104,7 @@ class _AudioArtifactPlayerState extends State<AudioArtifactPlayer> {
     try {
       await _io.shareToExternalApp( _file! );
     } catch ( e ) {
-      if ( !mounted ) return;
-      ScaffoldMessenger.of( context ).showSnackBar(
-        SnackBar( content: Text( "Share failed: $e" ), backgroundColor: Colors.red ),
-      );
+      if ( mounted ) showErrorSnackBar( context, "Share failed: $e" );
     }
   }
 

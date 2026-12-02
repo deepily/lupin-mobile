@@ -36,10 +36,7 @@ class _SenderDatesScreenState extends State<SenderDatesScreen> {
   @override
   void initState() {
     super.initState();
-    context.read<NotificationBloc>().add( NotificationsLoadSenderDates(
-      senderId  : widget.senderId,
-      userEmail : widget.userEmail,
-    ) );
+    _refresh();
   }
 
   Future<void> _refresh() async {

@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../../../core/testing/test_keys.dart';
 import '../data/push_pause_repository.dart';
+import 'admin_gated_section_state.dart';
 
 /// The "Pause push from server" controls: stop wake-up pushes for a chosen time.
 ///
@@ -29,69 +30,32 @@ class PushPauseSection extends StatefulWidget {
 }
 
 class _PushPauseSectionState extends State<PushPauseSection>
-    with WidgetsBindingObserver {
+    with WidgetsBindingObserver, AdminGatedSectionState<PushPauseSection, PushPauseState> {
 
-  PushPauseState? _state;
-  String?         _error;
-  bool            _adminOnly = false;
-  bool            _busy      = true;
+  // A good call after a refusal clears the admin-only notice.
+  @override
+  bool get stickyAdminOnly => false;
 
   @override
-  void initState() {
-    super.initState();
-    WidgetsBinding.instance.addObserver( this );
-    _refresh();
-  }
+  Future<PushPauseState> readState() => widget.repository.getState();
 
   @override
-  void dispose() {
-    WidgetsBinding.instance.removeObserver( this );
-    super.dispose();
-  }
+  SectionFailure? serverFailure( Object error ) =>
+      error is PushPauseException ? ( adminOnly: error.isAdminOnly, message: error.message ) : null;
 
-  @override
-  void didChangeAppLifecycleState( AppLifecycleState state ) {
-    if ( state == AppLifecycleState.resumed ) _refresh();
-  }
-
-  Future<void> _refresh() => _run( () async {
-    _state = await widget.repository.getState();
-  } );
-
-  Future<void> _pause( int? minutes ) => _run( () async {
+  Future<void> _pause( int? minutes ) => runGuarded( () async {
     await widget.repository.pause( minutes: minutes );
-    _state = await widget.repository.getState();
+    serverState = await widget.repository.getState();
   } );
 
-  Future<void> _resume() => _run( () async {
+  Future<void> _resume() => runGuarded( () async {
     await widget.repository.resume();
-    _state = await widget.repository.getState();
+    serverState = await widget.repository.getState();
   } );
-
-  /// Runs [action] with busy, error and 403 handling in one place.
-  ///
-  /// No path can crash the screen.
-  Future<void> _run( Future<void> Function() action ) async {
-    setState( () { _busy = true; _error = null; } );
-    try {
-      await action();
-      if ( mounted ) setState( () => _adminOnly = false );
-    } on PushPauseException catch ( e ) {
-      if ( !mounted ) return;
-      setState( () {
-        _adminOnly = e.isAdminOnly;
-        _error     = e.isAdminOnly ? null : e.message;
-      } );
-    } catch ( e ) {
-      if ( mounted ) setState( () => _error = "$e" );
-    } finally {
-      if ( mounted ) setState( () => _busy = false );
-    }
-  }
 
   String _statusText( BuildContext context ) {
-    final s = _state;
-    if ( s == null )   return _busy ? "Checking…" : "Unknown";
+    final s = serverState;
+    if ( s == null )   return busy ? "Checking…" : "Unknown";
     if ( !s.paused )   return "On";
     if ( s.resumesAt == null ) return "Paused until resumed";
     final t = MaterialLocalizations.of( context )
@@ -101,8 +65,8 @@ class _PushPauseSectionState extends State<PushPauseSection>
 
   @override
   Widget build( BuildContext context ) {
-    final enabled = !_adminOnly && !_busy;
-    final paused  = _state?.paused ?? false;
+    final enabled = !adminOnly && !busy;
+    final paused  = serverState?.paused ?? false;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
@@ -111,16 +75,16 @@ class _PushPauseSectionState extends State<PushPauseSection>
           title    : const Text( "Pause push from server" ),
           subtitle : Text( _statusText( context ), key: const Key( TestKeys.pushPauseStatus ) ),
         ),
-        if ( _adminOnly )
+        if ( adminOnly )
           const Padding(
             padding : EdgeInsets.symmetric( horizontal: 16 ),
             child   : Text( "Admin only — this account cannot pause push.",
                             key: Key( TestKeys.pushPauseAdminOnly ) ),
           ),
-        if ( _error != null )
+        if ( errorText != null )
           Padding(
             padding : const EdgeInsets.symmetric( horizontal: 16 ),
-            child   : Text( _error!,
+            child   : Text( errorText!,
                 key   : const Key( TestKeys.pushPauseError ),
                 style : TextStyle( color: Theme.of( context ).colorScheme.error ) ),
           ),

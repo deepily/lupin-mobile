@@ -1,18 +1,14 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
-import '../../../core/di/service_locator.dart';
 import '../../../core/testing/test_keys.dart';
-import '../../docs/data/doc_repository.dart';
-import '../../docs/presentation/abstract_body.dart';
-import 'podcast_done_actions.dart';
 import '../data/notification_models.dart';
 import '../domain/notification_bloc.dart';
 import '../domain/notification_event.dart';
 import '../domain/notification_state.dart';
 import '../../../shared/widgets/refreshable_empty_state.dart';
 import '../../../shared/widgets/section_header_row.dart';
-import 'interactive_prompt_sheet.dart';
+import 'notification_card_body.dart';
 import 'persona_badge.dart';
 
 /// Shows a sender's conversation grouped by date, newest date first.
@@ -46,11 +42,7 @@ class _ConversationByDateScreenState extends State<ConversationByDateScreen> {
   @override
   void initState() {
     super.initState();
-    context.read<NotificationBloc>().add( NotificationsLoadConversationByDate(
-      senderId  : widget.senderId,
-      userEmail : widget.userEmail,
-      anchor    : widget.anchorDate,
-    ) );
+    _refresh();
   }
 
   Future<void> _refresh() async {
@@ -156,15 +148,7 @@ class _NotificationItemCard extends StatelessWidget {
               children: [
                 Row(
                   children: [
-                    Chip(
-                      visualDensity: VisualDensity.compact,
-                      backgroundColor: color.withValues( alpha: 0.15 ),
-                      side: BorderSide( color: color ),
-                      label: Text(
-                        item.priority,
-                        style: TextStyle( color: color, fontSize: 11 ),
-                      ),
-                    ),
+                    TintedStatusChip( label: item.priority, color: color ),
                     if ( item.voicePersona != null ) ...[
                       const SizedBox( width: 8 ),
                       PersonaBadge(
@@ -189,33 +173,15 @@ class _NotificationItemCard extends StatelessWidget {
               ],
             ),
             const SizedBox( height: 8 ),
-            if ( item.title != null && item.title!.isNotEmpty ) ...[
-              Text( item.title!, style: titleStyle ),
-              const SizedBox( height: 4 ),
-            ],
-            Text( item.message ),
-            if ( item.abstractText != null && item.abstractText!.isNotEmpty ) ...[
-              const SizedBox( height: 8 ),
-              AbstractBody(
-                abstractText : item.abstractText,
-                repository   : ServiceLocator.instance<DocRepository>(),
-              ),
-              PodcastDoneActions( abstractText: item.abstractText ),
-            ],
-            if ( showRespond ) ...[
-              const SizedBox( height: 12 ),
-              FilledButton.tonalIcon(
-                key: Key( '${TestKeys.convByDateRespondPrefix}${item.id}' ),
-                onPressed: () => InteractivePromptSheet.show(
-                  context        : context,
-                  notificationId : item.id,
-                  responseType   : item.responseType ?? "open_ended",
-                  options        : null,
-                ),
-                icon  : const Icon( Icons.touch_app_outlined ),
-                label : const Text( "Respond" ),
-              ),
-            ],
+            NotificationCardBody(
+              title        : item.title,
+              titleStyle   : titleStyle,
+              message      : item.message,
+              abstractText : item.abstractText,
+              respondToId  : showRespond ? item.id : null,
+              responseType : item.responseType,
+              respondKey   : Key( '${TestKeys.convByDateRespondPrefix}${item.id}' ),
+            ),
           ],
         ),
       ),

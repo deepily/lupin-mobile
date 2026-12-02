@@ -25,6 +25,11 @@ class ErrorNoticeBanner extends StatelessWidget {
   /// False keeps the default text colour.
   final bool onContainerText;
 
+  /// Called by a close button at the end of the box; null shows no button.
+  ///
+  /// The button sits outside the announced node, so the reader still hears only the words.
+  final VoidCallback? onDismiss;
+
   /// Creates the notice box for [message].
   const ErrorNoticeBanner( {
     super.key,
@@ -33,24 +38,33 @@ class ErrorNoticeBanner extends StatelessWidget {
     this.margin,
     this.width,
     this.onContainerText = false,
+    this.onDismiss,
   } );
 
   @override
   Widget build( BuildContext context ) {
-    return MergeSemantics(
-      child : Semantics(
-        liveRegion : true,
-        child      : Container(
-          width   : width,
-          margin  : margin,
-          padding : padding,
-          color   : Theme.of( context ).colorScheme.errorContainer,
-          child   : Text(
-            message,
-            style: onContainerText ? TextStyle( color: Theme.of( context ).colorScheme.onErrorContainer ) : null,
-          ),
-        ),
-      ),
+    final Widget text = Text(
+      message,
+      style: onContainerText ? TextStyle( color: Theme.of( context ).colorScheme.onErrorContainer ) : null,
     );
+    if ( onDismiss == null ) return _announced( _box( context, text ) );
+
+    // Only the words are announced; merging the button in would read it as part of the notice.
+    return _box( context, Row(
+      children: [
+        Expanded( child: _announced( text ) ),
+        IconButton( icon: const Icon( Icons.close ), onPressed: onDismiss ),
+      ],
+    ) );
   }
+
+  Widget _announced( Widget child ) => MergeSemantics( child: Semantics( liveRegion: true, child: child ) );
+
+  Widget _box( BuildContext context, Widget child ) => Container(
+    width   : width,
+    margin  : margin,
+    padding : padding,
+    color   : Theme.of( context ).colorScheme.errorContainer,
+    child   : child,
+  );
 }

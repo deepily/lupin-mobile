@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:url_launcher/url_launcher.dart';
 
+import '../../../shared/widgets/confirm_sheet.dart';
 import '../data/doc_link.dart';
 import '../data/doc_repository.dart';
 import 'doc_panel.dart';
@@ -42,25 +43,15 @@ Future<void> openMarkdownHref( {
 
 /// Leaving the app should be deliberate, so an external URL asks first.
 Future<void> _confirmAndLaunch( BuildContext context, DocLink link ) async {
-  final go = await showDialog<bool>(
-    context: context,
-    builder: ( ctx ) => AlertDialog(
-      title  : const Text( "Open outside the app?" ),
-      content: Text( link.rawHref ),
-      actions: [
-        TextButton(
-          onPressed: () => Navigator.of( ctx ).pop( false ),
-          child    : const Text( "Cancel" ),
-        ),
-        FilledButton(
-          onPressed: () => Navigator.of( ctx ).pop( true ),
-          child    : const Text( "Open" ),
-        ),
-      ],
-    ),
+  final go = await showConfirmDialog(
+    context,
+    title    : const Text( "Open outside the app?" ),
+    content  : Text( link.rawHref ),
+    noLabel  : "Cancel",
+    yesLabel : "Open",
   );
 
-  if ( go != true ) return;
+  if ( !go ) return;
 
   final uri = Uri.tryParse( link.rawHref );
   if ( uri == null ) return;
