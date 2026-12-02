@@ -5,11 +5,8 @@ import '../domain/pane_visibility_mixin.dart';
 
 /// Starts a screen's bloc on the first frame and reports it hidden on dispose.
 ///
-/// The bloc is saved once in `initState()` and used in `dispose()`.
-/// `context.read` inside `dispose()` throws, so `onPaneHidden()` would never run.
-/// The bloc's timer or watch would then outlive the route. It is not saved in
-/// `didChangeDependencies()`: that re-runs on a theme change, and a second assignment
-/// of the `late final` field throws.
+/// The bloc is saved once in `initState()`, because `context.read` throws in `dispose()`.
+/// `didChangeDependencies()` re-runs on a theme change and would assign it twice.
 ///
 /// Requires:
 ///   - B is provided above the screen and is route-scoped, not an app-root singleton
