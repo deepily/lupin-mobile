@@ -57,6 +57,9 @@ class AsrService {
   /// Path of the transcription endpoint.
   static const String endpointPath = '/api/v2/transcribe';
 
+  /// The silence message: an empty 200 and a 422 "no speech" both surface as this.
+  static const String emptyTranscriptMessage = 'Transcription came back empty';
+
   /// The capture format: Ogg/Opus, mono, 32 kbps.
   ///
   /// Opus at 32 kbps passed an accuracy check. Nine real phone recordings sent as WAV and as Opus differed
@@ -625,7 +628,7 @@ class AsrService {
         'AsrService: transcript (${transcript.length} chars) from $seconds: [$transcript]',
       );
       if ( transcript.isEmpty ) {
-        throw const AsrException( 'Transcription came back empty' );
+        throw const AsrException( emptyTranscriptMessage );
       }
       return transcript;
     } on DioException catch ( e ) {
@@ -633,7 +636,7 @@ class AsrService {
       // The v2 endpoint says "nothing was heard" with a 422 rather than an empty 200, and "GPU busy, try
       // again" with a 503; both read better to a user than a raw transport message.
       if ( status == 422 ) {
-        throw const AsrException( 'Transcription came back empty', statusCode: 422 );
+        throw const AsrException( emptyTranscriptMessage, statusCode: 422 );
       }
       if ( status == 503 ) {
         throw const AsrException( 'The server is busy transcribing. Try again in a few seconds.', statusCode: 503 );

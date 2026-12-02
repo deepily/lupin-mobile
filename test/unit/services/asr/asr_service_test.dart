@@ -9,6 +9,7 @@ import 'package:lupin_mobile/core/logging/logger.dart';
 import 'package:lupin_mobile/services/asr/asr_service.dart';
 import 'package:lupin_mobile/services/audio/lupin_media_handler.dart';
 import '../../_helpers/drain_event_loop.dart';
+import '../../../_helpers/fixture_loader.dart';
 
 class _MockDio      extends Mock implements Dio {}
 class _MockRecorder extends Mock implements AudioRecorder {}
@@ -211,6 +212,49 @@ void main() {
             .having( ( e ) => e.message, 'message', contains( 'empty' ) ) ),
       );
       expect( file.existsSync(), isFalse );
+    } );
+
+    group( 'row f487ad9a — the server\'s 1 Dec error replies, from the contract fixture', () {
+      final errors = loadFixture( 'asr/transcribe_endpoint_contract.json' )[ 'error_replies' ]
+          as Map<String, dynamic>;
+
+      void replyWith( Map<String, dynamic> reply ) {
+        when( () => dio.post<dynamic>(
+          any(),
+          data    : any( named: 'data' ),
+          options : any( named: 'options' ),
+        ) ).thenThrow( DioException(
+          requestOptions : RequestOptions( path: AsrService.endpointPath ),
+          response       : response( { 'detail': reply[ 'detail' ] }, status: reply[ 'status' ] as int ),
+          type           : DioExceptionType.badResponse,
+        ) );
+      }
+
+      test( 'a 422 "no speech" shows the same silence message as an empty 200', () async {
+        final file = await startWithFile();
+        replyWith( errors[ 'no_speech' ] as Map<String, dynamic> );
+
+        await expectLater(
+          asr.stopAndTranscribe(),
+          throwsA( isA<AsrException>()
+              .having( ( e ) => e.statusCode, 'statusCode', 422 )
+              .having( ( e ) => e.message, 'message', AsrService.emptyTranscriptMessage ) ),
+        );
+        expect( file.existsSync(), isFalse );
+      } );
+
+      test( 'the fixed 500 detail is a typed upload failure, not the silence message', () async {
+        final file = await startWithFile();
+        replyWith( errors[ 'failure' ] as Map<String, dynamic> );
+
+        await expectLater(
+          asr.stopAndTranscribe(),
+          throwsA( isA<AsrException>()
+              .having( ( e ) => e.statusCode, 'statusCode', 500 )
+              .having( ( e ) => e.message, 'message', isNot( AsrService.emptyTranscriptMessage ) ) ),
+        );
+        expect( file.existsSync(), isFalse );
+      } );
     } );
 
     test( 'v2 — a 503 (GPU busy) tells the user to try again', () async {
