@@ -38,6 +38,7 @@ Skeleton crew in the morning, then off. Seats spawned through the day: Clayton, 
   - New held bug `34c3ad51` (P4), from that review: a theme change while the fleet status or console pane is open would throw. The bug predates these folds.
   - APK 2026.12.01 build 6 at `fed06ee` with FCM.
   - Memento sweep: Pocholo left `filer_group_header.dart` on a pop-up dialog, because holding-area files were the other seat's. It is now held row `78337b33`.
+- **Duplicate-check cap doubled**: Rick raised the mobile daily cap from 800 to 1600 to clear the backlog of 1,795 definitions. The change is lupin commit `d78110860`, local only. Reset row `323a8d3e` is parked to 4 Dec.
 - **From the memento sweep**:
   - 13 `tool.*` packages still have no wiki page; the librarian files rollup rows for them itself.
   - Two optional folds (the doc viewer `_ErrorView`, the `_JobList` empty branch) are noted on row `53aa5a30`.

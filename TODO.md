@@ -8,6 +8,7 @@ The working branch is `wip-v0.2.3-2026.11.04-tracking-lupin` at `fed06ee` plus t
 - [x] Staffed and merged both fold rows on 1 Dec evening: `d7ca5ae1` at `72bc445`, `7f1a3a89` at `fed06ee`; APK build 6.
 - [ ] Staff held rows `34c3ad51` (late final bloc in the pane-visibility mixin) and `78337b33` (filer header confirm sheet) once Rick approves.
 - [ ] Triage each day's new duplicate-check rows while the initial full pass runs.
+- [ ] 4 Dec at 09:00 Eastern: when the pass has cleared, set the mobile duplicate-check cap back to 800 (parked row `323a8d3e`).
 - [ ] Housekeeping: delete the abandoned branch `author/clayton-dupfold-2026.11.30`; also the older merged worktrees and `718a205`.
 
 ### Decisions Log — 2026-12-01 (session `f460ed5b`, Tiffany)
@@ -19,6 +20,8 @@ The working branch is `wip-v0.2.3-2026.11.04-tracking-lupin` at `fed06ee` plus t
 - Tiffany: the stale vector set is not force-rebuilt, because that would race the running cron refresh for the same hourly cap.
 - Rick: approved both fold rows in the evening, then a second close with a push and a backup once the workers finish (voice).
 - Tiffany: the two fold rows overlapped on two items, so each went to one row only; the large diff got an independent review before merge.
+- Rick: double the mobile duplicate-check daily cap to 1600 until the backlog clears, then back to 800 (voice).
+- Tiffany: the lupin branch is left unpushed, because its 34 unpushed commits belong to other sessions.
 
 ## Earlier: 2026-11-30 close (Tiffany)
 
