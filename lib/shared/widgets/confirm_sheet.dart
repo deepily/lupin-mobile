@@ -36,15 +36,19 @@ Future<bool> showConfirmSheet(
           ),
           Padding(
             padding: const EdgeInsets.fromLTRB( 16, 0, 16, 12 ),
-            child: Row(
-              mainAxisAlignment: MainAxisAlignment.end,
+            // Wraps the buttons onto a second line instead of overflowing when a long
+            // label meets a narrow phone or a large text scale.
+            child: OverflowBar(
+              alignment        : MainAxisAlignment.end,
+              overflowAlignment: OverflowBarAlignment.end,
+              spacing          : 8,
+              overflowSpacing  : 8,
               children: [
                 TextButton(
                   key      : noKey,
                   onPressed: () => Navigator.of( sheetContext ).pop( false ),
                   child    : Text( noLabel ),
                 ),
-                const SizedBox( width: 8 ),
                 FilledButton(
                   key      : yesKey,
                   onPressed: () => Navigator.of( sheetContext ).pop( true ),

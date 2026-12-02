@@ -5,9 +5,11 @@ import '../domain/pane_visibility_mixin.dart';
 
 /// Starts a screen's bloc on the first frame and reports it hidden on dispose.
 ///
-/// The bloc is saved in `didChangeDependencies()` and used in `dispose()`.
+/// The bloc is saved once in `initState()` and used in `dispose()`.
 /// `context.read` inside `dispose()` throws, so `onPaneHidden()` would never run.
-/// The bloc's timer or watch would then outlive the route.
+/// The bloc's timer or watch would then outlive the route. It is not saved in
+/// `didChangeDependencies()`: that re-runs on a theme change, and a second assignment
+/// of the `late final` field throws.
 ///
 /// Requires:
 ///   - B is provided above the screen and is route-scoped, not an app-root singleton
@@ -20,7 +22,7 @@ mixin PaneVisibilityBinding<W extends StatefulWidget, B extends PaneVisibilityMi
     on State<W> {
   late final B _paneBloc;
 
-  /// The bloc this screen is bound to; valid after the first `didChangeDependencies`.
+  /// The bloc this screen is bound to; valid after `initState`.
   B get paneBloc => _paneBloc;
 
   /// Starts the bloc's own machinery, such as its poll timer or its watch.
@@ -29,16 +31,10 @@ mixin PaneVisibilityBinding<W extends StatefulWidget, B extends PaneVisibilityMi
   void startPaneBloc( B bloc );
 
   @override
-  void didChangeDependencies() {
-    super.didChangeDependencies();
-    _paneBloc = context.read<B>();
-  }
-
-  @override
   void initState() {
     super.initState();
-    // Deferred to the first frame: `initState` runs before `didChangeDependencies`, so the
-    // bloc is not resolved yet.
+    // `read` does not register a dependency, so it is allowed here and runs exactly once.
+    _paneBloc = context.read<B>();
     WidgetsBinding.instance.addPostFrameCallback( ( _ ) {
       if ( !mounted ) return;
       startPaneBloc( _paneBloc );
