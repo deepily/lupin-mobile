@@ -93,15 +93,4 @@ void main() {
     expect( entry.context!.metadata![ "path" ], "/x" );
     expect( jsonEncode( entry.context!.toJson() ), isNot( contains( "query-secret" ) ) );
   } );
-
-  test( "Health check failed: error entry, tag HTTP, returns false, no token", () async {
-    final ok = await quiet( () => service.checkHealth() );
-
-    expect( ok, isFalse );
-    final entry = capture.entries.singleWhere( ( e ) => e.tag == "HTTP" && e.level == LogLevel.error );
-    expect( entry.message, "Health check failed" );
-    expect( entry.context!.metadata![ "path" ], "/health" );
-    expect( entry.stackTrace, isNotNull );
-    expect( jsonEncode( entry.toJson() ), isNot( contains( _jwt ) ) );
-  } );
 }

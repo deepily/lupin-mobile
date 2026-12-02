@@ -47,25 +47,8 @@ class FleetRepository {
   ///       `detail` when it sent one
   ///     - a cancelled request rethrows the DioException unflattened, so the caller can
   ///       tell "the pane went away" from "the fetch failed"
-  Future<FleetComposite> fetchState( { CancelToken? cancelToken } ) async {
-    try {
-      final res = await _dio.get<Object?>(
-        fleetStateEndpoint,
-        cancelToken : cancelToken,
-        options     : Options( validateStatus: ( _ ) => true ),
-      );
-      final status = res.statusCode ?? 0;
-      if ( status < 200 || status >= 300 ) {
-        throw FleetApiException( detailFrom( res.data, status ), statusCode: status );
-      }
-      return FleetComposite.fromJson( res.data );
-    } on DioException catch ( e ) {
-      // A cancellation is not a failure: the pane went away mid-request. Flattening it into
-      // FleetApiException would paint an error on a surface nobody is looking at and
-      // suggest the arbiter is down. Let it propagate.
-      if ( e.type == DioExceptionType.cancel ) rethrow;
-      throw FleetApiException( "Fleet state unavailable: ${ e.message ?? e.type.name }" );
-    }
+  Future<FleetComposite> fetchState( { CancelToken? cancelToken } ) {
+    return _get( fleetStateEndpoint, FleetComposite.fromJson, "Fleet state unavailable", cancelToken );
   }
 
   /// Reads the watchable roster: which seats this caller may open a console on.
@@ -111,23 +94,8 @@ class FleetRepository {
   /// Ensures:
   ///     - returns the server's body on a 2xx
   ///     - raises [FleetApiException] on anything else
-  Future<Map<String, Object?>> fetchSizeCap( { CancelToken? cancelToken } ) async {
-    try {
-      final res = await _dio.get<Object?>(
-        fleetSizeCapEndpoint,
-        cancelToken : cancelToken,
-        options     : Options( validateStatus: ( _ ) => true ),
-      );
-      final status = res.statusCode ?? 0;
-      if ( status < 200 || status >= 300 ) {
-        throw FleetApiException( detailFrom( res.data, status ), statusCode: status );
-      }
-      final body = res.data;
-      return body is Map ? Map<String, Object?>.from( body ) : <String, Object?>{};
-    } on DioException catch ( e ) {
-      if ( e.type == DioExceptionType.cancel ) rethrow;
-      throw FleetApiException( "Fleet size cap unavailable: ${ e.message ?? e.type.name }" );
-    }
+  Future<Map<String, Object?>> fetchSizeCap( { CancelToken? cancelToken } ) {
+    return _get( fleetSizeCapEndpoint, _bodyMap, "Fleet size cap unavailable", cancelToken );
   }
 
   /// Sets the fleet-size cap and returns the server's re-read of it.
@@ -170,6 +138,36 @@ class FleetRepository {
     return _put( skeletonCrewEndpoint, <String, Object?>{ "on": on }, "Skeleton crew not saved" );
   }
 
+  /// GETs [path] and returns [parse] applied to the 2xx body.
+  ///
+  /// Ensures:
+  ///     - a non-2xx answer throws [FleetApiException] carrying the server's detail and status
+  ///     - a transport failure throws one whose message starts with [failurePrefix]
+  ///     - a cancelled request rethrows the DioException unflattened: the pane went away,
+  ///       which is not a failure to paint and not a sign the arbiter is down
+  Future<T> _get<T>(
+    String path,
+    T Function( Object? body ) parse,
+    String failurePrefix,
+    CancelToken? cancelToken,
+  ) async {
+    try {
+      final res = await _dio.get<Object?>(
+        path,
+        cancelToken : cancelToken,
+        options     : Options( validateStatus: ( _ ) => true ),
+      );
+      final status = res.statusCode ?? 0;
+      if ( status < 200 || status >= 300 ) {
+        throw FleetApiException( detailFrom( res.data, status ), statusCode: status );
+      }
+      return parse( res.data );
+    } on DioException catch ( e ) {
+      if ( e.type == DioExceptionType.cancel ) rethrow;
+      throw FleetApiException( "$failurePrefix: ${ e.message ?? e.type.name }" );
+    }
+  }
+
   /// PUTs [data] to [path] and returns the response body as a map.
   ///
   /// Ensures:
@@ -187,12 +185,15 @@ class FleetRepository {
       if ( status < 200 || status >= 300 ) {
         throw FleetApiException( detailFrom( res.data, status ), statusCode: status );
       }
-      final body = res.data;
-      return body is Map ? Map<String, Object?>.from( body ) : <String, Object?>{};
+      return _bodyMap( res.data );
     } on DioException catch ( e ) {
       throw FleetApiException( "$failurePrefix: ${ e.message ?? e.type.name }" );
     }
   }
+
+  /// The body as a map, or an empty map when it is not one.
+  static Map<String, Object?> _bodyMap( Object? body ) =>
+      body is Map ? Map<String, Object?>.from( body ) : <String, Object?>{};
 
   /// The server's own `detail` when it sent one, else a status-bearing fallback.
   ///

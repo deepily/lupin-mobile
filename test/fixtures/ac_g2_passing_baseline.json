@@ -1624,7 +1624,6 @@
     "test/unit/services/network/http_service_logging_test.dart::DELETE request failed: one error entry with tag, path, stack, no token; the original exception reaches the caller",
     "test/unit/services/network/http_service_logging_test.dart::ElevenLabs TTS request failed: one error entry with tag, path, stack, no token; the original exception reaches the caller",
     "test/unit/services/network/http_service_logging_test.dart::GET request failed: one error entry with tag, path, stack, no token; the original exception reaches the caller",
-    "test/unit/services/network/http_service_logging_test.dart::Health check failed: error entry, tag HTTP, returns false, no token",
     "test/unit/services/network/http_service_logging_test.dart::OpenAI TTS request failed: one error entry with tag, path, stack, no token; the original exception reaches the caller",
     "test/unit/services/network/http_service_logging_test.dart::POST request failed: one error entry with tag, path, stack, no token; the original exception reaches the caller",
     "test/unit/services/network/http_service_logging_test.dart::PUT request failed: one error entry with tag, path, stack, no token; the original exception reaches the caller",

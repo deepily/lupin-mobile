@@ -234,25 +234,6 @@ class HttpService {
     }
   }
   
-  /// Performs a health check on the backend server.
-  ///
-  /// Requires:
-  ///   - network connectivity is available
-  ///
-  /// Ensures:
-  ///   - returns true if the server is healthy and responsive
-  ///   - returns false if the server is unreachable or unhealthy
-  ///   - nothing is raised for network failures; every error is caught and returns false
-  Future<bool> checkHealth() async {
-    try {
-      final response = await _dio.get('/health');
-      return response.statusCode == 200;
-    } catch (e, st) {
-      Logger.error( 'Health check failed', tag: 'HTTP', error: e, stackTrace: st, context: requestLogContext( '/health' ) );
-      return false;
-    }
-  }
-  
   /// Performs a generic GET request to the specified path.
   /// 
   /// Requires:

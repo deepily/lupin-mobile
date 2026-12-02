@@ -57,16 +57,13 @@ class DeepResearchRequest {
   };
 
   /// Builds the JSON body of this job's own submit endpoint.
+  ///
+  /// It is the submit args plus the keys only the endpoint takes.
   Map<String, dynamic> toJson() => {
-    'query'                            : query,
-    if ( budget != null          ) 'budget'           : budget,
-    if ( websocketId != null     ) 'websocket_id'     : websocketId,
-    if ( leadModel != null       ) 'lead_model'       : leadModel,
-    if ( dryRun                  ) 'dry_run'          : dryRun,
-    if ( audience != null        ) 'audience'         : audience,
-    if ( audienceContext != null ) 'audience_context' : audienceContext,
-    if ( scheduledAt != null     ) 'scheduled_at'     : scheduledAt,
-    if ( monopolize              ) 'monopolize'       : monopolize,
+    ...toSubmitArgs(),
+    if ( websocketId != null ) 'websocket_id' : websocketId,
+    if ( scheduledAt != null ) 'scheduled_at' : scheduledAt,
+    if ( monopolize          ) 'monopolize'   : monopolize,
   };
 }
 

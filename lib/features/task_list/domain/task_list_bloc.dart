@@ -11,7 +11,6 @@ import '../../fleet/data/task_write_repository.dart';
 import '../../fleet_status/data/fleet_repository.dart';
 import '../../fleet/domain/pane_polling_mixin.dart';
 import '../../fleet/domain/pane_visibility_mixin.dart';
-import '../../fleet/data/task_verbs.dart';
 import '../../fleet/domain/unsent_write.dart';
 import '../data/new_ticket.dart';
 import '../data/task_list_model.dart';
@@ -322,13 +321,8 @@ class TaskListBloc extends Bloc<TaskListEvent, TaskListState>
       emit( state.copyWith(
         model  : before,
         error  : e.message,
-        unsent : isTransportFailure( e )
-            ? withUnsentWrite( state.unsent, UnsentWrite(
-                taskId : event.taskId,
-                label  : verbLabel( event.verb.name ),
-                verb   : event.verb,
-              ) )
-            : state.unsent,
+        unsent : withUnsentWriteIfTransport(
+          state.unsent, e, UnsentWrite.forVerb( event.taskId, event.verb ) ),
       ) );
     }
   }
@@ -359,14 +353,8 @@ class TaskListBloc extends Bloc<TaskListEvent, TaskListState>
       emit( state.copyWith(
         model  : before,
         error  : e.message,
-        unsent : isTransportFailure( e )
-            ? withUnsentWrite( state.unsent, UnsentWrite(
-                taskId       : event.taskId,
-                label        : event.priority != null ? 'Priority' : 'Owner',
-                priority     : event.priority,
-                ownerPersona : event.ownerPersona,
-              ) )
-            : state.unsent,
+        unsent : withUnsentWriteIfTransport( state.unsent, e, UnsentWrite.forField(
+          event.taskId, priority: event.priority, ownerPersona: event.ownerPersona ) ),
       ) );
     }
   }

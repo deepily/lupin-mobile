@@ -176,3 +176,36 @@ class AuthRepository {
   }
 }
 
+
+/// Refreshes [presented], surviving a rotation the other token writer got to first.
+///
+/// Two writers share the stored refresh token: AuthInterceptor and the FCM wake isolate. The server
+/// revokes on every exchange, so both can present one token and the loser gets a 401 that is not a
+/// dead session. It takes a reader, not a store, so neither caller needs the service locator.
+///
+/// Requires:
+///   - presented is the refresh token this attempt is about to try
+///   - readStoredRefreshToken reads the current stored refresh token for the same server context
+///
+/// Ensures:
+///   - returns rotated tokens; on a 401 it re-reads the store and retries exactly once, and only when the
+///     stored token now differs from [presented], which means the other writer won
+///
+/// Raises:
+///   - AuthException when the session is dead: any non-401, a 401 with nothing stored or the same token
+///     still stored, or a failure of the single retry
+Future<AuthTokens> refreshRacingOtherWriter(
+  AuthRepository                repo,
+  String                        presented,
+  Future<String?> Function()    readStoredRefreshToken,
+) async {
+  try {
+    return await repo.refresh( presented );
+  } on AuthException catch ( e ) {
+    // Retrying a 401 on the token the store still holds would be a log-out loop with extra steps.
+    if ( e.statusCode != 401 ) rethrow;
+    final current = await readStoredRefreshToken();
+    if ( current == null || current == presented ) rethrow;
+    return repo.refresh( current );
+  }
+}

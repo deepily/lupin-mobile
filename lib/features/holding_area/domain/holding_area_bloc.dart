@@ -10,7 +10,6 @@ import '../../fleet/data/task_write_repository.dart';
 import '../../fleet_status/data/fleet_repository.dart';
 import '../../fleet/domain/pane_polling_mixin.dart';
 import '../../fleet/domain/pane_visibility_mixin.dart';
-import '../../fleet/data/task_verbs.dart';
 import '../../fleet/domain/unsent_write.dart';
 import '../data/holding_area_models.dart';
 import '../data/holding_area_repository.dart';
@@ -356,19 +355,14 @@ class HoldingAreaBloc extends Bloc<HoldingAreaEvent, HoldingAreaState>
       // failure is kept: a refusal from the server has its own words and would never clear.
       emit( state.copyWith(
         batchNotice : _writeError( e ),
-        unsent      : isTransportFailure( e )
-            ? withUnsentWrite( state.unsent, UnsentWrite(
-                taskId : event.id,
-                label  : verbLabel( event.verb.name ),
-                verb   : event.verb,
-              ) )
-            : state.unsent,
+        unsent      : withUnsentWriteIfTransport(
+          state.unsent, e, UnsentWrite.forVerb( event.id, event.verb ) ),
       ) );
       return;
     }
     // The write landed, so whatever this row was carrying is no longer unsent.
     if ( state.unsent.containsKey( event.id ) ) {
-      emit( state.copyWith( unsent: { ...state.unsent }..remove( event.id ) ) );
+      emit( state.copyWith( unsent: withoutUnsentWrite( state.unsent, event.id ) ) );
     }
     // Refetch rather than drop the row locally: an approved row leaves this pane, and the
     // server may have only queued it (a 202). The fetch proves the row left.
@@ -446,11 +440,7 @@ class HoldingAreaBloc extends Bloc<HoldingAreaEvent, HoldingAreaState>
       } on Object catch ( e ) {
         firstFailure ??= e;
         if ( isTransportFailure( e ) ) {
-          marks[ id ] = UnsentWrite(
-            taskId : id,
-            label  : verbLabel( verb( id ).name ),
-            verb   : verb( id ),
-          );
+          marks[ id ] = UnsentWrite.forVerb( id, verb( id ) );
         }
       }
     }
@@ -493,19 +483,13 @@ class HoldingAreaBloc extends Bloc<HoldingAreaEvent, HoldingAreaState>
       // dropped connection is remembered in `unsent` like a verb.
       emit( state.copyWith(
         batchNotice : _writeError( e ),
-        unsent      : isTransportFailure( e )
-            ? withUnsentWrite( state.unsent, UnsentWrite(
-                taskId       : event.id,
-                label        : event.priority != null ? 'Priority' : 'Owner',
-                priority     : event.priority,
-                ownerPersona : event.ownerPersona,
-              ) )
-            : state.unsent,
+        unsent      : withUnsentWriteIfTransport( state.unsent, e, UnsentWrite.forField(
+          event.id, priority: event.priority, ownerPersona: event.ownerPersona ) ),
       ) );
       return;
     }
     if ( state.unsent.containsKey( event.id ) ) {
-      emit( state.copyWith( unsent: { ...state.unsent }..remove( event.id ) ) );
+      emit( state.copyWith( unsent: withoutUnsentWrite( state.unsent, event.id ) ) );
     }
     add( const HoldingAreaRefreshRequested() );
   }
