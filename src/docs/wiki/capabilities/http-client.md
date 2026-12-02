@@ -9,6 +9,7 @@ pins:
   - lupin-mobile:lib.core.utils.json_fields.fastApiDetail@3ba1d48b93
   - lupin-mobile:lib.core.utils.json_fields.parseDateTime@684ab99e57
   - lupin-mobile:lib.core.utils.json_fields.stringList@948c1778d7
+  - lupin-mobile:lib.core.utils.json_fields.nonEmptyString@b7c500a913
 ---
 # HTTP client
 
@@ -23,6 +24,7 @@ One shared `Dio` carries every call to the Lupin FastAPI server. `AuthIntercepto
 - If another writer rotated the refresh token first, it retries once with the new stored token. Any other failure calls `onRefreshFailed`, which signs the user out.
 - `requestLogContext( path )` gives log metadata with the path and no query string.
 - `json_fields` holds the readers that wire models and repositories share. `asOrNull<T>` returns the value when it is a `T`, else null.
+- `nonEmptyString` returns a string field, or null when the value is not a string or is empty.
 - `stringList` stringifies a list and gives an empty list for anything else. `parseDateTime` returns null for a non-string or unparseable date, so one bad row cannot fail a list.
 - `fastApiDetail` returns a FastAPI error body's `detail`, or null when the body is not a map. The detail may be a string, a list or a map.
 

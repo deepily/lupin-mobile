@@ -11,7 +11,6 @@ pins:
   - lupin-mobile:lib.features.notifications.presentation.inbox_screen.InboxScreen@c1b75acb05
   - lupin-mobile:lib.features.notifications.presentation.conversation_screen.ConversationScreen@e4ceb036c8
   - lupin-mobile:lib.features.notifications.presentation.message_stamp.MessageStamp@2c4e251136
-  - lupin-mobile:lib.shared.models.notification_item.NotificationItem@1d49a35e14
   - lupin-mobile:lib.features.notifications.data.voice_persona.VoicePersona@9c2345238e
   - lupin-mobile:lib.features.notifications.presentation.persona_badge.PersonaBadge@410907e6e4
   - lupin-mobile:lib.features.notifications.data.ask_resolution.AskResolution@0c773b28d4
@@ -31,7 +30,7 @@ The inbox lists the senders who notified the user, opens one sender's conversati
 - `MessageStamp` draws the local `HH:mm:ss` stamp, with an `MM-dd` prefix for another day.
 
 ## Don't
-- Don't import `lib/shared/models/notification_item.dart`. It duplicates `NotificationItem` in `notification_models.dart`, and nothing imports it.
+- Don't look for a second `NotificationItem` under `shared/models`. The only one is in `notification_models.dart`.
 - Don't pass a TTS orchestrator to `NotificationBloc`. `FocusChatBloc` is the only speaker; a second one would speak every frame twice.
 - Don't expect a screen to call `deleteOne`, `deleteDate`, `activeConversation` or `projectSessions`. Nothing calls them.
 

@@ -13,6 +13,7 @@ pins:
   - lupin-mobile:lib.features.fleet.presentation.pane_host_screen.PaneHostScreen@1f6963acab
   - lupin-mobile:lib.features.fleet.presentation.verb_reason_sheet.VerbReasonSheet@3c88febfb5
   - lupin-mobile:lib.features.fleet.presentation.verb_reason_sheet.showVerbReasonSheet@eba61e6e99
+  - lupin-mobile:lib.features.fleet.data.task_verbs.enabledVerbNeeds@29021edf8a
 ---
 # Task verbs and the write repository
 
@@ -23,6 +24,7 @@ The verb table, small row models, write error and shared sheet behind [[task-row
 - Four verbs need a reason: park, drop, demote and wont_fix. Park and demote also need a date, labelled `Chase me again on` and `Triage this by`. The terminal verbs are wont_fix and fixed. Fixed needs no reason and still opens the sheet.
 - `verbReasonComplaint` has its own sentence for each reason verb and a generic one otherwise. `verbDateComplaint` has two: a park is bounded, and a held row is bounded.
 - `VerbLegality` is one verb's standing on one row: enabled or not, its `VerbNeeds`, and why not. Park is enabled only from queued or in_progress, approve only on not_approved, un-park only on parked, and demote on every other open row.
+- `enabledVerbNeeds( status )` lists the `VerbNeeds` of every verb `verbLegality` enables, in `kTaskVerbs` order. A terminal row gets an empty list. Both panes draw only these verbs.
 - `TaskBlocker` is a typed `blocked_by` entry of kind `item`, `persona` or `user`; a missing field becomes empty. `RowCell` is a stable test key plus a label.
 - `TaskWriteException` carries a message naming the operation and row, and the underlying error. `serverMessage` gives the server's `detail` text when the response has one. A 202 is the separate `TaskAwaitingApprovalException`.
 - `PaneHostScreen` wraps one pane in a Scaffold and builds its bloc from a factory, so the bloc lives and dies with the route.

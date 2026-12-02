@@ -13,6 +13,7 @@ pins:
   - lupin-mobile:lib.features.fleet_status.presentation.fleet_status_screen.FleetStatusScreen@7e0fc46e4c
   - lupin-mobile:lib.features.fleet_status.data.fleet_models.SkeletonCrew@60ca6ea4a5
   - lupin-mobile:lib.features.fleet_status.data.fleet_models.activeReassignTargets@63717a65b8
+  - lupin-mobile:lib.features.fleet_status.data.fleet_repository.readReassignTargets@607e37a422
 ---
 # Fleet status
 
@@ -26,7 +27,7 @@ The Fleet Status destination: one card per seat, an offline toggle, the fleet-si
 - `FleetCapDial` writes through `setCap`, a PUT of `{"cap": n}`. The floor is 1. The ceiling is the server's setting, so the client has no upper clamp.
 - `SkeletonCrew` is read from the cap body. `setSkeletonCrew` PUTs `{"on": bool}`, and only an administrator login may flip it.
 - `fetchWatchable` reads the admin-gated roster. `FleetWatchableRoster.watchableSessionIds` decides which cards show a watch button, see [[live-transcript]].
-- `activeReassignTargets` lists live personas, sorted, for the owner control in [[task-row-and-verbs]].
+- `activeReassignTargets` lists live personas, sorted, for the owner control in [[task-row-and-verbs]]. `readReassignTargets` reads that list for the panes; it never throws and gives null on any failure.
 
 ## Don't
 - Don't show the number posted. Both writes adopt the server's re-read. A refusal re-reads live state, so the dial and switch snap back, and rethrows.

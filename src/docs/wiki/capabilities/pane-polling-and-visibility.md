@@ -9,6 +9,10 @@ pins:
   - lupin-mobile:lib.features.fleet.domain.unsent_write.RetryOutcome@d30c79cff4
   - lupin-mobile:lib.features.fleet.domain.unsent_write.isTransportFailure@b8ae9f8800
   - lupin-mobile:lib.features.fleet.domain.unsent_write.retryUnsentWrites@1eb083c904
+  - lupin-mobile:lib.features.fleet.domain.unsent_write.resendUnsentWrite@82787ede60
+  - lupin-mobile:lib.features.fleet.domain.unsent_write.withUnsentWrite@dc1a3da717
+  - lupin-mobile:lib.features.fleet.domain.unsent_write.unsentLabelOf@beaeee4ec1
+  - lupin-mobile:lib.features.fleet.presentation.pane_visibility_binding.PaneVisibilityBinding@0fc88a60d0
 ---
 # Pane polling and visibility
 
@@ -21,6 +25,8 @@ Two bloc mixins make a screen poll only while it is on screen and the app is in 
 - Going hidden or backgrounded cancels the in-flight request. Stopping a timer does not cancel an HTTP call.
 - `PanePollingMixin` adds a periodic timer on top. The host implements `pollOnce( CancelToken )` and calls `startPolling` once.
 - The interval is 60 s on Wi-Fi and 180 s on mobile data. It is read when the timer is created, so a network change waits for the next hide/show or background trip.
+- `PaneVisibilityBinding` is the screen-side mixin. It saves the bloc in `didChangeDependencies`, calls `startPaneBloc` and then `onPaneVisible` on the first frame, and calls `onPaneHidden` on dispose. It keeps the saved bloc, because `context.read` throws in `dispose`.
+- `withUnsentWrite` records a write that got no answer, one per task id, and `unsentLabelOf` gives the row's mark. `retryUnsentWrites` tries each once per restored connection through `resendUnsentWrite`.
 - `PaneHostScreen<B>` takes a bloc factory, not an instance, so an unopened pane has no bloc and issues no requests.
 
 ## Don't

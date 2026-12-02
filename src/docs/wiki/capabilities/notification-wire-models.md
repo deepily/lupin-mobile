@@ -20,7 +20,6 @@ pins:
   - lupin-mobile:lib.features.notifications.data.notification_models.NotifyDispatchResponse@26fed753b7
   - lupin-mobile:lib.features.notifications.data.notification_models.NotifyRequest@ac12198218
   - lupin-mobile:lib.features.notifications.data.notification_models.GistRequest@2de1a0b0a1
-  - lupin-mobile:lib.shared.models.notification_item.NotificationType@25dd083a07
 ---
 # Notification wire models
 
@@ -33,6 +32,5 @@ The response and request models behind the `/api/notifications/...` and `/api/no
 - `classifyRespondFailure` and `classifyResumeStatus` turn "already responded", "grace period exceeded", `already_resumed` and `pending_expired` into `AskResolution` values.
 
 ## Don't
-- Don't rely on `NotificationType`. Nothing outside its own file refers to it.
 - Don't expect `ActiveConversationResponse`, `ProjectSession` or `DateDeleteResponse` to be called by a screen; only the repository uses them.
 - Don't read `SpeakerphoneRecord.displaced` to decide anything. The bloc stores it and never acts on it.
