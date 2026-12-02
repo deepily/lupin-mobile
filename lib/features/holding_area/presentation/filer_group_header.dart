@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../../../core/testing/test_keys.dart';
 import '../data/holding_area_models.dart';
+import '../../../shared/widgets/confirm_sheet.dart';
 import '../../../shared/widgets/dictation_text_field.dart';
 import '../../../shared/widgets/group_disclosure_row.dart';
 
@@ -216,28 +217,19 @@ class _FilerGroupHeaderState extends State<FilerGroupHeader> {
   }
 
   Future<void> _confirmApproveAll( BuildContext context ) async {
-    final ok = await showDialog<bool>(
-      context : context,
-      builder : ( dialogContext ) => AlertDialog(
-        key     : const Key( TestKeys.holdingApproveAllConfirm ),
-        title   : const Text( kHoldingApproveAllConfirmTitle ),
-        content : Text( holdingApproveAllConfirmBody( group.filer, group.count ) ),
-        actions : [
-          TextButton(
-            key       : const Key( TestKeys.holdingApproveAllConfirmNo ),
-            onPressed : () => Navigator.of( dialogContext ).pop( false ),
-            child     : const Text( kHoldingApproveAllConfirmCancel ),
-          ),
-          FilledButton(
-            key       : const Key( TestKeys.holdingApproveAllConfirmOk ),
-            onPressed : () => Navigator.of( dialogContext ).pop( true ),
-            child     : Text( holdingApproveAllConfirmAccept( group.count ) ),
-          ),
-        ],
-      ),
+    final ok = await showConfirmSheet(
+      context,
+      sheetKey : const Key( TestKeys.holdingApproveAllConfirm ),
+      icon     : Icons.done_all,
+      title    : kHoldingApproveAllConfirmTitle,
+      subtitle : holdingApproveAllConfirmBody( group.filer, group.count ),
+      noKey    : const Key( TestKeys.holdingApproveAllConfirmNo ),
+      noLabel  : kHoldingApproveAllConfirmCancel,
+      yesKey   : const Key( TestKeys.holdingApproveAllConfirmOk ),
+      yesLabel : holdingApproveAllConfirmAccept( group.count ),
     );
 
-    if ( ok == true ) widget.onApproveAll();
+    if ( ok && mounted ) widget.onApproveAll();
   }
 
   // Gives a control its hint through the semantics tree, since a phone has no hover for
