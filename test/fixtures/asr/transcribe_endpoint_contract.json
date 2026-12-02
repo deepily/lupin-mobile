@@ -13,6 +13,11 @@
     "transcript" : "\"You know,\"",
     "note"       : "Whisper HALLUCINATES on silence — a 200 with non-empty junk text, NOT an empty transcript. AC-S4.2's empty-transcript -> AsrException case must therefore treat hallucination-on-silence as a distinct possibility; an empty recording does not reliably produce an empty transcript."
   },
+  "error_replies" : {
+    "no_speech" : { "status": 422, "detail": "No speech was recognised in the WAV file." },
+    "failure"   : { "status": 500, "detail": "WAV transcription failed. Please try again." },
+    "note"      : "Lupin row d7241909, ruled 1 Dec 2026 (lupin commit 8d6e276a0): an empty transcript is a 422 with no io row, where it used to be a 200 with an empty string, and the 500 detail is fixed text with no exception in it. A non-empty hallucination on silence is still a 200. The app's voice path posts to /api/v2/transcribe, which already answered an empty transcript with a 422."
+  },
   "prefix_param" : {
     "usage" : "UNSET for chat replies. Only the legacy GUI client (lupin_client.py:384) sends prefix= for command routing; web notifications client does not use this endpoint."
   },
