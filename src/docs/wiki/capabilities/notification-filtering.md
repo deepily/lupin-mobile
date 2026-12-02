@@ -9,6 +9,7 @@ pins:
   - lupin-mobile:lib.services.notification_filter.notification_stop_list.NotificationStopList@a49a38dcb0
   - lupin-mobile:lib.services.notification_filter.progress_group_collapse.MessageGroup@713929f277
   - lupin-mobile:lib.services.notification_filter.progress_group_collapse.collapseByProgressGroup@ec06c030f0
+  - lupin-mobile:lib.services.notification_filter.progress_group_collapse.collapseGroupKey@9c31a6ffb7
 ---
 # Notification filtering
 
@@ -20,6 +21,7 @@ Three user controls decide what the phone shows and says: a stop-list of message
 - The list is saved as JSON. With nothing stored it seeds `Done:` patterns for the tool-call chatter (`mcp`, `Bash`, `ToolSearch`, `Read`, `Edit`, `Write`, `Grep`, `Glob`).
 - `add` and `editAt` refuse a blank or duplicate pattern, ignoring case. `insertAt` restores a deleted entry at its old position with its old checked state.
 - `collapseByProgressGroup( items, keyOf, enabled )` groups consecutive items with the same `progress_group_id` into a `MessageGroup`. It changes only what is drawn, never the list. The preference defaults to on.
+- `collapseGroupKey` is the key a message gets. A message awaiting a response gets null, so a pending ask never folds into a group.
 - `showMuteSenderMenu` opens a long-press sheet that mutes or unmutes a sender and shows a SnackBar with Undo. The key and label come from `notificationSenderKey` and `notificationSenderLabel`, the same ones the delivery policy reads.
 - A muted sender is let through for urgent items when the bypass preference is on, and it is on by default. `NotificationFilterSettingsScreen` edits the stop-list.
 

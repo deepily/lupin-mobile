@@ -25,6 +25,7 @@ pins:
   - lupin-mobile:lib.features.task_list.data.task_lookup.taskLookupPath@0f4ef03fbe
   - lupin-mobile:lib.features.task_list.data.task_lookup.TaskLookupException@5e7fc62996
   - lupin-mobile:lib.features.task_list.data.task_lookup.describeLookupFailure@03f0485f1f
+  - lupin-mobile:lib.features.task_list.data.task_list_repository.fetchTaskPage@7e1238863d
 ---
 # Task list data
 
@@ -32,9 +33,8 @@ The grouping model, the New Ticket rules and the lookup helpers behind the Task 
 
 ## What it does
 - `statusRank` and `priorityRank` give sort keys: an unknown status ranks 7, between open and terminal work, and a missing or non-`P<n>` priority ranks 99. `isOpenStatus` counts a missing status as open. `compareByUrgency` sorts by priority, then status, then title ignoring case.
-- `TaskGroup` is one owner's rows, labelled `Name (n)`, with a null owner for Unassigned. `TaskListModel` holds the groups and the open-row total.
-- `isParkActive` is true only for a `parked` row whose chase time is still ahead. `taskListCountLabel` prints `Live: n`, or `Live · Parked · Total` when a park is active.
-- `TaskListPage` carries `truncated`, `total`, `hasMore` and `warnings` beside the rows. `TaskListFetchException` wraps a failed fetch.
+- `TaskGroup` is one owner's rows, labelled `Name (n)`, with a null owner for Unassigned. `TaskListModel` holds the groups and the open-row total. `isParkActive` is true only for a `parked` row whose chase time is still ahead. `taskListCountLabel` prints `Live: n`, or `Live · Parked · Total` when a park is active.
+- `fetchTaskPage` gets one `/api/tasks` page for both the Task List and the Holding Area. `TaskListPage` carries `truncated`, `total`, `hasMore` and `warnings` beside the rows. `TaskListFetchException` wraps a failed fetch.
 - `NewTicketFields` holds the form. `NewTicketBuild` holds either a payload or an error, never both. It refuses a blank title and an unknown priority or type.
 - `describeNewTicketResult` words a POST by status: 2xx with `petition` is `petition`, other 2xx is `created`, then 401, 403, 422, 0 for nothing answered, else `failed`. `newTicketDetailFrom` reads the server's `detail`, a list of `msg` fields or plain text. `NewTicketResponse` holds the status and body.
 - `newTicketAssigneeOptions` merges name lists once, sorted. `TaskRef` is a classified id: full, prefix of 4 or more hex characters, or invalid. `taskLookupPath` gives null for invalid text. `TaskLookupException` feeds `describeLookupFailure`: 404 names the typed text and 422 passes the server's detail.
