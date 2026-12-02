@@ -1,6 +1,6 @@
 ---
 capability: voice-capture-helpers
-pin_algorithm: py3.13.x6a05a1/dart-analyzer-parseString/7.7.1
+pin_algorithm: py3.13.xaad549/dart-analyzer-parseString/7.7.1
 pins:
   - lupin-mobile:lib.services.asr.peak_meter.PeakMeter@3277960f2d
   - lupin-mobile:lib.features.focus_mode.presentation.voice_reply_field.VoiceReplyField@2088dbfe93

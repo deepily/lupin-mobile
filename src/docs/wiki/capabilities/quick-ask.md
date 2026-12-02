@@ -1,6 +1,6 @@
 ---
 capability: quick-ask
-pin_algorithm: py3.13.x6a05a1/dart-analyzer-parseString/7.7.1
+pin_algorithm: py3.13.xaad549/dart-analyzer-parseString/7.7.1
 pins:
   - lupin-mobile:lib.features.quick_ask.domain.quick_ask_bloc.QuickAskBloc@ffac06cf87
   - lupin-mobile:lib.features.quick_ask.domain.quick_ask_state.QuickAskState@df9def6473

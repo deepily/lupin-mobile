@@ -1,6 +1,6 @@
 ---
 capability: artifact-viewers
-pin_algorithm: py3.13.x6a05a1/dart-analyzer-parseString/7.7.1
+pin_algorithm: py3.13.xaad549/dart-analyzer-parseString/7.7.1
 pins:
   - lupin-mobile:lib.features.artifacts.audio_artifact_player.AudioArtifactPlayer@2b50495fdd
   - lupin-mobile:lib.features.artifacts.markdown_report_viewer.MarkdownReportViewer@e0b63ed659

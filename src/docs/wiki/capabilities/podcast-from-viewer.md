@@ -1,6 +1,6 @@
 ---
 capability: podcast-from-viewer
-pin_algorithm: py3.13.x6a05a1/dart-analyzer-parseString/7.7.1
+pin_algorithm: py3.13.xaad549/dart-analyzer-parseString/7.7.1
 pins:
   - lupin-mobile:lib.features.docs.data.doc_podcast.DocPodcastFacts@6e57fdb01a
   - lupin-mobile:lib.features.docs.data.doc_podcast.DocPodcastStarted@c0c47e51a4

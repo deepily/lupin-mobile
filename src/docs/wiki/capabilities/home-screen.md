@@ -1,6 +1,6 @@
 ---
 capability: home-screen
-pin_algorithm: py3.13.x6a05a1/dart-analyzer-parseString/7.7.1
+pin_algorithm: py3.13.xaad549/dart-analyzer-parseString/7.7.1
 pins:
   - lupin-mobile:lib.features.home.home_screen.LupinHomeScreen@82d886f029
 ---

@@ -1,6 +1,6 @@
 ---
 capability: notification-sound-and-settings
-pin_algorithm: py3.13.x6a05a1/dart-analyzer-parseString/7.7.1
+pin_algorithm: py3.13.xaad549/dart-analyzer-parseString/7.7.1
 pins:
   - lupin-mobile:lib.services.notification_audio.notification_audio_service.InAppDingPlayer@008cbd6055
   - lupin-mobile:lib.services.notification_audio.notification_audio_service.appIsInForeground@52ff30b430

@@ -1,6 +1,6 @@
 ---
 capability: podcast-downloads
-pin_algorithm: py3.13.x6a05a1/dart-analyzer-parseString/7.7.1
+pin_algorithm: py3.13.xaad549/dart-analyzer-parseString/7.7.1
 pins:
   - lupin-mobile:lib.services.audio.podcast_cache.PodcastCache@419f40877e
   - lupin-mobile:lib.services.audio.podcast_cache.CachedPodcast@6041994846
