@@ -2,10 +2,11 @@
 
 ## Resume here: 2026-12-01 close (Tiffany)
 
-The working branch is `wip-v0.2.3-2026.11.04-tracking-lupin` at `7c33574` plus this close's tracking commit. Owed work is in the store.
+The working branch is `wip-v0.2.3-2026.11.04-tracking-lupin` at `fed06ee` plus the evening close's tracking commit. Owed work is in the store.
 
 - [ ] 2 Dec at 09:00 Eastern: recheck the mobile vector refresh (row `43d7d6e8`); when a fresh set lands, close `82abdf75` too.
-- [ ] If Rick approves them, staff the two fold rows `7f1a3a89` (12 folds) and `d7ca5ae1` (7 folds).
+- [x] Staffed and merged both fold rows on 1 Dec evening: `d7ca5ae1` at `72bc445`, `7f1a3a89` at `fed06ee`; APK build 6.
+- [ ] Staff held rows `34c3ad51` (late final bloc in the pane-visibility mixin) and `78337b33` (filer header confirm sheet) once Rick approves.
 - [ ] Triage each day's new duplicate-check rows while the initial full pass runs.
 - [ ] Housekeeping: delete the abandoned branch `author/clayton-dupfold-2026.11.30`; also the older merged worktrees and `718a205`.
 
@@ -16,6 +17,8 @@ The working branch is `wip-v0.2.3-2026.11.04-tracking-lupin` at `7c33574` plus t
 - Rick: promoted 13 P5 rows, then end of session with a push and a backup (voice).
 - Tiffany: the duplicate-check seats rule only and change no code; folds go to follow-up rows held for Rick.
 - Tiffany: the stale vector set is not force-rebuilt, because that would race the running cron refresh for the same hourly cap.
+- Rick: approved both fold rows in the evening, then a second close with a push and a backup once the workers finish (voice).
+- Tiffany: the two fold rows overlapped on two items, so each went to one row only; the large diff got an independent review before merge.
 
 ## Earlier: 2026-11-30 close (Tiffany)
 

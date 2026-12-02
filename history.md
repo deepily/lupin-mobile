@@ -26,11 +26,18 @@ Skeleton crew in the morning, then off. Seats spawned through the day: Clayton, 
 - **Tests** for the live tap listener, the share sites and ConnectivityRefresh close (row `53aa5a30`): `6cd76c3`.
 - **APK**: 2026.12.01 build 5 at `acea076` with FCM; Rick was told it is final for the day.
 - **Rick's 13 promoted P5 rows**, all dispatched and closed except one:
-  - Duplicate check, 98 functions ruled (rows `e5a7b110`, `8ec023fb`; Krishna, Pocholo): 71 distinct, 14 duplicate, 13 extend. Fold follow-ups `7f1a3a89` and `d7ca5ae1` are held for Rick.
+  - Duplicate check, 98 functions ruled (rows `e5a7b110`, `8ec023fb`; Krishna, Pocholo): 71 distinct, 14 duplicate, 13 extend. Rick approved the fold follow-ups `7f1a3a89` and `d7ca5ae1` in the evening (see below).
   - Ten wiki-librarian rollups (Maya): 8 new pages and 8 extended, merged at `7c33574`; quick gate green.
   - Stale vector set (`82abdf75`): blocked on the running cron refresh.
 - **Vector refresh alert** (row `43d7d6e8`, P5): not broken. The run waits out Lupin's purpose-line cap of 10 jobs an hour, so it takes hours. Parked to 09:00 Eastern on 2 Dec.
 - **Still blocked**: code-health step 2 (row `e1778814`) waits on Cheech's 14-day cron count, chase 13 Dec.
+- **Evening, after the first push at `ff3802b`**: Rick approved both fold rows and ordered a second close with a push and a backup.
+  - Overlap split by amendment: only `d7ca5ae1` touched `json_fields.dart` and the unused `NotificationItem`.
+  - `d7ca5ae1` (Pocholo): 7 folds at `72bc445`; two dropped because the exception types differ. The inbox clear-all and alarm-off confirmations are now bottom sheets.
+  - `7f1a3a89` (Krishna): 10 folds at `fed06ee`, rebased on `72bc445`. A separate review found no change in behaviour.
+  - New held bug `34c3ad51` (P4), from that review: a theme change while the fleet status or console pane is open would throw. The bug predates these folds.
+  - APK 2026.12.01 build 6 at `fed06ee` with FCM.
+  - Memento sweep: Pocholo left `filer_group_header.dart` on a pop-up dialog, because holding-area files were the other seat's. It is now held row `78337b33`.
 - **From the memento sweep**:
   - 13 `tool.*` packages still have no wiki page; the librarian files rollup rows for them itself.
   - Two optional folds (the doc viewer `_ErrorView`, the `_JobList` empty branch) are noted on row `53aa5a30`.
