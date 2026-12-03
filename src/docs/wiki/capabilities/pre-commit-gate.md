@@ -1,6 +1,6 @@
 ---
 capability: pre-commit-gate
-pin_algorithm: py3.13.x918c89/dart-analyzer-parseString/7.7.1
+pin_algorithm: py3.13.xd4331a/dart-analyzer-parseString/7.7.1
 pins:
   - lupin-mobile:tool.pre_commit_gate.all_swept_dirs@ed618bdc9f
   - lupin-mobile:tool.pre_commit_gate.swept_dirs@8c098db04f

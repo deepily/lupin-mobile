@@ -1,6 +1,6 @@
 ---
 capability: notification-bloc-states
-pin_algorithm: py3.13.xaad549/dart-analyzer-parseString/7.7.1
+pin_algorithm: py3.13.xd4331a/dart-analyzer-parseString/7.7.1
 pins:
   - lupin-mobile:lib.features.notifications.domain.notification_state.NotificationState@2d3ddb594e
   - lupin-mobile:lib.features.notifications.domain.notification_state.SpeakerphoneSnapshotMixin@ac604106e0

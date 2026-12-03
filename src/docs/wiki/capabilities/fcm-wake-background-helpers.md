@@ -1,9 +1,9 @@
 ---
 capability: fcm-wake-background-helpers
-pin_algorithm: py3.13.xaad549/dart-analyzer-parseString/7.7.1
+pin_algorithm: py3.13.xd4331a/dart-analyzer-parseString/7.7.1
 pins:
   - lupin-mobile:lib.services.push.fcm_bootstrap.readWakeCredentials@75a64f9e84
-  - lupin-mobile:lib.services.push.fcm_bootstrap.exchangeRefreshAndPersist@149ac00818
+  - lupin-mobile:lib.services.push.fcm_bootstrap.exchangeRefreshAndPersist@db59ef2f3c
   - lupin-mobile:lib.services.push.fcm_bootstrap.userIdFromAccessToken@5c3a83846a
   - lupin-mobile:lib.services.push.fcm_bootstrap.fetchUnplayedForAccessToken@660557d190
   - lupin-mobile:lib.services.push.fcm_bootstrap.backgroundAllowedPriorities@606f47cfaa

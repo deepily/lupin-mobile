@@ -1,10 +1,10 @@
 ---
 capability: fleet-status
-pin_algorithm: py3.13.xaad549/dart-analyzer-parseString/7.7.1
+pin_algorithm: py3.13.xd4331a/dart-analyzer-parseString/7.7.1
 pins:
-  - lupin-mobile:lib.features.fleet_status.data.fleet_repository.FleetRepository@385728dc8a
+  - lupin-mobile:lib.features.fleet_status.data.fleet_repository.FleetRepository@99e555334b
   - lupin-mobile:lib.features.fleet_status.data.fleet_models.FleetComposite@8b5770a2c5
-  - lupin-mobile:lib.features.fleet_status.data.fleet_models.FleetSession@0ce1de855d
+  - lupin-mobile:lib.features.fleet_status.data.fleet_models.FleetSession@cc316a2f5f
   - lupin-mobile:lib.features.fleet_status.data.fleet_watchable_models.FleetWatchableRoster@a5c00a5aad
   - lupin-mobile:lib.features.fleet_status.domain.fleet_status_bloc.FleetStatusBloc@757b011e76
   - lupin-mobile:lib.features.fleet_status.presentation.fleet_cap_dial.FleetCapDial@74957bb001

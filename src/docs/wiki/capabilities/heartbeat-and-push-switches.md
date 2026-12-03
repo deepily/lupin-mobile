@@ -1,15 +1,16 @@
 ---
 capability: heartbeat-and-push-switches
-pin_algorithm: py3.13.xaad549/dart-analyzer-parseString/7.7.1
+pin_algorithm: py3.13.xd4331a/dart-analyzer-parseString/7.7.1
 pins:
-  - lupin-mobile:lib.features.settings.data.heartbeat_poke_repository.HeartbeatPokeState@c308651e1b
-  - lupin-mobile:lib.features.settings.data.heartbeat_poke_repository.HeartbeatPokeRepository@375e92a2ba
+  - lupin-mobile:lib.features.settings.data.heartbeat_poke_repository.HeartbeatPokeState@396be18e0d
+  - lupin-mobile:lib.features.settings.data.heartbeat_poke_repository.HeartbeatPokeRepository@44e3a6853c
   - lupin-mobile:lib.features.settings.data.heartbeat_poke_repository.HeartbeatPokeException@ec4a0a24e6
-  - lupin-mobile:lib.features.settings.data.push_pause_repository.PushPauseState@7fe737adbe
-  - lupin-mobile:lib.features.settings.data.push_pause_repository.PushPauseRepository@16c7dd33b6
+  - lupin-mobile:lib.features.settings.data.push_pause_repository.PushPauseState@4f789316fd
+  - lupin-mobile:lib.features.settings.data.push_pause_repository.PushPauseRepository@cb9dd2d947
   - lupin-mobile:lib.features.settings.data.push_pause_repository.PushPauseException@2d4d0f6669
   - lupin-mobile:lib.features.settings.presentation.heartbeat_poke_section.HeartbeatPokeSection@3cf8a1ca05
   - lupin-mobile:lib.features.settings.presentation.push_pause_section.PushPauseSection@abe863e4dd
+  - lupin-mobile:lib.features.settings.presentation.admin_gated_section_state.AdminGatedSectionState@17982d8d77
 ---
 # Heartbeat and push switches
 
@@ -31,5 +32,5 @@ Two settings sections flip fleet-wide server switches from the phone: the heartb
 - `muted` false means sessions are poked when they stop with work owed. The poke switch has no timer.
 - A null `resumesAt` while paused means the pause lasts until resumed or the server restarts.
 - `set_at` and `resumes_at` are parsed to the phone's local zone.
-- Both sections route every call through one wrapper that handles busy, error and 403, so no failure crashes the screen.
+- Both sections route every call through `AdminGatedSectionState`, a mixin that handles busy, error and 403, so no failure crashes the screen.
 - Skeleton crew is a different switch, beside the cap dial in [[fleet-status]]. Push delivery itself is [[fcm-push-wake]].

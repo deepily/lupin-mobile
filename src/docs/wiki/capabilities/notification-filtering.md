@@ -1,9 +1,9 @@
 ---
 capability: notification-filtering
-pin_algorithm: py3.13.xaad549/dart-analyzer-parseString/7.7.1
+pin_algorithm: py3.13.xd4331a/dart-analyzer-parseString/7.7.1
 pins:
   - lupin-mobile:lib.features.notifications.presentation.mute_sender_action.senderItemFor@e0bd039c06
-  - lupin-mobile:lib.features.notifications.presentation.mute_sender_action.showMuteSenderMenu@fe6184cae5
+  - lupin-mobile:lib.features.notifications.presentation.mute_sender_action.showMuteSenderMenu@1a34a0fa56
   - lupin-mobile:lib.features.settings.presentation.notification_filter_settings_screen.NotificationFilterSettingsScreen@90850abb82
   - lupin-mobile:lib.services.notification_filter.notification_stop_list.StopPattern@1de1315e58
   - lupin-mobile:lib.services.notification_filter.notification_stop_list.NotificationStopList@a49a38dcb0

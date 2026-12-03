@@ -1,6 +1,6 @@
 ---
 capability: merge-gate
-pin_algorithm: py3.13.x918c89/dart-analyzer-parseString/7.7.1
+pin_algorithm: py3.13.xd4331a/dart-analyzer-parseString/7.7.1
 pins:
   - lupin-mobile:tool.merge_gate.parse_errors@9d9337c904
   - lupin-mobile:tool.merge_gate.new_errors@e217746be1
@@ -9,16 +9,16 @@ pins:
   - lupin-mobile:tool.merge_gate.analyze_machine@6696f812bc
   - lupin-mobile:tool.merge_gate.analyzer_failure@38ae3ac1fe
   - lupin-mobile:tool.merge_gate.range_label@6f7b9bd109
-  - lupin-mobile:tool.merge_gate.check_analyzer@93d8bb13bb
+  - lupin-mobile:tool.merge_gate.check_analyzer@4ab51aa59b
   - lupin-mobile:tool.merge_gate.docs_gate_cmd@a0e531d028
-  - lupin-mobile:tool.merge_gate.tracked_lib_dart@2c8d842a9f
+  - lupin-mobile:tool.merge_gate.tracked_lib_dart@38afae8aa2
   - lupin-mobile:tool.merge_gate.markdown_gate_cmd@dd9ee6235e
   - lupin-mobile:tool.merge_gate.check_doc_lint@500f6e61f6
   - lupin-mobile:tool.merge_gate.check_comments_only@c997740a5e
   - lupin-mobile:tool.merge_gate.check_suite@3e68b3b268
   - lupin-mobile:tool.merge_gate.verdict@dd961fc2ca
   - lupin-mobile:tool.merge_gate.report@b90c30f4f4
-  - lupin-mobile:tool.merge_gate.main@5329a49b53
+  - lupin-mobile:tool.merge_gate.main@0c05eabcce
 ---
 # Merge gate
 

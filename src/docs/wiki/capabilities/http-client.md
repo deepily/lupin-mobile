@@ -1,10 +1,10 @@
 ---
 capability: http-client
-pin_algorithm: py3.13.xaad549/dart-analyzer-parseString/7.7.1
+pin_algorithm: py3.13.xd4331a/dart-analyzer-parseString/7.7.1
 pins:
-  - lupin-mobile:lib.services.auth.auth_interceptor.AuthInterceptor@b447bb8eb5
+  - lupin-mobile:lib.services.auth.auth_interceptor.AuthInterceptor@b8b0b19354
   - lupin-mobile:lib.services.network.http_service.requestLogContext@ca7e6c6d9d
-  - lupin-mobile:lib.services.network.http_service.HttpService@0f6fe7a6e2
+  - lupin-mobile:lib.services.network.http_service.HttpService@45c9d4b613
   - lupin-mobile:lib.core.utils.json_fields.asOrNull@44e5e11604
   - lupin-mobile:lib.core.utils.json_fields.fastApiDetail@3ba1d48b93
   - lupin-mobile:lib.core.utils.json_fields.parseDateTime@684ab99e57
@@ -17,7 +17,7 @@ One shared `Dio` carries every call to the Lupin FastAPI server. `AuthIntercepto
 
 ## What it does
 - `ServiceLocator.registerSharedDio` creates the single `Dio` and keeps its base URL in step with the server context. Repositories take that `Dio` directly. `HttpService` wraps it.
-- `HttpService` sets a 10 second connect timeout and 30 second receive and send timeouts. It wraps session id, text-to-speech and health calls.
+- `HttpService` sets a 10 second connect timeout and 30 second receive and send timeouts. It wraps the session id call and generic GET, POST, PUT and DELETE.
 - It marks the `Dio` as configured, so a second service on the same `Dio` does not add the logging interceptors twice.
 - `AuthInterceptor.onRequest` adds `Authorization: Bearer <token>` unless the header exists or the path is `/auth/login`, `/auth/refresh` or `/api/get-session-id`.
 - On a 401 the interceptor reads the stored refresh token, refreshes once, updates the access token and replays the request. A multipart body is cloned for the replay.

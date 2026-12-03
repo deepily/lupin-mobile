@@ -1,6 +1,6 @@
 ---
 capability: tts-scenario-script
-pin_algorithm: py3.13.x6a05a1/dart-analyzer-parseString/7.7.1
+pin_algorithm: py3.13.xd4331a/dart-analyzer-parseString/7.7.1
 pins:
   - lupin-mobile:src.scripts.fire-tts-scenarios.Scenario@62f9118ed1
   - lupin-mobile:src.scripts.fire-tts-scenarios.build_scenarios@c2593c6716

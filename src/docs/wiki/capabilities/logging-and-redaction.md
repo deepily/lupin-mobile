@@ -1,6 +1,6 @@
 ---
 capability: logging-and-redaction
-pin_algorithm: py3.13.xaad549/dart-analyzer-parseString/7.7.1
+pin_algorithm: py3.13.xd4331a/dart-analyzer-parseString/7.7.1
 pins:
   - lupin-mobile:lib.core.logging.error_summary.describeFailure@b31c9f692d
   - lupin-mobile:lib.core.logging.log_file_store.LogFileStore@f19760f1d0
@@ -10,7 +10,7 @@ pins:
   - lupin-mobile:lib.core.logging.logger.LogEntry@69fbad1c8d
   - lupin-mobile:lib.core.logging.logger.LogDestination@d7e205477e
   - lupin-mobile:lib.core.logging.logger.ConsoleLogDestination@a3d6987277
-  - lupin-mobile:lib.core.logging.logger.FileLogDestination@a150fff58d
+  - lupin-mobile:lib.core.logging.logger.FileLogDestination@a5d7eff3fb
   - lupin-mobile:lib.core.logging.logger.RemoteLogDestination@1136787a56
   - lupin-mobile:lib.core.logging.logger.Logger@b17362e7b8
   - lupin-mobile:lib.core.logging.logger.TaggedLogger@cca31c8816

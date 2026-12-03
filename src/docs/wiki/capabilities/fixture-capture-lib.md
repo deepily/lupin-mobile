@@ -1,6 +1,6 @@
 ---
 capability: fixture-capture-lib
-pin_algorithm: py3.13.x6a05a1/dart-analyzer-parseString/7.7.1
+pin_algorithm: py3.13.xd4331a/dart-analyzer-parseString/7.7.1
 pins:
   - lupin-mobile:src.scripts._fixture_lib.project_root@71c6f43571
   - lupin-mobile:src.scripts._fixture_lib.fixtures_dir@fc105502a4

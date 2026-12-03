@@ -1,6 +1,6 @@
 ---
 capability: markdown-gate
-pin_algorithm: py3.13.x918c89/dart-analyzer-parseString/7.7.1
+pin_algorithm: py3.13.xd4331a/dart-analyzer-parseString/7.7.1
 pins:
   - lupin-mobile:tool.markdown_gate.ScopeError@6cf04239c0
   - lupin-mobile:tool.markdown_gate.parse_scope@770acf44c2
@@ -8,7 +8,7 @@ pins:
   - lupin-mobile:tool.markdown_gate.class_of@dd21e018e0
   - lupin-mobile:tool.markdown_gate.apply_class@30c31e86d1
   - lupin-mobile:tool.markdown_gate.waivers@7e1198c92b
-  - lupin-mobile:tool.markdown_gate.git@289c945d5c
+  - lupin-mobile:tool.git_util.git@289c945d5c
   - lupin-mobile:tool.markdown_gate.changed_pages@a6b80e7314
   - lupin-mobile:tool.markdown_gate.markdown_paths@edb1bc5e17
   - lupin-mobile:tool.markdown_gate.read_page@e808a8b910

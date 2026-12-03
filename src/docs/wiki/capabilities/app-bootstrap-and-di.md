@@ -1,14 +1,14 @@
 ---
 capability: app-bootstrap-and-di
-pin_algorithm: py3.13.xaad549/dart-analyzer-parseString/7.7.1
+pin_algorithm: py3.13.xd4331a/dart-analyzer-parseString/7.7.1
 pins:
   - lupin-mobile:lib.app.onWsAuthenticated@edf8811245
-  - lupin-mobile:lib.app.WsBlocDispatcher@09597ccb09
+  - lupin-mobile:lib.app.WsBlocDispatcher@88bf7896db
   - lupin-mobile:lib.app.LupinMobileApp@5beacad5a8
-  - lupin-mobile:lib.core.app_initialization.AppInitialization@06e08e7b20
+  - lupin-mobile:lib.core.app_initialization.AppInitialization@6898a4e92a
   - lupin-mobile:lib.core.build_info.BuildInfo@dc9837bc60
-  - lupin-mobile:lib.core.di.service_locator.ServiceLocator@64cb2bf1e6
-  - lupin-mobile:lib.core.di.service_locator.ServiceLocatorExtensions@2422ec60b4
+  - lupin-mobile:lib.core.di.service_locator.ServiceLocator@2a3b285251
+  - lupin-mobile:lib.core.di.service_locator.ServiceLocatorExtensions@d4d997a59c
   - lupin-mobile:lib.main.main@eccdce97fa
 ---
 # App bootstrap and dependency injection

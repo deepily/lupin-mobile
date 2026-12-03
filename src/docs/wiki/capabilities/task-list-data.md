@@ -1,10 +1,10 @@
 ---
 capability: task-list-data
-pin_algorithm: py3.13.xaad549/dart-analyzer-parseString/7.7.1
+pin_algorithm: py3.13.xd4331a/dart-analyzer-parseString/7.7.1
 pins:
   - lupin-mobile:lib.features.task_list.data.new_ticket.NewTicketFields@97d01bbc15
   - lupin-mobile:lib.features.task_list.data.new_ticket.NewTicketBuild@7e81b6b627
-  - lupin-mobile:lib.features.task_list.data.new_ticket.newTicketDetailFrom@ae64b416ac
+  - lupin-mobile:lib.features.task_list.data.new_ticket.newTicketDetailFrom@999b38c0e0
   - lupin-mobile:lib.features.task_list.data.new_ticket.NewTicketState@49c3fa9140
   - lupin-mobile:lib.features.task_list.data.new_ticket.NewTicketOutcome@96a7aef944
   - lupin-mobile:lib.features.task_list.data.new_ticket.describeNewTicketResult@f491b0ded3

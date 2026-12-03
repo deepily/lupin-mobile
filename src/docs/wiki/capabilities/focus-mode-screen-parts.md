@@ -1,16 +1,16 @@
 ---
 capability: focus-mode-screen-parts
-pin_algorithm: py3.13.xaad549/dart-analyzer-parseString/7.7.1
+pin_algorithm: py3.13.xd4331a/dart-analyzer-parseString/7.7.1
 pins:
   - lupin-mobile:lib.features.focus_mode.domain.focus_chat_bloc.sessionHashOf@f156650a94
   - lupin-mobile:lib.features.focus_mode.domain.focus_chat_bloc.senderWithSessionHash@5fdde6e00e
   - lupin-mobile:lib.features.focus_mode.domain.focus_chat_state.FocusHydration@e102ede055
   - lupin-mobile:lib.features.focus_mode.domain.focus_chat_state.FocusBand@2e29315d80
-  - lupin-mobile:lib.features.focus_mode.presentation.focus_mode_screen.focusDrawerSurfaces@794bd0d146
+  - lupin-mobile:lib.features.focus_mode.presentation.focus_mode_screen.focusDrawerSurfaces@6b55d5c75a
   - lupin-mobile:lib.features.focus_mode.presentation.focus_mode_screen.muteRosterLoader@8b8ee5e5d2
-  - lupin-mobile:lib.features.focus_mode.presentation.focus_mode_screen.pushPauseRepository@394c4a37ab
-  - lupin-mobile:lib.features.focus_mode.presentation.focus_mode_screen.heartbeatPokeRepository@5878128462
-  - lupin-mobile:lib.features.focus_mode.presentation.focus_mode_screen.focusDrawerTools@ac128250c8
+  - lupin-mobile:lib.features.focus_mode.presentation.focus_mode_screen.pushPauseRepository@2687a0042b
+  - lupin-mobile:lib.features.focus_mode.presentation.focus_mode_screen.heartbeatPokeRepository@9f62eadf53
+  - lupin-mobile:lib.features.focus_mode.presentation.focus_mode_screen.focusDrawerTools@7810ce21df
   - lupin-mobile:lib.features.focus_mode.presentation.focus_mode_screen.FocusDrawerSurface@1b099a6314
   - lupin-mobile:lib.features.focus_mode.presentation.speech_silenced_banner.SilencerHome@447b63cdb3
   - lupin-mobile:lib.features.focus_mode.presentation.speech_silenced_banner.SpeechSilencer@6b33459e34

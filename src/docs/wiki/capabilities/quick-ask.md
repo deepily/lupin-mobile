@@ -1,6 +1,6 @@
 ---
 capability: quick-ask
-pin_algorithm: py3.13.xaad549/dart-analyzer-parseString/7.7.1
+pin_algorithm: py3.13.xd4331a/dart-analyzer-parseString/7.7.1
 pins:
   - lupin-mobile:lib.features.quick_ask.domain.quick_ask_bloc.QuickAskBloc@ffac06cf87
   - lupin-mobile:lib.features.quick_ask.domain.quick_ask_state.QuickAskState@df9def6473
@@ -9,7 +9,7 @@ pins:
   - lupin-mobile:lib.features.quick_ask.domain.quick_ask_state.QuickAskInterview@1dabcf4bba
   - lupin-mobile:lib.features.quick_ask.domain.quick_ask_state.QuickAskPrompt@8e6e208321
   - lupin-mobile:lib.services.quick_ask.quick_ask_preferences.QuickAskPreferences@521d092cc4
-  - lupin-mobile:lib.features.quick_ask.presentation.quick_ask_screen.QuickAskScreen@af8f1c87a8
+  - lupin-mobile:lib.features.quick_ask.presentation.quick_ask_screen.QuickAskScreen@aaa9224d16
   - lupin-mobile:lib.features.quick_ask.domain.quick_ask_event.QuickAskConnectionChanged@b2e64c032f
   - lupin-mobile:lib.features.quick_ask.domain.quick_ask_event.QuickAskEntryDismissed@8e8a0d98bc
   - lupin-mobile:lib.features.quick_ask.domain.quick_ask_event.QuickAskEvent@fd3d3913c7

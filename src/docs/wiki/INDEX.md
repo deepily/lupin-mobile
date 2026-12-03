@@ -47,6 +47,7 @@ Rick approved the names. Drafted from the symbol index of `lupin-mobile` at gene
   - [[notification-bloc-events]] — The events the notification bloc accepts, from inbox load to gist request. `features/notifications`, `shared/models`
   - [[notification-bloc-states]] — The states the notification bloc emits, loaded views, gist and response states. `features/notifications`, `shared/models`
 - [[interactive-prompts]] — the yes or no, multiple-choice, open-ended and multi-question answer sheets. `features/notifications/presentation`, `shared/widgets`
+  - [[answer-forecast]] — The closed-by-default forecast of an answer and its seen reports. `features/notifications`
 - [[voice-personas]] — persona identity, the badge, labels and the speakerphone snapshot. `features/notifications/data`, `core/text`
 - [[quick-ask]] — a one-shot voice or text question to the server. `features/quick_ask`, `services/quick_ask`
   - [[quick-ask-events-and-state]] — The quick ask bloc's events, phases and block reasons. `features/quick_ask`, `services/quick_ask`

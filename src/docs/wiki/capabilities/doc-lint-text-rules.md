@@ -1,6 +1,6 @@
 ---
 capability: doc-lint-text-rules
-pin_algorithm: py3.13.x918c89/dart-analyzer-parseString/7.7.1
+pin_algorithm: py3.13.xd4331a/dart-analyzer-parseString/7.7.1
 pins:
   - lupin-mobile:tool.doc_lint.text_rules.line_of_offset@925672db9f
   - lupin-mobile:tool.doc_lint.text_rules.summary_findings@3622c7c291

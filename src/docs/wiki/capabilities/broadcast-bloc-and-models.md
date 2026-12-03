@@ -1,8 +1,8 @@
 ---
 capability: broadcast-bloc-and-models
-pin_algorithm: py3.13.xaad549/dart-analyzer-parseString/7.7.1
+pin_algorithm: py3.13.xd4331a/dart-analyzer-parseString/7.7.1
 pins:
-  - lupin-mobile:lib.features.broadcast.data.broadcast_models.BroadcastSendResult@cb311adec1
+  - lupin-mobile:lib.features.broadcast.data.broadcast_models.BroadcastSendResult@7a20697fa3
   - lupin-mobile:lib.features.broadcast.data.broadcast_models.BroadcastHistory@30db766e39
   - lupin-mobile:lib.features.broadcast.domain.broadcast_bloc.BroadcastEvent@96f8d3dce6
   - lupin-mobile:lib.features.broadcast.domain.broadcast_bloc.BroadcastRosterRequested@f7eecd20d2

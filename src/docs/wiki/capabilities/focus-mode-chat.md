@@ -1,8 +1,8 @@
 ---
 capability: focus-mode-chat
-pin_algorithm: py3.13.xaad549/dart-analyzer-parseString/7.7.1
+pin_algorithm: py3.13.xd4331a/dart-analyzer-parseString/7.7.1
 pins:
-  - lupin-mobile:lib.features.focus_mode.domain.focus_chat_bloc.FocusChatBloc@287bb507bd
+  - lupin-mobile:lib.features.focus_mode.domain.focus_chat_bloc.FocusChatBloc@6799cb9cad
   - lupin-mobile:lib.features.focus_mode.presentation.focus_chat_pane.FocusChatPane@b33abec535
   - lupin-mobile:lib.features.focus_mode.presentation.session_rail.SessionRail@377d91286e
   - lupin-mobile:lib.features.focus_mode.presentation.focus_filter_bar.FocusFilterBar@318b049ba0

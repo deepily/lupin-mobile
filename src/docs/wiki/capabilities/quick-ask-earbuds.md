@@ -1,6 +1,6 @@
 ---
 capability: quick-ask-earbuds
-pin_algorithm: py3.13.xaad549/dart-analyzer-parseString/7.7.1
+pin_algorithm: py3.13.xd4331a/dart-analyzer-parseString/7.7.1
 pins:
   - lupin-mobile:lib.features.quick_ask.presentation.earbud_hands_free.EarbudHandsFree@7cd0d34285
   - lupin-mobile:lib.features.quick_ask.domain.earbud_taps.EarbudGesture@cf393c96eb

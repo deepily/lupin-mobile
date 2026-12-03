@@ -1,8 +1,8 @@
 ---
 capability: scheduled-jobs
-pin_algorithm: py3.13.x6a05a1/dart-analyzer-parseString/7.7.1
+pin_algorithm: py3.13.xd4331a/dart-analyzer-parseString/7.7.1
 pins:
-  - lupin-mobile:lib.features.scheduled_jobs.data.cron_job_models.CronJob@078b8fcd2e
+  - lupin-mobile:lib.features.scheduled_jobs.data.cron_job_models.CronJob@97a66ecdd3
   - lupin-mobile:lib.features.scheduled_jobs.data.cron_job_models.CronJobList@734e302c9f
   - lupin-mobile:lib.features.scheduled_jobs.data.cron_job_repository.CronJobRepository@e758cca896
   - lupin-mobile:lib.features.scheduled_jobs.domain.scheduled_jobs_bloc.ScheduledJobsEvent@f20f0fc5dd

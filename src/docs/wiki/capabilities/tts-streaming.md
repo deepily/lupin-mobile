@@ -1,6 +1,6 @@
 ---
 capability: tts-streaming
-pin_algorithm: py3.13.xaad549/dart-analyzer-parseString/7.7.1
+pin_algorithm: py3.13.xd4331a/dart-analyzer-parseString/7.7.1
 pins:
   - lupin-mobile:lib.services.tts.speech_intent.isActionableQuestion@6c57a23748
   - lupin-mobile:lib.services.tts.speech_intent.shouldSpeakVerbatim@3b7abd1416
@@ -10,7 +10,7 @@ pins:
   - lupin-mobile:lib.services.tts.streaming_tts_player.TtsCompleteEvent@151378f6af
   - lupin-mobile:lib.services.tts.streaming_tts_player.TtsErrorEvent@0059294468
   - lupin-mobile:lib.services.tts.tts_orchestrator.TtsOutcome@00a65fe3ab
-  - lupin-mobile:lib.services.tts.tts_orchestrator.TtsOrchestrator@265aa87260
+  - lupin-mobile:lib.services.tts.tts_orchestrator.TtsOrchestrator@871b4db784
   - lupin-mobile:lib.services.tts.tts_orchestrator.TtsSender@6a01129142
   - lupin-mobile:lib.services.tts.tts_orchestrator.TtsSuppression@179de0276e
   - lupin-mobile:lib.services.tts.tts_orchestrator.TtsQueueItem@dc045be064

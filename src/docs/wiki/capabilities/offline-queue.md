@@ -1,6 +1,6 @@
 ---
 capability: offline-queue
-pin_algorithm: py3.13.xaad549/dart-analyzer-parseString/7.7.1
+pin_algorithm: py3.13.xd4331a/dart-analyzer-parseString/7.7.1
 pins:
   - lupin-mobile:lib.services.network.network_connectivity_service.NetworkConnectivityService@9945d00a15
   - lupin-mobile:lib.services.network.network_connectivity_service.NetworkState@d017df0aae

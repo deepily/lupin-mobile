@@ -1,19 +1,19 @@
 ---
 capability: agentic-job-forms
-pin_algorithm: py3.13.xaad549/dart-analyzer-parseString/7.7.1
+pin_algorithm: py3.13.xd4331a/dart-analyzer-parseString/7.7.1
 pins:
-  - lupin-mobile:lib.features.agentic.presentation.agentic_hub_screen.AgenticHubScreen@ada74757b6
+  - lupin-mobile:lib.features.agentic.presentation.agentic_hub_screen.AgenticHubScreen@9414fd6168
   - lupin-mobile:lib.features.agentic.data.agentic_common_models.AgenticJobType@0d3eb4e6a1
   - lupin-mobile:lib.features.agentic.domain.agentic_submission_bloc.AgenticSubmissionBloc@27fdc54171
-  - lupin-mobile:lib.features.agentic.data.agentic_repository.AgenticRepository@0ba0877a13
-  - lupin-mobile:lib.features.agentic.data.agentic_common_models.AgenticSubmitResponse@ac01e33154
+  - lupin-mobile:lib.features.agentic.data.agentic_repository.AgenticRepository@ed77ade67e
+  - lupin-mobile:lib.features.agentic.data.agentic_common_models.AgenticSubmitResponse@a5c0ddd4e5
   - lupin-mobile:lib.features.agentic.data.agentic_common_models.AgenticApiException@526a8f9255
   - lupin-mobile:lib.features.agentic.presentation.test_fix_expediter_form.TestFixExpediterForm@ec4a880f1d
-  - lupin-mobile:lib.features.agentic.data.deep_research_models.DeepResearchReport@7ef3ea7d3e
-  - lupin-mobile:lib.features.agentic.data.bug_fix_expediter_models.BugFixExpediterRequest@2ae8190e8d
+  - lupin-mobile:lib.features.agentic.data.deep_research_models.DeepResearchReport@9aad554f93
+  - lupin-mobile:lib.features.agentic.data.bug_fix_expediter_models.BugFixExpediterRequest@9308876e9c
   - lupin-mobile:lib.features.agentic.data.chained_models.ResearchToPodcastRequest@a264a3d81b
-  - lupin-mobile:lib.features.agentic.data.chained_models.ResearchToPresentationRequest@9479cff0b4
-  - lupin-mobile:lib.features.agentic.data.deep_research_models.DeepResearchRequest@8fcbeef01b
+  - lupin-mobile:lib.features.agentic.data.chained_models.ResearchToPresentationRequest@e240cafe9f
+  - lupin-mobile:lib.features.agentic.data.deep_research_models.DeepResearchRequest@3be3acd24e
   - lupin-mobile:lib.features.agentic.presentation.agentic_form_reset.AgenticFormResetOnOpen@5ea8dd6081
 ---
 # Agentic job forms

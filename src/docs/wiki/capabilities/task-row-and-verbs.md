@@ -1,15 +1,15 @@
 ---
 capability: task-row-and-verbs
-pin_algorithm: py3.13.xaad549/dart-analyzer-parseString/7.7.1
+pin_algorithm: py3.13.xd4331a/dart-analyzer-parseString/7.7.1
 pins:
-  - lupin-mobile:lib.features.fleet.data.task_row_model.TaskRowModel@aaa437a2dc
+  - lupin-mobile:lib.features.fleet.data.task_row_model.TaskRowModel@7dd3475e2e
   - lupin-mobile:lib.features.fleet.data.task_row_schema.RowSchema@66acde2589
   - lupin-mobile:lib.features.fleet.presentation.task_row.TaskRow@334cfcf37e
   - lupin-mobile:lib.features.fleet.presentation.task_field_controls.TaskFieldControls@56faff02e3
   - lupin-mobile:lib.features.fleet.data.task_write_repository.TaskVerb@cb97457a54
-  - lupin-mobile:lib.features.fleet.data.task_write_repository.TaskWriteRepository@d0b9918e32
+  - lupin-mobile:lib.features.fleet.data.task_write_repository.TaskWriteRepository@c8c762b166
   - lupin-mobile:lib.features.fleet.data.task_write_repository.TaskAwaitingApprovalException@f77ef8deb4
-  - lupin-mobile:lib.features.fleet.domain.unsent_write.UnsentWrite@0b2cd7cedd
+  - lupin-mobile:lib.features.fleet.domain.unsent_write.UnsentWrite@722c45c452
   - lupin-mobile:lib.features.fleet.data.task_verbs.VerbNeeds@6224e46647
   - lupin-mobile:lib.features.fleet.data.task_verbs.buildTaskVerb@dfdc85f530
   - lupin-mobile:lib.features.fleet.data.task_verbs.verbLegality@8eaaec35ca

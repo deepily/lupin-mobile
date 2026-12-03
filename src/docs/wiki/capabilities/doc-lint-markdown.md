@@ -1,6 +1,6 @@
 ---
 capability: doc-lint-markdown
-pin_algorithm: py3.13.x918c89/dart-analyzer-parseString/7.7.1
+pin_algorithm: py3.13.xd4331a/dart-analyzer-parseString/7.7.1
 pins:
   - lupin-mobile:tool.doc_lint.md_lint.blank_fences@90b46154af
   - lupin-mobile:tool.doc_lint.md_lint.blank_non_prose@7e3671f614

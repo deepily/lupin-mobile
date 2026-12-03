@@ -1,11 +1,11 @@
 ---
 capability: artifact-viewers
-pin_algorithm: py3.13.xaad549/dart-analyzer-parseString/7.7.1
+pin_algorithm: py3.13.xd4331a/dart-analyzer-parseString/7.7.1
 pins:
   - lupin-mobile:lib.features.artifacts.audio_artifact_player.AudioArtifactPlayer@2b50495fdd
-  - lupin-mobile:lib.features.artifacts.markdown_report_viewer.MarkdownReportViewer@e0b63ed659
+  - lupin-mobile:lib.features.artifacts.markdown_report_viewer.MarkdownReportViewer@3853445474
   - lupin-mobile:lib.features.artifacts.slide_deck_viewer.SlideDeckViewer@da37c867bb
-  - lupin-mobile:lib.services.artifacts.io_file_service.IoFileService@22cd8b9bd6
+  - lupin-mobile:lib.services.artifacts.io_file_service.IoFileService@77788709d3
   - lupin-mobile:lib.services.artifacts.io_file_service.IoFileException@d77a03a270
 ---
 # Artifact viewers

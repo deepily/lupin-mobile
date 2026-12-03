@@ -1,6 +1,6 @@
 ---
 capability: task-verbs-and-write-repository
-pin_algorithm: py3.13.xaad549/dart-analyzer-parseString/7.7.1
+pin_algorithm: py3.13.xd4331a/dart-analyzer-parseString/7.7.1
 pins:
   - lupin-mobile:lib.features.fleet.data.task_row_model.TaskBlocker@742a411c40
   - lupin-mobile:lib.features.fleet.data.task_row_schema.RowCell@7cd69e4b62
@@ -9,7 +9,7 @@ pins:
   - lupin-mobile:lib.features.fleet.data.task_verbs.verbReasonComplaint@57d16e07f4
   - lupin-mobile:lib.features.fleet.data.task_verbs.verbDateComplaint@c96b086228
   - lupin-mobile:lib.features.fleet.data.task_verbs.VerbLegality@60af1cd419
-  - lupin-mobile:lib.features.fleet.data.task_write_repository.TaskWriteException@672af91948
+  - lupin-mobile:lib.features.fleet.data.task_write_repository.TaskWriteException@47e1f24fd9
   - lupin-mobile:lib.features.fleet.presentation.pane_host_screen.PaneHostScreen@1f6963acab
   - lupin-mobile:lib.features.fleet.presentation.verb_reason_sheet.VerbReasonSheet@3c88febfb5
   - lupin-mobile:lib.features.fleet.presentation.verb_reason_sheet.showVerbReasonSheet@eba61e6e99

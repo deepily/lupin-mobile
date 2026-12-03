@@ -1,9 +1,9 @@
 ---
 capability: transcript-stream-events-and-frames
-pin_algorithm: py3.13.xaad549/dart-analyzer-parseString/7.7.1
+pin_algorithm: py3.13.xd4331a/dart-analyzer-parseString/7.7.1
 pins:
-  - lupin-mobile:lib.features.transcript.data.transcript_models.TranscriptStateFrame@1baad2af96
-  - lupin-mobile:lib.features.transcript.data.transcript_models.TranscriptBacklog@4f834e2feb
+  - lupin-mobile:lib.features.transcript.data.transcript_models.TranscriptStateFrame@9edd74409b
+  - lupin-mobile:lib.features.transcript.data.transcript_models.TranscriptBacklog@d221e148a9
   - lupin-mobile:lib.features.transcript.domain.transcript_stream_bloc.TranscriptEvent@4f1403f292
   - lupin-mobile:lib.features.transcript.domain.transcript_stream_bloc.TranscriptEarlierLoaded@34e67071b9
   - lupin-mobile:lib.features.transcript.domain.transcript_stream_bloc.TranscriptStateReceived@2514eb27c2

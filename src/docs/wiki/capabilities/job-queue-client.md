@@ -1,10 +1,10 @@
 ---
 capability: job-queue-client
-pin_algorithm: py3.13.xaad549/dart-analyzer-parseString/7.7.1
+pin_algorithm: py3.13.xd4331a/dart-analyzer-parseString/7.7.1
 pins:
-  - lupin-mobile:lib.features.queue.data.queue_repository.QueueRepository@3dce1bc787
+  - lupin-mobile:lib.features.queue.data.queue_repository.QueueRepository@a985f73033
   - lupin-mobile:lib.features.queue.data.queue_models.QueueApiException@e4ad48ef87
-  - lupin-mobile:lib.features.queue.data.queue_models.AskResponse@1cf3669566
+  - lupin-mobile:lib.features.queue.data.queue_models.AskResponse@32a6073f2e
   - lupin-mobile:lib.features.queue.data.queue_models.SpokenAskEvent@06445f7c78
   - lupin-mobile:lib.features.queue.domain.queue_bloc.QueueBloc@7d42e09a9e
   - lupin-mobile:lib.features.queue.domain.job_lifecycle.JobLifecycleState@8fb2eee51e

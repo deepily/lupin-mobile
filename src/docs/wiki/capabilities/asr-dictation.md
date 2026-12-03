@@ -1,9 +1,9 @@
 ---
 capability: asr-dictation
-pin_algorithm: py3.13.xaad549/dart-analyzer-parseString/7.7.1
+pin_algorithm: py3.13.xd4331a/dart-analyzer-parseString/7.7.1
 pins:
   - lupin-mobile:lib.services.asr.asr_service.AsrException@c9ccd96e88
-  - lupin-mobile:lib.services.asr.asr_service.AsrService@32ec4349ac
+  - lupin-mobile:lib.services.asr.asr_service.AsrService@4d7367feb6
   - lupin-mobile:lib.services.asr.dictation_splice.spliceDictation@f35ab13be4
   - lupin-mobile:lib.services.asr.voice_capture_session.VoiceCaptureSession@e4bb43605d
   - lupin-mobile:lib.services.asr.voice_capture_session.VoiceCapture@ec23df4279

@@ -1,13 +1,13 @@
 ---
 capability: live-transcript
-pin_algorithm: py3.13.xaad549/dart-analyzer-parseString/7.7.1
+pin_algorithm: py3.13.xd4331a/dart-analyzer-parseString/7.7.1
 pins:
-  - lupin-mobile:lib.features.transcript.data.transcript_repository.TranscriptRepository@09cbf3c45e
-  - lupin-mobile:lib.features.transcript.domain.transcript_stream_bloc.TranscriptStreamBloc@d04cce530a
+  - lupin-mobile:lib.features.transcript.data.transcript_repository.TranscriptRepository@ed37fca1a1
+  - lupin-mobile:lib.features.transcript.domain.transcript_stream_bloc.TranscriptStreamBloc@47472b27c1
   - lupin-mobile:lib.features.transcript.domain.transcript_frame_router.TranscriptFrameRouter@653045d452
   - lupin-mobile:lib.features.transcript.data.transcript_models.TranscriptBlock@348a7d7377
   - lupin-mobile:lib.features.transcript.data.transcript_models.TranscriptBlockKind@be810b59b4
-  - lupin-mobile:lib.features.transcript.data.transcript_models.TranscriptAppend@1ce8200505
+  - lupin-mobile:lib.features.transcript.data.transcript_models.TranscriptAppend@74ed7204fd
   - lupin-mobile:lib.features.transcript.data.transcript_repository.TranscriptRefused@01cca107ff
   - lupin-mobile:lib.features.transcript.presentation.live_console_screen.LiveConsoleScreen@eac7a393fa
   - lupin-mobile:lib.features.transcript.presentation.transcript_block_view.TranscriptBlockView@b39bb7625f

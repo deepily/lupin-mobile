@@ -1,8 +1,8 @@
 ---
 capability: test-keys-and-fixtures
-pin_algorithm: py3.13.xaad549/dart-analyzer-parseString/7.7.1
+pin_algorithm: py3.13.xd4331a/dart-analyzer-parseString/7.7.1
 pins:
-  - lupin-mobile:lib.core.testing.test_keys.TestKeys@f02c173671
+  - lupin-mobile:lib.core.testing.test_keys.TestKeys@c4332d2c33
 ---
 # Test keys
 

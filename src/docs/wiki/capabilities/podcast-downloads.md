@@ -1,6 +1,6 @@
 ---
 capability: podcast-downloads
-pin_algorithm: py3.13.xaad549/dart-analyzer-parseString/7.7.1
+pin_algorithm: py3.13.xd4331a/dart-analyzer-parseString/7.7.1
 pins:
   - lupin-mobile:lib.services.audio.podcast_cache.PodcastCache@419f40877e
   - lupin-mobile:lib.services.audio.podcast_cache.CachedPodcast@6041994846
@@ -13,7 +13,7 @@ pins:
   - lupin-mobile:lib.features.artifacts.podcast_play.podcastCacheName@34c76c9f93
   - lupin-mobile:lib.features.artifacts.podcast_play.audioPathOf@4f41dc6590
   - lupin-mobile:lib.features.artifacts.podcast_prefetch.PodcastPrefetcher@9948bb4cc3
-  - lupin-mobile:lib.features.artifacts.podcast_download_sheet.showPodcastDataSheet@e7c3dfc17b
+  - lupin-mobile:lib.features.artifacts.podcast_download_sheet.showPodcastDataSheet@69d3fe936c
 ---
 # Podcast downloads
 

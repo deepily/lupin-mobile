@@ -1,11 +1,11 @@
 ---
 capability: doc-viewer-client
-pin_algorithm: py3.13.xaad549/dart-analyzer-parseString/7.7.1
+pin_algorithm: py3.13.xd4331a/dart-analyzer-parseString/7.7.1
 pins:
   - lupin-mobile:lib.features.docs.data.doc_link.DocLinkKind@8f096e7578
   - lupin-mobile:lib.features.docs.data.doc_link.classifyDocHref@1f78b1f2fd
   - lupin-mobile:lib.features.docs.data.doc_link.parseDocLinks@7e1176ccd1
-  - lupin-mobile:lib.features.docs.data.doc_repository.DocRepository@e18928a8e4
+  - lupin-mobile:lib.features.docs.data.doc_repository.DocRepository@6c275b6b86
   - lupin-mobile:lib.features.docs.data.doc_models.DocContentKind@357188f661
   - lupin-mobile:lib.features.docs.presentation.doc_viewer_screen.DocViewerScreen@2f0f965036
   - lupin-mobile:lib.features.docs.presentation.doc_split_host.DocSplitHost@8af502830a
@@ -13,7 +13,7 @@ pins:
   - lupin-mobile:lib.features.docs.data.doc_upload.tokenHasAdminRole@16c14af818
   - lupin-mobile:lib.features.docs.data.doc_upload.DocUploadConflict@3b7a4da05c
   - lupin-mobile:lib.features.docs.presentation.abstract_body.AbstractBody@0ebcb6b10d
-  - lupin-mobile:lib.features.docs.presentation.doc_split_host.DocSplitHostState@bc10e3006e
+  - lupin-mobile:lib.features.docs.presentation.doc_split_host.DocSplitHostState@78f3aaec47
   - lupin-mobile:lib.features.docs.data.doc_link.DocLink@7b51c86621
   - lupin-mobile:lib.features.docs.data.doc_models.DocApiException@5c7e686ceb
 ---

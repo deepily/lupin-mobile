@@ -1,21 +1,21 @@
 ---
 capability: job-queue-models
-pin_algorithm: py3.13.xaad549/dart-analyzer-parseString/7.7.1
+pin_algorithm: py3.13.xd4331a/dart-analyzer-parseString/7.7.1
 pins:
   - lupin-mobile:lib.features.queue.data.queue_models.AskRequest@e2ba002564
   - lupin-mobile:lib.features.queue.data.queue_models.SubmitRequest@4d05f9e90a
-  - lupin-mobile:lib.features.queue.data.queue_models.PushJobResponse@7785d29ae1
+  - lupin-mobile:lib.features.queue.data.queue_models.PushJobResponse@8bfc97eb3f
   - lupin-mobile:lib.features.queue.data.queue_models.ResumeRequest@3bfe8e011b
   - lupin-mobile:lib.features.queue.data.queue_models.SpokenAskTranscript@c61cd51f80
   - lupin-mobile:lib.features.queue.data.queue_models.SpokenAskResult@9289f71aed
-  - lupin-mobile:lib.features.queue.data.queue_models.JobSummary@609f8ae101
+  - lupin-mobile:lib.features.queue.data.queue_models.JobSummary@84b76b97b3
   - lupin-mobile:lib.features.queue.data.queue_models.QueueResponse@8711950407
-  - lupin-mobile:lib.features.queue.data.queue_models.JobHistoryEntry@a2f50e164f
+  - lupin-mobile:lib.features.queue.data.queue_models.JobHistoryEntry@db2c019166
   - lupin-mobile:lib.features.queue.data.queue_models.JobHistoryPage@35b6507f08
-  - lupin-mobile:lib.features.queue.data.queue_models.JobInteraction@36399d47ce
-  - lupin-mobile:lib.features.queue.data.queue_models.JobInteractionsResponse@e101b99012
+  - lupin-mobile:lib.features.queue.data.queue_models.JobInteraction@80b8b2990a
+  - lupin-mobile:lib.features.queue.data.queue_models.JobInteractionsResponse@a06580642b
   - lupin-mobile:lib.features.queue.data.queue_models.MessageDeliveredResponse@1909d60774
-  - lupin-mobile:lib.features.queue.data.queue_models.ResumeCheckpointResponse@1d194b1844
+  - lupin-mobile:lib.features.queue.data.queue_models.ResumeCheckpointResponse@309024ecc0
   - lupin-mobile:lib.shared.models.job.JobStatus@bb58ee0bda
 ---
 # Job queue models

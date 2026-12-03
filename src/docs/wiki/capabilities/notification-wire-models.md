@@ -1,23 +1,23 @@
 ---
 capability: notification-wire-models
-pin_algorithm: py3.13.xaad549/dart-analyzer-parseString/7.7.1
+pin_algorithm: py3.13.xd4331a/dart-analyzer-parseString/7.7.1
 pins:
   - lupin-mobile:lib.features.notifications.data.ask_resolution.classifyRespondFailure@f1c7b8055f
   - lupin-mobile:lib.features.notifications.data.ask_resolution.classifyResumeStatus@a3fcafd949
   - lupin-mobile:lib.features.notifications.data.notification_models.SpeakerphoneRecord@54eb777ac2
-  - lupin-mobile:lib.features.notifications.data.notification_models.NotificationListResponse@bae9755c4a
-  - lupin-mobile:lib.features.notifications.data.notification_models.NextNotificationResponse@28625a8cbc
-  - lupin-mobile:lib.features.notifications.data.notification_models.StatusAckResponse@50c32d2db8
+  - lupin-mobile:lib.features.notifications.data.notification_models.NotificationListResponse@3c61dd92dd
+  - lupin-mobile:lib.features.notifications.data.notification_models.NextNotificationResponse@a61e1cca81
+  - lupin-mobile:lib.features.notifications.data.notification_models.StatusAckResponse@6b316fe9f9
   - lupin-mobile:lib.features.notifications.data.notification_models.BulkDeleteResponse@11252f447b
   - lupin-mobile:lib.features.notifications.data.notification_models.DateSummary@f9ff4d8c6b
   - lupin-mobile:lib.features.notifications.data.notification_models.ConversationDeleteResponse@4fc31fae4d
   - lupin-mobile:lib.features.notifications.data.notification_models.DateDeleteResponse@7749af8053
-  - lupin-mobile:lib.features.notifications.data.notification_models.ActiveConversationResponse@040cc0cd18
-  - lupin-mobile:lib.features.notifications.data.notification_models.ProjectSession@222d4bf053
+  - lupin-mobile:lib.features.notifications.data.notification_models.ActiveConversationResponse@56f0ec44f0
+  - lupin-mobile:lib.features.notifications.data.notification_models.ProjectSession@05b59916a3
   - lupin-mobile:lib.features.notifications.data.notification_models.GistResponse@02bdafdbcb
   - lupin-mobile:lib.features.notifications.data.notification_models.NotificationResponsePayload@df3990c826
-  - lupin-mobile:lib.features.notifications.data.notification_models.NotificationResponseAck@02d5c1c033
-  - lupin-mobile:lib.features.notifications.data.notification_models.NotifyDispatchResponse@26fed753b7
+  - lupin-mobile:lib.features.notifications.data.notification_models.NotificationResponseAck@181d4e8549
+  - lupin-mobile:lib.features.notifications.data.notification_models.NotifyDispatchResponse@d95e4d73d1
   - lupin-mobile:lib.features.notifications.data.notification_models.NotifyRequest@ac12198218
   - lupin-mobile:lib.features.notifications.data.notification_models.GistRequest@2de1a0b0a1
 ---

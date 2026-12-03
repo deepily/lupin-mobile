@@ -1,8 +1,8 @@
 ---
 capability: pre-commit-markdown-step-tests
-pin_algorithm: py3.13.x918c89/dart-analyzer-parseString/7.7.1
+pin_algorithm: py3.13.xd4331a/dart-analyzer-parseString/7.7.1
 pins:
-  - lupin-mobile:tool.test_blocking_markdown_gate.make_repo@eb1e0567bf
+  - lupin-mobile:tool.test_blocking_markdown_gate.make_repo@61063d77ba
   - lupin-mobile:tool.test_blocking_markdown_gate.run_main_with_dart_checks_passing@5306fc6e74
   - lupin-mobile:tool.test_blocking_markdown_gate.overwrite_tool@3297d81a1e
   - lupin-mobile:tool.test_blocking_markdown_gate.test_a_staged_page_with_findings_refuses_the_commit@0faa8e6034

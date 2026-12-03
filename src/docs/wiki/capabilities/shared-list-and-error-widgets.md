@@ -1,9 +1,9 @@
 ---
 capability: shared-list-and-error-widgets
-pin_algorithm: py3.13.x6a05a1/dart-analyzer-parseString/7.7.1
+pin_algorithm: py3.13.xd4331a/dart-analyzer-parseString/7.7.1
 pins:
-  - lupin-mobile:lib.shared.widgets.confirm_sheet.showConfirmSheet@aef90e0292
-  - lupin-mobile:lib.shared.widgets.error_notice_banner.ErrorNoticeBanner@058d850e08
+  - lupin-mobile:lib.shared.widgets.confirm_sheet.showConfirmSheet@3e8f44d9d9
+  - lupin-mobile:lib.shared.widgets.error_notice_banner.ErrorNoticeBanner@cfec03a647
   - lupin-mobile:lib.shared.widgets.error_retry_view.ErrorRetryView@2d56457637
   - lupin-mobile:lib.shared.widgets.error_snack_bar.showErrorSnackBar@bc449eea8d
   - lupin-mobile:lib.shared.widgets.nav_card.NavCard@7aa01160fc
@@ -13,18 +13,18 @@ pins:
   - lupin-mobile:lib.shared.widgets.group_disclosure_row.GroupDisclosureRow@317d680696
   - lupin-mobile:lib.shared.widgets.icon_notice.IconNotice@ec5d07a825
   - lupin-mobile:lib.shared.widgets.settings_section_header.SettingsSectionHeader@213afcd788
+  - lupin-mobile:lib.shared.widgets.confirm_sheet.showConfirmDialog@57fbb945d0
 ---
 # Shared list and error widgets
 
 Small widgets in `shared/widgets` used by several screens. Themes and constants are on [[theme-and-shared-widgets]].
 
 ## What it does
-- `showConfirmSheet` asks a yes or no in a bottom sheet and returns true only for the confirm button. Decline and dismissal both give false.
+- `showConfirmSheet` asks a yes or no in a bottom sheet and returns true only for the confirm button. Decline and dismissal both give false. `showConfirmDialog` asks the same question in a centred dialog.
 - The podcast prompts use `showConfirmSheet`. See [[podcast-from-viewer]].
-- `ErrorNoticeBanner` is an error-coloured box whose text is a live region, so a screen reader announces it. The task, holding and broadcast panes use it.
-- Focus usually still sits on the pressed button, so nothing else would announce the notice.
+- `ErrorNoticeBanner` is an error-coloured box whose text is a live region, so a screen reader announces it. The task, holding and broadcast panes use it. Focus usually still sits on the pressed button, so nothing else would announce the notice.
 - `ErrorRetryView` is a centred message over a Retry button for list screens. `showIcon` adds an error icon and switches the button to the tonal style.
-- `showErrorSnackBar` shows a red snackbar on the context's messenger. The artifact and document viewers use it.
+- `showErrorSnackBar` shows a red snackbar on the context's messenger. The artifact and document viewers, the agentic forms and the queue screens use it.
 - `NavCard` is a tappable card with an icon, title, subtitle and chevron. The home and agentic lists use it.
 - `RefreshableEmptyState` puts the empty-list text in a scrollable body, so pull-to-refresh works with no rows.
 - `SectionHeaderRow` is the header of a group: an icon, a title and an optional count. `SettingsSectionHeader` is the title above one section of a settings list.

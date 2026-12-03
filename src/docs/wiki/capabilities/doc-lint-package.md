@@ -1,6 +1,6 @@
 ---
 capability: doc-lint-package
-pin_algorithm: py3.13.x918c89/dart-analyzer-parseString/7.7.1
+pin_algorithm: py3.13.xd4331a/dart-analyzer-parseString/7.7.1
 pins:
   - lupin-mobile:tool.doc_lint.dartdoc_lint.doc_comment_lines@64cbf3718d
   - lupin-mobile:tool.doc_lint.dartdoc_lint.doc_blocks@9e37dd2edf
