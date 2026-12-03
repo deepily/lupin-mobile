@@ -30,14 +30,12 @@ class AsrException implements Exception {
 /// Push-to-talk record, upload and transcript for the focus-mode voice reply.
 ///
 /// Bundles the recorder lifecycle, temp-file cleanup and typed [AsrException] mapping around the
-/// multipart upload. That cohesion does not belong in the generic `HttpService` wrapper; the multipart
-/// mechanics follow the pattern in `http_service.dart`.
+/// multipart upload. That cohesion does not belong in the generic `HttpService` wrapper.
 ///
 /// Endpoint: `POST /api/v2/transcribe` (lupin `v2_ask.py`). It needs the bearer the injected [dio]
 /// already carries and answers `{ transcription, trace: { stt_ms, upload_bytes } }`. A 422 means an empty
 /// upload or no recognisable speech; a 503 carries Retry-After because the GPU is busy.
-/// The MP3 sibling endpoint queues a multimodal job, the wrong tool for chat replies; see the
-/// deprecation note on `HttpService.uploadAndTranscribe`.
+/// The MP3 sibling endpoint queues a multimodal job, the wrong tool for chat replies.
 /// Design: src/docs/decisions/README.md (R-ASR-v2-door)
 class AsrService {
   final Dio           _dio;

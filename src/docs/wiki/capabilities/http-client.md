@@ -32,7 +32,6 @@ One shared `Dio` carries every call to the Lupin FastAPI server. `AuthIntercepto
 - Don't log a query string. It can carry a token. Use `requestLogContext`.
 - Don't replay a multipart request without cloning the `FormData`. The first attempt consumes it.
 - Don't refresh on an `/auth/login` or `/auth/refresh` 401, on a request already retried, or while a refresh is running. The interceptor skips all three.
-- Don't use `uploadAndTranscribe` for voice replies. It is deprecated, and `AsrService` posts to the synchronous endpoint. See [[asr-dictation]].
 
 ## Invariants
 - One refresh runs at a time, and one request is retried at most once.
