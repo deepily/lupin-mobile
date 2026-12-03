@@ -15,6 +15,36 @@ Most recent entries (2026-10-09 onward) are retained below.
 
 ---
 
+## 2026.12.02 | Session `40079b3b` (Tiffany): failed reuse sweep, job resilience, 20 code folds, the answer forecast button, wiki lint
+
+Seats spawned through the day: Rachel, Maya, Tiberius, Pocholo, María; all reaped with mementos. 17 commits on mobile, none pushed until Rick's word at session end.
+
+- **The "failed" reuse sweep was a false alarm**: the server was down until 10:16. The 10:30 run then found the catch-up run's lock and left no record.
+  - Lupin row `014b5287` (Tiberius) landed the fix in Lupin at `8b8c7100d`, `e159521e9` and `2895ce11b`.
+  - A held lock now writes a skipped record, and a missed daily job catches up hourly.
+  - Refused credentials stop the run and file one "log in again" ticket. Tickets queue while the server is down.
+  - A run that holds its lock is never called silent.
+- **Cron catch-up installed** (row `036a4e56`, after Rick's release): 41 of 41 job lines.
+  - The arbiter and :7999 were restarted onto the new code.
+  - That cleared a false "librarian silent" alert: the old code misread the catch-up line as the schedule.
+- **Morning fixes**: the theme-change crash (row `34c3ad51`) and the holding-area confirm sheet (row `78337b33`), merged at `64fad97`.
+  - The 422 "no speech" contract (row `f487ad9a`) and the retry timeout (row `5f5339e6`, 30 s to 240 s), merged at `e0c14e4`.
+  - Maya's ten wiki rollups merged at `c07adf6`, and the long-unstaged pin re-stamps at `60203bf`.
+- **Duplicate-check rulings** (rows `a65caa5b`, `71702e1f`, `ff1056e8`, `0817f69c`; Tiberius): 260 functions ruled, and 16 fold rows filed.
+- **15 folds** after Rick's release:
+  - `52a7439` (Tiberius): stable sort, replay stream, speech bound, tool git helpers.
+  - `b97de99` (María): fleet GET, refresh race, unsent write, request toJson; `checkHealth` deleted.
+  - `f5240a1` (Pocholo): notification card, confirm dialog, error banner, admin-gated settings, slide deck download.
+- **Three follow-ups**: `51a116b` (12 red snack bars call `showErrorSnackBar`; the focus chat bubble uses `NotificationCardBody`) and `eb8cec5` (dead TTS and upload methods deleted).
+- **Answer forecast button** (row `cd94755a`, handed over by Cheech under Rick's 24 Nov ruling): `c112a12`. "Show forecast" starts closed on every card that needs an answer, each state has its own text, and each seen report goes once. Nothing in the app read the forecast before, so it cannot answer a card.
+- **Mobile wiki lint** (row `f1f3b3de`): `860de53` re-stamps and re-pins 85 pages and adds `answer-forecast`. Lint went from about 170 findings to 8, all `tool/test_*.py`, covered by held Lupin row `3fc1300d`.
+- **Cheech's W2-5 receipts**: all four reuse tools stayed inside the mobile checkout after his fix and Rick's `/mcp` reconnect.
+- **APK**: 2026.12.02 build 4 at `c112a12` with FCM.
+- **TODO.md**: the 31 Oct to 11 Nov closes moved to `todo-archive/2026-10-31-to-11-11-todo.md` (Rick: yes).
+- **Lessons**:
+  - Don't bounce :7999 while a merge gate's live probe is running. It failed AC-G2 once.
+  - A saved file is not a served file. Restart the servers after a Lupin change that the alert watcher reads.
+
 ## 2026.12.01 | Session `f460ed5b` (Tiffany): info notification type, trust removal, duplicate folds, cache removal, triage of Rick's promoted rows
 
 Skeleton crew in the morning, then off. Seats spawned through the day: Clayton, Krishna, Maya, Pocholo, Tiberius; all reaped with mementos. 17 commits, none pushed until Rick's word at session end.

@@ -1,6 +1,27 @@
 # TODO
 
-## Resume here: 2026-12-01 close (Tiffany)
+## Resume here: 2026-12-02 close (Tiffany)
+
+The working branch is `wip-v0.2.3-2026.11.04-tracking-lupin` at `860de53` plus the close's tracking commit. Owed work is in the store; my board is clear.
+
+- [ ] Held Lupin row `3fc1300d` (P5): the indexer should skip `tool/test_*.py` for lupin-mobile. Once Rick approves, staff it; it clears the last 8 wiki lint findings.
+- [ ] 4 Dec at 09:00 Eastern: when the duplicate-check pass has cleared, set the mobile cap back to 800 (parked row `323a8d3e`). 57 definitions were left on 2 Dec.
+- [ ] The main conversation screen shows no answer forecast, because its wire model has no `prediction_hint`. Revisit only if the server starts sending it there.
+- [ ] Next time this seat needs the reuse tools, ask Rick to reconnect cosa-voice with `/mcp` (Cheech's 18:01 extractor change).
+- [ ] Housekeeping: seat tree `.claude/worktrees/seat-cc-author-tiffany-3` is kept for the janitor.
+
+### Decisions Log — 2026-12-02 (session `40079b3b`, Tiffany)
+
+- Rick: look into the failed reuse sweep and file a ticket for a fallback strategy (voice). It was a false alarm (server down until 10:16, then the lock); the fix is Lupin row `014b5287`.
+- Rick: released the cron install and the 15 fold rows, then the three follow-ups (holding area).
+- Tiffany: a measured bug is fixed without Rick's sign-off (the 30 s retry timeout, row `5f5339e6`).
+- Tiffany: the vendored doc-lint `_blank` duplicate stays, because those files must stay byte-identical to Lupin.
+- Tiffany: three request models keep their own toJson, because their endpoints rename keys.
+- Tiffany: the forecast ticket `cd94755a` was taken on Rick's 24 Nov ruling ("File it as a ticket for Tiffany"), which overrides the earlier park.
+- Tiffany: the last 8 wiki lint findings share one cause, so one Lupin row covers them.
+- Rick: archive the older TODO closes; end of session with a push and a backup (voice).
+
+## Earlier: 2026-12-01 close (Tiffany)
 
 The working branch is `wip-v0.2.3-2026.11.04-tracking-lupin` at `fed06ee` plus the evening close's tracking commit. Owed work is in the store.
 
@@ -62,97 +83,8 @@ The working branch is `wip-v0.2.3-2026.11.04-tracking-lupin`, pushed at this ses
 - Rick: 2 of 3 is a pass; "mark it as finished for the moment". Pocket mode `3a8005c1` dropped (card yes).
 - Tiffany: the earbud dump script stays in `src/scripts/`, for the next routing question.
 
-## Earlier: 2026-11-11 close (Tiffany)
-
-- [x] Public APK pulled (`cbdec4ca`), re-pin (`df84ddae`), fixed-wait sweep (`065ee0ee`), wiki rollups, baseline cost (`2ee18321`). Session `14de3771`
-
-### Decisions Log — 2026-11-11 (session `14de3771`, Tiffany)
-
-- Rick: delete just the APK asset from the public v0.2.2 release (card answer); he ran the API delete himself.
-- Rick: call him back for the earbud check at 7 pm Eastern (comment on the card).
-- Tiffany: the baseline cost cites 0.9 judge calls per definition, the plan's only per-definition rate. The per-run figure (747 to 782 calls) is used only to price a call.
-
-## Earlier: 2026-11-09 close (Tiffany)
-
-The working branch is `wip-v0.2.3-2026.11.04-tracking-lupin` at `da3f69e`, and the APK is "2026.11.09 build 3". Owed work is in the store, and Rick's rows come back 10 Nov at 09:00 Eastern. The status report is `io/status/2026.11.09-tiffany-status-report.md`.
-
-- [ ] Earbud check on build 3 (rows `c643b1b0` and `bcc9cba3`); respawn Clayton from `io/mementos/clayton.md`.
-- [ ] Pull the public APK (row `cbdec4ca`): remove just the asset (recommended), delete the release, make the repo private, or restrict the key only.
-- [ ] notification_bloc_test re-pin (row `df84ddae`): Rick runs the script named on the row; then Tiberius checks, and I merge `718a205` plus the pin.
-- [ ] Fixed-wait sweep of about 80 tests (row `065ee0ee`, approved), plus three wiki-librarian rollups (P5).
-
-### Decisions Log — 2026-11-09 (session `21b94fbc`, Tiffany)
-
-- Rick: no CI for now ("I don't want CI I don't need it"). Row `23c5580e` is dropped, the session-start CI check is removed, and the workflows stay on until he says otherwise.
-- Rick: drop the dart format check (house style), drop the PR-title check, and make the size check a warning.
-- Rick: delete AudioCache.
-- Rick: a timing-only re-pin of frozen notification_bloc_test is allowed (yes, 2026-11-10 03:16:23 UTC).
-- Tiffany: the load-flake row closes on the tests found today; the full five-in-a-row goal moves to `065ee0ee`.
-
-## Earlier: 2026-11-04 close (Tiffany)
-
-v0.2.2 is merged (PR #4, `ccdc8fd`) and released with the APK. The working branch is `wip-v0.2.3-2026.11.04-tracking-lupin`. Four rows carry over, and all of them come back at 09:00 Eastern on 11-05.
-
-- [ ] Earbud capture is likely silent, so Whisper returns "thank you" (row `bcc9cba3`). First capture the WAV with earbuds in and check its peak level.
-- [ ] Earbud taps only click on the phone (row `c643b1b0`), then the phone-locked step (row `3a8005c1`).
-- [ ] Firebase key restriction (row `cbdec4ca`): Rick changes it in the Cloud console, then I check that a push wake-up still reaches build 2.
-- [x] Archive TODO.md horizon: done, 528 lines down to 101 (`09b1907`).
-- [ ] Possible flake: `ws_stale_channel_test.dart` (carried from 11-01).
-
-### Decisions Log — 2026-11-04 (session `5988cc00`, Tiffany)
-
-- Rick: fix the transcript bug in the next branch and carry the tap bug forward. The version is 0.2.2.
-- Rick: the whole-branch gate's exceptions are allowed: the analyzer config, three ignores, and the markdown check failing on older records. Each is documented in PR #4.
-- Rick: the podcast Delete has an Undo snackbar. If the podcast is playing, it keeps playing and is deleted when it stops; a progress ring shows only while it downloads.
-- Rick: the next branch is `wip-v0.2.3-2026.11.04-tracking-lupin`, and the release carries the debug APK.
-
-## Earlier: 2026-11-02 close (Tiffany)
-
-Five rows were done or merged today; APK build 4 is at `bd27502`. Two new bugs are filed for tonight, and both wait for Rick's approval.
-
-- [ ] Tonight: Quick Ask tap to start and stop recording works only intermittently (row `0f29b56e`). First find which tap fails: the on-screen button or the earbud.
-- [ ] Tonight: Quick Ask speech recognition returns no transcript (row `bcc9cba3`). First find whether the phone or the server loses it.
-- [ ] Rick's earbud check on build 3 or later closes hands-free step 1 (row `c643b1b0`, blocked on him). Step 2, earbuds with the phone locked, is row `3a8005c1`, waiting for approval.
-- [ ] Archive TODO.md horizon: the file is over 500 lines. Rick's archive question dropped in the 17:00 server bounce, so it defaulted to next session.
-- [ ] Possible flake: `test/unit/services/websocket/ws_stale_channel_test.dart` failed once in a full run (Sam, 11-01).
-
-### Decisions Log — 2026-11-02 (session `cfdbef0b`, Tiffany)
-
-- Rick: every multiple-choice ask shows "Other" with a text field, single- and multi-select, and answers in the web client's shape (row `50ce6d46`).
-- Rick: hands-free Quick Ask is built with the screen on first; the phone-locked step comes second (row `3a8005c1`).
-- Rick: by default a notification doesn't pop up at the system level while the app is open, and the ding stays on. There is no setting for either (row `66f6cf2f`).
-
-## Earlier: 2026-11-01 close (Tiffany)
-
-Drive podcasts, approve links and offline download are done: three rows closed, APK build 3 at `fefb4f4`. One held row on my board waits for Rick: `50ce6d46`, the missing "Other" option on multiple-choice asks.
-
-- [x] Archive history.md: done, 2026-09-19 to 10-05 moved to `history/`.
-- [x] A podcasts list showing every generated podcast: done through Google Drive (row `dc0dafdc`).
-- [ ] Possible next step, not yet a row: a "Download all" button for the Drive section, and playing while the file downloads. Rick heard both offered and asked only for the per-row button.
-- [ ] Watch for Mr. Radio's server fix that removes the date prefix from Drive titles. The phone leaves it as the server sends it.
-
-### Decisions Log — 2026-11-01 (session `6b2f0ab0`, Tiffany)
-
-- Rick: the phone lists Drive through a server endpoint that uses the desktop's Google token, with no Google sign-in on the phone. The phone's Firebase project differs from the desktop's Drive project. This replaces the 10-31 ruling that Drive was for the desktop only.
-- Rick: use the one-click approve link for every new held row, with the 📄 view link beside it (task-store-discipline §3.2).
-- Rick: a download button on every Drive podcast, so it can be kept on the phone over Wi-Fi and played without mobile data (row `6430afac`).
-
-## Earlier: 2026-10-31 close (Tiffany)
-
-The podcast loop on the phone is done: seven rows closed, APK build 7 at `243aea6`. The plan and the explainer are in `src/rnd/2026.10.31-explainer-to-podcast-phone-loop-plan.md`. No live rows on my board.
-
-- [ ] Possible next step, not yet a row: double tap on the earbuds to rewind. It needs our own audio_service handler in place of just_audio_background (medium cost, research at `39907c0`).
-
-### Decisions Log — 2026-10-31 (session `e3be888f`, Tiffany)
-
-- Rick: Google Drive is for the desktop only. The phone plays the podcasts it starts straight from the Lupin server.
-- Rick: cache podcasts on Wi-Fi and play them offline; ask before using mobile data (row `24a39e97`).
-- Rick: the rewind is back 15 seconds, with a long press to go back to the start. Ship it without a lock-screen rewind button, because just_audio_background fixes those buttons.
-- Rick: add a Podcasts list, reached from Surfaces and the player bar (rows `f13143d5`, `e12f5649`).
-- Rick: research the earbuds before building anything. A single tap was confirmed working once he had the phone-paired Pixel Buds Pro 2 in.
-- Tiffany: the podcast pauses while the app speaks and then resumes; it does not just dip in volume.
-
 ## 📦 Archived TODO content
+- **[2026-10-31-to-11-11-todo.md](todo-archive/2026-10-31-to-11-11-todo.md)**: the dated close blocks from 11-11 back to 10-31. Archived 2026-12-02.
 - **[2026-09-23-to-10-20-todo.md](todo-archive/2026-09-23-to-10-20-todo.md)**: dated blocks from the 10-20 close back to 09-23, including the v0.2.2 branch handoff of 09-30. Archived 2026-11-04.
 - **[2026-08-21-to-09-22-todo.md](todo-archive/2026-08-21-to-09-22-todo.md)**: the dated sections 09-22 back to 08-21, plus the May and June "START HERE" blocks. Archived 2026-09-26.
 - **[2026-04-15-to-06-12-todo.md](todo-archive/2026-04-15-to-06-12-todo.md)** — postgame decisions (2026-06-12), ✅ COMPLETED blocks (05-23, 06-12), 2026-05-07 breadcrumb, superseded voice-persona HUMAN-gate runbook, 2026-05-21 parked conditionals, all completed `[x]` items through 2026-08-21. Archived 2026-08-21.
