@@ -23,6 +23,7 @@ import '../../features/auth/domain/auth_bloc.dart';
 // Tier 2 data layer
 import '../../features/docs/data/doc_repository.dart';
 import '../../features/notifications/data/notification_repository.dart';
+import '../../features/notifications/domain/prediction_seen_tracker.dart';
 import '../../features/settings/data/heartbeat_poke_repository.dart';
 import '../../features/settings/data/push_pause_repository.dart';
 
@@ -417,6 +418,10 @@ class ServiceLocator {
     _getIt.registerSingleton<NotificationRepository>(
       NotificationRepository(_getIt<Dio>()),
     );
+    // Which answer forecasts were opened, and their one seen report each.
+    _getIt.registerSingleton<PredictionSeenTracker>( PredictionSeenTracker(
+      ( id, opened ) => _getIt<NotificationRepository>().reportPredictionSeen( id, opened: opened ),
+    ) );
 
     _getIt.registerSingleton<PushPauseRepository>(
       PushPauseRepository(_getIt<Dio>()),

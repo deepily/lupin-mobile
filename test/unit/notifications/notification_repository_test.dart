@@ -38,6 +38,23 @@ void main() {
       expect(r.targetSystemId, "tsi-1");
     });
 
+    test("reportPredictionSeen posts rendered, or fold_opened, to the seen route", () async {
+      adapter.handlers["POST /api/notify/prediction-seen/n-1"] = (_) => jsonBody({"status": "ok"});
+      await repo.reportPredictionSeen("n-1", opened: false);
+      await repo.reportPredictionSeen("n-1", opened: true);
+      expect(adapter.captured.map((o) => o.data).toList(), [
+        {"rendered": true},
+        {"fold_opened": true},
+      ]);
+    });
+
+    test("reportPredictionSeen throws NotificationApiException on a failed call", () async {
+      await expectLater(
+        repo.reportPredictionSeen("n-2", opened: true),
+        throwsA(isA<NotificationApiException>()),
+      );
+    });
+
     test("list parses notification envelope", () async {
       adapter.handlers["GET /api/notifications/u-1"] = (opts) {
         expect(opts.queryParameters["include_played"], false);

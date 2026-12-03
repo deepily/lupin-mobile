@@ -179,6 +179,37 @@ void main() {
       expect( find.byKey( const Key( '${TestKeys.convByDateRespondPrefix}n-1' ) ), findsNothing );
     });
 
+    testWidgets( "the forecast button sits closed on a card that needs an answer, and only there", ( tester ) async {
+      whenListen(
+        bloc,
+        Stream<NotificationState>.fromIterable( [
+          NotificationsConversationByDateLoaded(
+            senderId  : "s-1",
+            userEmail : "u@x.y",
+            byDate    : {
+              "2026-04-22": [
+                ni( id: "n-1" ),
+                ni( id: "n-2", responseRequested: true, responseType: "yes_no" ),
+              ],
+            },
+          ),
+        ] ),
+        initialState: const NotificationsInitial(),
+      );
+
+      await tester.pumpWidget( underTest() );
+      await tester.pump();
+
+      expect( find.byKey( const Key( '${TestKeys.forecastTogglePrefix}n-2' ) ), findsOneWidget );
+      expect( find.byKey( const Key( '${TestKeys.forecastTogglePrefix}n-1' ) ), findsNothing );
+      expect( find.byKey( const Key( '${TestKeys.forecastBodyPrefix}n-2' ) ), findsNothing );
+
+      await tester.tap( find.byKey( const Key( '${TestKeys.forecastTogglePrefix}n-2' ) ) );
+      await tester.pump();
+      expect( find.text( "Learning, no prediction yet" ), findsOneWidget );
+      verifyNever( () => bloc.add( any( that: isA<NotificationsRespond>() ) ) );
+    });
+
     testWidgets( "tapping Respond opens InteractivePromptSheet", ( tester ) async {
       whenListen(
         bloc,

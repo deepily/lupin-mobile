@@ -13,6 +13,8 @@ import '../../../shared/widgets/collapsible_group.dart';
 import '../../../shared/widgets/prompt_bodies.dart';
 import '../../notifications/data/ask_resolution.dart';
 import '../../notifications/data/voice_persona.dart';
+import '../../notifications/domain/prediction_seen_tracker.dart';
+import '../../notifications/presentation/forecast_section.dart';
 import '../../notifications/presentation/interactive_prompt_sheet.dart';
 import '../../notifications/presentation/message_stamp.dart';
 import '../../notifications/presentation/mute_sender_action.dart';
@@ -451,6 +453,14 @@ class _MessageBubble extends StatelessWidget {
           titleGap     : 0,
           abstractGap  : 6,
         ),
+        // The answer forecast stays closed until opened, and only on a question still open.
+        if ( msg.item.responseRequested && !msg.answered )
+          ForecastSection(
+            notificationId : msg.item.id,
+            responseType   : msg.item.responseType,
+            hint           : msg.item.predictionHint,
+            tracker        : ServiceLocator.maybeGet<PredictionSeenTracker>(),
+          ),
         // A question the stop-list suppressed says so, names the rule, and offers
         // speak-anyway. It renders above the prompt zone so the normal answer controls
         // stay intact and the user can still answer silently.

@@ -291,6 +291,11 @@ class TestKeys {
   static const focusBatchFallbackPrefix = 'focus.batchFallback.';
   /// Key prefix of focus bubble. The suffix is notificationId.
   static const focusBubblePrefix        = 'focus.bubble.';
+  // Answer forecast on a card that needs an answer
+  /// Key prefix of the forecast's show and hide button. The suffix is notificationId.
+  static const forecastTogglePrefix     = 'forecast.toggle.';
+  /// Key prefix of the opened forecast's text. The suffix is notificationId.
+  static const forecastBodyPrefix       = 'forecast.body.';
   // Long-press mute shortcut
   /// Key of the sender mute action.
   static const senderMuteAction         = 'sender.mute.action';

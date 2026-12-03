@@ -1,13 +1,16 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
+import '../../../core/di/service_locator.dart';
 import '../../../core/testing/test_keys.dart';
 import '../data/notification_models.dart';
 import '../domain/notification_bloc.dart';
 import '../domain/notification_event.dart';
 import '../domain/notification_state.dart';
+import '../domain/prediction_seen_tracker.dart';
 import '../../../shared/widgets/refreshable_empty_state.dart';
 import '../../../shared/widgets/section_header_row.dart';
+import 'forecast_section.dart';
 import 'notification_card_body.dart';
 import 'persona_badge.dart';
 
@@ -182,6 +185,13 @@ class _NotificationItemCard extends StatelessWidget {
               responseType : item.responseType,
               respondKey   : Key( '${TestKeys.convByDateRespondPrefix}${item.id}' ),
             ),
+            if ( showRespond )
+              ForecastSection(
+                notificationId : item.id,
+                responseType   : item.responseType,
+                hint           : item.predictionHint,
+                tracker        : ServiceLocator.maybeGet<PredictionSeenTracker>(),
+              ),
           ],
         ),
       ),

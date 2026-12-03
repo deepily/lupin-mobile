@@ -53,6 +53,21 @@ class NotificationRepository {
     }
   }
 
+  /// Tells the server the answer forecast of [notificationId] was drawn, or opened.
+  ///
+  /// The body is `{"fold_opened": true}` when [opened] is true, else `{"rendered": true}`.
+  /// The server stamps the time and keeps the first report of each.
+  Future<void> reportPredictionSeen( String notificationId, { required bool opened } ) async {
+    try {
+      await _dio.post<dynamic>(
+        "/api/notify/prediction-seen/${Uri.encodeComponent( notificationId )}",
+        data: opened ? { "fold_opened": true } : { "rendered": true },
+      );
+    } on DioException catch ( e ) {
+      throw _err( e, "Prediction seen report failed" );
+    }
+  }
+
   /// Lists a user's notifications, optionally including ones already played.
   Future<NotificationListResponse> list(
     String userId, {
