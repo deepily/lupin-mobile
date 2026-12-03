@@ -63,6 +63,12 @@ class NotificationCardBody extends StatelessWidget {
   /// A key for the Respond button.
   final Key? respondKey;
 
+  /// The space below the title; zero leaves no spacer.
+  final double titleGap;
+
+  /// The space above the abstract.
+  final double abstractGap;
+
   /// Creates the shared middle of a notification card.
   const NotificationCardBody( {
     super.key,
@@ -73,6 +79,8 @@ class NotificationCardBody extends StatelessWidget {
     required this.respondToId,
     required this.responseType,
     this.respondKey,
+    this.titleGap    = 4,
+    this.abstractGap = 8,
   } );
 
   @override
@@ -83,11 +91,11 @@ class NotificationCardBody extends StatelessWidget {
       children           : [
         if ( title != null && title!.isNotEmpty ) ...[
           Text( title!, style: titleStyle ),
-          const SizedBox( height: 4 ),
+          if ( titleGap > 0 ) SizedBox( height: titleGap ),
         ],
         Text( message ),
         if ( abstractText != null && abstractText!.isNotEmpty ) ...[
-          const SizedBox( height: 8 ),
+          SizedBox( height: abstractGap ),
           AbstractBody(
             abstractText : abstractText,
             repository   : ServiceLocator.instance<DocRepository>(),

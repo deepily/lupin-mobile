@@ -11,14 +11,12 @@ import '../../../services/notification_filter/progress_group_collapse.dart';
 import '../../../services/tts/speech_intent.dart';
 import '../../../shared/widgets/collapsible_group.dart';
 import '../../../shared/widgets/prompt_bodies.dart';
-import '../../docs/data/doc_repository.dart';
-import '../../docs/presentation/abstract_body.dart';
-import '../../notifications/presentation/podcast_done_actions.dart';
 import '../../notifications/data/ask_resolution.dart';
 import '../../notifications/data/voice_persona.dart';
 import '../../notifications/presentation/interactive_prompt_sheet.dart';
 import '../../notifications/presentation/message_stamp.dart';
 import '../../notifications/presentation/mute_sender_action.dart';
+import '../../notifications/presentation/notification_card_body.dart';
 import '../../notifications/presentation/persona_badge.dart';
 import '../domain/focus_chat_bloc.dart';
 import '../domain/focus_chat_event.dart';
@@ -441,19 +439,18 @@ class _MessageBubble extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.start,
       mainAxisSize: MainAxisSize.min,
       children: [
-        if ( msg.item.title != null && msg.item.title!.isNotEmpty )
-          Text( msg.item.title!, style: theme.textTheme.labelLarge ),
-        Text( msg.item.message ),
-        // The abstract carries doc links. The card renders nothing for an empty abstract,
-        // and the repository is only looked up when there is one to show.
-        if ( msg.item.abstractText?.isNotEmpty ?? false ) ...[
-          const SizedBox( height: 6 ),
-          AbstractBody(
-            abstractText : msg.item.abstractText,
-            repository   : ServiceLocator.instance<DocRepository>(),
-          ),
-          PodcastDoneActions( abstractText: msg.item.abstractText ),
-        ],
+        // Title, message and abstract, as on a notification card. The prompt zone below
+        // replaces the card's Respond button, so no reply id is passed.
+        NotificationCardBody(
+          title        : msg.item.title,
+          titleStyle   : theme.textTheme.labelLarge,
+          message      : msg.item.message,
+          abstractText : msg.item.abstractText,
+          respondToId  : null,
+          responseType : null,
+          titleGap     : 0,
+          abstractGap  : 6,
+        ),
         // A question the stop-list suppressed says so, names the rule, and offers
         // speak-anyway. It renders above the prompt zone so the normal answer controls
         // stay intact and the user can still answer silently.

@@ -1,9 +1,26 @@
+import "package:dio/dio.dart";
 import "package:flutter/material.dart";
 import "package:flutter_test/flutter_test.dart";
+import "package:lupin_mobile/core/di/service_locator.dart";
+import "package:lupin_mobile/features/docs/data/doc_repository.dart";
 import "package:lupin_mobile/features/notifications/presentation/notification_card_body.dart";
 
 Future<void> _pump( WidgetTester tester, Widget child ) =>
     tester.pumpWidget( MaterialApp( home: Scaffold( body: child ) ) );
+
+/// The heights of the card body's own spacers, top to bottom.
+List<double?> _gapHeights( WidgetTester tester ) => tester
+    .widget<Column>( find.descendant( of: find.byType( NotificationCardBody ), matching: find.byType( Column ) ).first )
+    .children
+    .whereType<SizedBox>()
+    .map( ( box ) => box.height )
+    .toList();
+
+/// Registers a document repository, which the abstract looks up when it draws.
+void _registerDocs() {
+  ServiceLocator.instance.registerSingleton<DocRepository>( DocRepository( Dio() ) );
+  addTearDown( () => ServiceLocator.instance.unregister<DocRepository>() );
+}
 
 void main() {
   testWidgets( "TintedStatusChip reads its label in its colour", ( tester ) async {
@@ -56,5 +73,35 @@ void main() {
 
     expect( find.descendant( of: find.byKey( const Key( "respond" ) ), matching: find.text( "Respond" ) ),
             findsOneWidget );
+  } );
+
+  testWidgets( "NotificationCardBody spaces title 4 and abstract 8 by default", ( tester ) async {
+    _registerDocs();
+    await _pump( tester, const NotificationCardBody(
+      title        : "Heads up",
+      titleStyle   : null,
+      message      : "the build finished",
+      abstractText : "Some detail.",
+      respondToId  : null,
+      responseType : null,
+    ) );
+
+    expect( _gapHeights( tester ), [ 4, 8 ] );
+  } );
+
+  testWidgets( "NotificationCardBody takes the chat bubble's gaps: none under the title, 6 above the abstract", ( tester ) async {
+    _registerDocs();
+    await _pump( tester, const NotificationCardBody(
+      title        : "Heads up",
+      titleStyle   : null,
+      message      : "the build finished",
+      abstractText : "Some detail.",
+      respondToId  : null,
+      responseType : null,
+      titleGap     : 0,
+      abstractGap  : 6,
+    ) );
+
+    expect( _gapHeights( tester ), [ 6 ] );
   } );
 }

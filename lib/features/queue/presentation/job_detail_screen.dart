@@ -13,6 +13,7 @@ import '../domain/queue_bloc.dart';
 import '../domain/queue_event.dart';
 import '../domain/queue_state.dart';
 import '../../../shared/widgets/dictation_text_field.dart';
+import '../../../shared/widgets/error_snack_bar.dart';
 
 /// Detail screen for one job, with its interactions and the actions its state allows.
 class JobDetailScreen extends StatefulWidget {
@@ -64,9 +65,7 @@ class _JobDetailScreenState extends State<JobDetailScreen> {
         }
       } catch ( e ) {
         if ( mounted ) {
-          ScaffoldMessenger.of( context ).showSnackBar(
-            SnackBar( content: Text( 'Failed to load report: $e' ), backgroundColor: Colors.red ),
-          );
+          showErrorSnackBar( context, 'Failed to load report: $e' );
         }
       }
     } else if ( id.startsWith( 'pg-' ) || id.startsWith( 'rp-' ) ) {
@@ -162,9 +161,7 @@ class _JobDetailScreenState extends State<JobDetailScreen> {
             );
           }
           if ( state is QueueError ) {
-            ScaffoldMessenger.of( context ).showSnackBar(
-              SnackBar( content: Text( state.message ), backgroundColor: Colors.red ),
-            );
+            showErrorSnackBar( context, state.message );
           }
         },
         builder: ( context, state ) {

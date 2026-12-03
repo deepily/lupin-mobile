@@ -9,6 +9,7 @@ import '../domain/queue_state.dart';
 import "../../../shared/widgets/error_retry_view.dart";
 import 'job_detail_screen.dart';
 import 'submit_job_sheet.dart';
+import '../../../shared/widgets/error_snack_bar.dart';
 
 // Tab names come from [JobLane], not a parallel string list.
 // A literal list could silently drift from the server's lane names, and the mirrored
@@ -107,9 +108,7 @@ class _QueueDashboardScreenState extends State<QueueDashboardScreen>
             _refresh();
           }
           if ( state is QueueError ) {
-            ScaffoldMessenger.of( context ).showSnackBar(
-              SnackBar( content: Text( state.message ), backgroundColor: Colors.red ),
-            );
+            showErrorSnackBar( context, state.message );
           }
         },
         builder: ( context, state ) {

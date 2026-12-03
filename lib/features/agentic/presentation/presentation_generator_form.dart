@@ -10,6 +10,7 @@ import '../domain/agentic_submission_bloc.dart';
 import '../domain/agentic_submission_event.dart';
 import 'agentic_form_reset.dart';
 import '../domain/agentic_submission_state.dart';
+import '../../../shared/widgets/error_snack_bar.dart';
 
 /// Form that submits a presentation generation job.
 ///
@@ -69,9 +70,7 @@ class _PresentationGeneratorFormState extends State<PresentationGeneratorForm> w
               ),
             ) );
           } else if ( state is AgenticSubmissionFailure ) {
-            ScaffoldMessenger.of( context ).showSnackBar(
-              SnackBar( content: Text( state.error ), backgroundColor: Colors.red ),
-            );
+            showErrorSnackBar( context, state.error );
           }
         },
         builder: ( context, state ) {

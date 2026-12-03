@@ -11,6 +11,7 @@ import '../domain/agentic_submission_event.dart';
 import 'agentic_form_reset.dart';
 import '../domain/agentic_submission_state.dart';
 import '../../../shared/widgets/dictation_text_field.dart';
+import '../../../shared/widgets/error_snack_bar.dart';
 
 /// Form that submits a deep research job.
 ///
@@ -72,9 +73,7 @@ class _DeepResearchFormState extends State<DeepResearchForm> with AgenticFormRes
               ),
             ) );
           } else if ( state is AgenticSubmissionFailure ) {
-            ScaffoldMessenger.of( context ).showSnackBar(
-              SnackBar( content: Text( state.error ), backgroundColor: Colors.red ),
-            );
+            showErrorSnackBar( context, state.error );
           }
         },
         builder: ( context, state ) {
