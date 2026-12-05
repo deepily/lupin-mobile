@@ -41,3 +41,17 @@ def test_sha_is_short_head_or_empty_outside_a_repo():
     full = gu.git( root, "rev-parse", "HEAD" ).strip()
     assert full.startswith( gu.sha( root ) ) and len( gu.sha( root ) ) >= 7
     assert gu.sha( tempfile.mkdtemp() ) == ""
+
+
+def test_show_reads_a_file_at_a_commit_and_marks_an_absent_one():
+    root = tempfile.mkdtemp()
+    subprocess.run( [ "git", "init", "-q" ], cwd=root, check=True )
+    with open( os.path.join( root, "a.txt" ), "w", encoding="utf-8" ) as f: f.write( "one\n" )
+    with open( os.path.join( root, "empty.txt" ), "w", encoding="utf-8" ) as f: pass
+    subprocess.run( [ "git", "add", "." ], cwd=root, check=True )
+    subprocess.run( [ "git", "-c", "user.name=t", "-c", "user.email=t@t", "commit", "-qm", "c" ], cwd=root, check=True )
+    assert gu.show( root, "HEAD", "a.txt" ) == "one\n"
+    assert gu.show( root, "HEAD", "empty.txt", missing=None ) == ""
+    assert gu.show( root, "HEAD", "nope.txt" ) == ""
+    assert gu.show( root, "HEAD", "nope.txt", missing=None ) is None
+    assert gu.show( root, "no-such-ref", "a.txt", missing=None ) is None

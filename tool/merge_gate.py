@@ -81,7 +81,7 @@ import argparse, collections, json, os, re, shlex, shutil, subprocess, sys, temp
 HERE = os.path.dirname( os.path.abspath( __file__ ) )
 sys.path.insert( 0, HERE )
 import pre_commit_gate as pcg
-from git_util import git
+from git_util import git, show
 
 ROOT = os.path.dirname( HERE )
 
@@ -248,19 +248,6 @@ def changed_dart_files( start, end, root=ROOT ):
     return dart, sorted( p for p in names if not p.endswith( ".dart" ) )
 
 
-def show( rev, path, root=ROOT ):
-    """
-    Read a file's text at a commit.
-
-    Requires:
-        - rev is a commit in root; path is repo-relative
-    Ensures:
-        - returns the text, or "" when the file does not exist at that commit
-    """
-    p = subprocess.run( [ "git", "show", f"{rev}:{path}" ], cwd=root, capture_output=True, text=True )
-    return p.stdout if p.returncode == 0 else ""
-
-
 def range_commits( start, end, root=ROOT ):
     """
     Count the commits in a range.
@@ -368,7 +355,7 @@ def ignore_additions( start, end, root=ROOT ):
         return keys
     found = []
     for path in changed_dart_files( start, end, root )[ 0 ]:
-        added = list( ( grab( show( end, path, root ) ) - grab( show( start, path, root ) ) ).elements() )
+        added = list( ( grab( show( root, end, path ) ) - grab( show( root, start, path ) ) ).elements() )
         if added: found.append( ( path, "; ".join( IGNORE_LINE.search( a ).group( "codes" ).strip() for a, _ in sorted( added ) ) ) )
     return sorted( found )
 
@@ -386,7 +373,7 @@ def ignore_files_changed( start, end, root=ROOT ):
           identical-looking code, an edit to the signature above the ignored line, any change under `ignore_for_file:`
     """
     return sorted( p for p in changed_dart_files( start, end, root )[ 0 ]
-                   if any( IGNORE_LINE.search( line ) for line in show( end, p, root ).splitlines() ) )
+                   if any( IGNORE_LINE.search( line ) for line in show( root, end, p ).splitlines() ) )
 
 
 EXCLUDED_ROOTS = ( "flutter/", "build/" )
@@ -436,9 +423,9 @@ def excluded_dart_files( rev, root=ROOT ):
           rule lets it through, yet the analyzer never opens it, so no error in it is ever counted
     """
     names = git( root, "ls-tree", "-r", "--name-only", rev ).splitlines()
-    check_exclude_shape( show( rev, "analysis_options.yaml", root ) )
+    check_exclude_shape( show( root, rev, "analysis_options.yaml" ) )
     for n in names:
-        if os.path.basename( n ) == "analysis_options.yaml" and n != "analysis_options.yaml" and "exclude" in show( rev, n, root ).lower():
+        if os.path.basename( n ) == "analysis_options.yaml" and n != "analysis_options.yaml" and "exclude" in show( root, rev, n ).lower():
             raise ValueError( f"{n} mentions exclude; the gate reads only the root options file, so it cannot tell what the analyzer skips" )
     return sorted( n for n in names if n.endswith( ".dart" ) and n.startswith( EXCLUDED_ROOTS ) )
 
@@ -738,7 +725,7 @@ def check_comments_only( start, end, root=ROOT ):
         - a range that changes no .dart file fails rather than passing for nothing
     """
     dart, other = changed_dart_files( start, end, root )
-    bad = [ p for p in dart if comments_differ( show( start, p, root ), show( end, p, root ) ) ]
+    bad = [ p for p in dart if comments_differ( show( root, start, p ), show( root, end, p ) ) ]
     for p in bad: print( f"  not comments-only: {p}", file=sys.stderr )
     note = f"{len( dart )} .dart file(s)"
     if other: return 1, f"changes non-.dart file(s): {', '.join( other )} ({note})"

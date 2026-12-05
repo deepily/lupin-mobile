@@ -31,6 +31,7 @@ import argparse, os, re, shutil, signal, subprocess, sys
 
 sys.path.insert( 0, os.path.dirname( os.path.abspath( __file__ ) ) )
 import check_doc_ignores as ignores   # the weak-reason list lives there, once
+from git_util import show
 
 ROOT    = os.path.dirname( os.path.dirname( os.path.abspath( __file__ ) ) )
 OPTIONS    = "analysis_options.yaml"
@@ -131,9 +132,9 @@ def ref_list( rel, root=ROOT, ref="HEAD" ):
         - returns the directory names in that file at the ref, comments and annotations dropped
         - returns None when the ref has no such file (first commit, or the file is new)
     """
-    proc = subprocess.run( [ "git", "show", f"{ref}:{rel}" ], cwd=root, capture_output=True, text=True )
-    if proc.returncode != 0: return None
-    return [ l.split()[0] for l in ( x.strip() for x in proc.stdout.splitlines() ) if l and not l.startswith( "#" ) ]
+    text = show( root, ref, rel, missing=None )
+    if text is None: return None
+    return [ l.split()[0] for l in ( x.strip() for x in text.splitlines() ) if l and not l.startswith( "#" ) ]
 
 
 def effective_lists( root=ROOT, ref="HEAD" ):

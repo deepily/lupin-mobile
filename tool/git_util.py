@@ -1,5 +1,5 @@
 """
-Shared helpers for the tool/ scripts: run git, read the short HEAD sha, bucket a lib/ path.
+Shared helpers for the tool/ scripts: run git, read the short HEAD sha, read a file at a commit, bucket a lib/ path.
 
 The merge gate, the markdown gate and the baseline builders import these, so each answer has one definition.
 """
@@ -36,6 +36,25 @@ def sha( root ):
         - nothing
     """
     return subprocess.run( [ "git", "rev-parse", "--short", "HEAD" ], cwd=root, capture_output=True, text=True ).stdout.strip()
+
+
+def show( root, rev, path, missing="" ):
+    """
+    Read a file's text at a commit.
+
+    Requires:
+        - root is a git working tree; rev is a commit or ref in it; path is repo-relative
+
+    Ensures:
+        - returns the text at that commit
+        - returns missing (default "") when the file does not exist there or the rev is unknown,
+          so a caller that must tell an absent file from an empty one passes missing=None
+
+    Raises:
+        - nothing
+    """
+    p = subprocess.run( [ "git", "show", f"{rev}:{path}" ], cwd=root, capture_output=True, text=True )
+    return p.stdout if p.returncode == 0 else missing
 
 
 def bucket( path ):
