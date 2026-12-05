@@ -3,6 +3,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../../core/testing/test_keys.dart';
 import '../../../shared/widgets/confirm_sheet.dart';
+import '../../fleet/presentation/pane_visibility_binding.dart';
 import '../../fleet_status/data/fleet_repository.dart';
 import '../data/cron_job_models.dart';
 import '../domain/scheduled_jobs_bloc.dart';
@@ -20,33 +21,21 @@ class ScheduledJobsPane extends StatefulWidget {
   State<ScheduledJobsPane> createState() => _ScheduledJobsPaneState();
 }
 
-class _ScheduledJobsPaneState extends State<ScheduledJobsPane> {
-  // Held because `context.read` can throw inside `dispose()`.
-  late final ScheduledJobsBloc _bloc;
-
+class _ScheduledJobsPaneState extends State<ScheduledJobsPane>
+    with PaneVisibilityBinding<ScheduledJobsPane, ScheduledJobsBloc> {
   // The jobs with a write in flight, and each job's last refusal.
   final Set<String>         _busy    = {};
   final Map<String, String> _refused = {};
 
   @override
-  void initState() {
-    super.initState();
-    _bloc = context.read<ScheduledJobsBloc>()..startPolling();
-    _bloc.onPaneVisible();
-  }
-
-  @override
-  void dispose() {
-    _bloc.onPaneHidden();
-    super.dispose();
-  }
+  void startPaneBloc( ScheduledJobsBloc bloc ) => bloc.startPolling();
 
   Future<void> _flip( CronJob job, bool on ) async {
     if ( !on && job.alarm && !await _confirmAlarmOff( job ) ) return;
     if ( !mounted ) return;
     setState( () { _busy.add( job.job ); _refused.remove( job.job ); } );
     try {
-      await _bloc.setEnabled( job.job, on );
+      await paneBloc.setEnabled( job.job, on );
     } on FleetApiException catch ( e ) {
       if ( mounted ) setState( () => _refused[ job.job ] = e.message );
     } finally {
@@ -79,7 +68,7 @@ class _ScheduledJobsPaneState extends State<ScheduledJobsPane> {
         }
 
         return RefreshIndicator(
-          onRefresh : () async => _bloc.add( const ScheduledJobsRefreshRequested() ),
+          onRefresh : () async => paneBloc.add( const ScheduledJobsRefreshRequested() ),
           child     : ListView(
             key     : const Key( TestKeys.scheduledJobsList ),
             physics : const AlwaysScrollableScrollPhysics(),
@@ -107,7 +96,7 @@ class _ScheduledJobsPaneState extends State<ScheduledJobsPane> {
       leading  : Icon( Icons.signal_wifi_off, color: Theme.of( context ).colorScheme.error ),
       title    : Text( error ),
       trailing : TextButton(
-        onPressed : () => _bloc.add( const ScheduledJobsRefreshRequested() ),
+        onPressed : () => paneBloc.add( const ScheduledJobsRefreshRequested() ),
         child     : const Text( "Retry" ),
       ),
     ),

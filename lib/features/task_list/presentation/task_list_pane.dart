@@ -4,6 +4,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import '../../../core/testing/test_keys.dart';
 import '../../fleet/data/task_row_model.dart';
 import '../../fleet/data/task_verbs.dart';
+import '../../fleet/presentation/pane_visibility_binding.dart';
 import '../../fleet/presentation/task_row.dart';
 import '../data/task_list_model.dart';
 import '../domain/task_list_bloc.dart';
@@ -24,31 +25,22 @@ class TaskListPane extends StatefulWidget {
   State<TaskListPane> createState() => _TaskListPaneState();
 }
 
-class _TaskListPaneState extends State<TaskListPane> {
-  // Held as a field, not looked up in `dispose()`. `context.read` walks the element tree,
-  // which is being torn down by then, so the lookup can throw and skip the rest of
-  // dispose. The timer would then survive the pane, polling a screen nobody is looking at
-  // for the life of the process, with no visible symptom beyond battery and data.
-  late final TaskListBloc _bloc;
+class _TaskListPaneState extends State<TaskListPane>
+    with PaneVisibilityBinding<TaskListPane, TaskListBloc> {
+  // The pane is route-scoped, so it is on screen when built; the binding reports it
+  // visible on the first frame, right after this starts the timer.
+  @override
+  void startPaneBloc( TaskListBloc bloc ) => bloc
+    ..startPolling()
+    ..startConnectivityRefresh();
 
   @override
   void initState() {
     super.initState();
-    _bloc = context.read<TaskListBloc>()
-      ..startPolling()
-      ..startConnectivityRefresh();
-    // The pane is on screen the moment it is built, because it is route-scoped.
-    _bloc.onPaneVisible();
     // Read the roster once on mount, not on every poll. It changes only when a seat is
     // spawned or reaped, while the board polls every 60 s on Wi-Fi, so riding the poll
     // would double the request count for a list that almost never moves.
-    _bloc.add( const TaskListRosterRequested() );
-  }
-
-  @override
-  void dispose() {
-    _bloc.onPaneHidden();
-    super.dispose();
+    paneBloc.add( const TaskListRosterRequested() );
   }
 
   @override

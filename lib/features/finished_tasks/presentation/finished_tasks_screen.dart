@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../../core/testing/test_keys.dart';
+import '../../fleet/presentation/pane_visibility_binding.dart';
 import '../data/finished_tasks_models.dart';
 import '../domain/finished_tasks_bloc.dart';
 import '../domain/finished_tasks_event.dart';
@@ -24,34 +25,17 @@ class FinishedTasksScreen extends StatefulWidget {
   State<FinishedTasksScreen> createState() => _FinishedTasksScreenState();
 }
 
-class _FinishedTasksScreenState extends State<FinishedTasksScreen> {
-  /// The bloc, held rather than looked up in `dispose()`.
-  ///
-  /// By the time `dispose` runs, the element is being torn down and `context.read` can
-  /// throw, which would skip the rest of dispose.
-  /// The timer would then outlive the pane, polling a screen nobody is looking at.
-  late final FinishedTasksBloc _bloc;
-
+class _FinishedTasksScreenState extends State<FinishedTasksScreen>
+    with PaneVisibilityBinding<FinishedTasksScreen, FinishedTasksBloc> {
+  // `onPaneVisible()`, called by the binding on the first frame, is the first load, and
+  // no second trigger sits beside it. The mixin refreshes immediately when a pane
+  // appears, so a `FinishedTasksRequested` here as well would issue two window fetches,
+  // six HTTP calls, and `finished_tasks_first_load_test.dart` asserts exactly one.
+  // `FinishedTasksInitial` renders the spinner until the answer lands, and a failed first
+  // load paints the error view, because the poll path stays silent only once there are
+  // rows to keep. See `FinishedTasksBloc._onPolled`.
   @override
-  void initState() {
-    super.initState();
-    _bloc = context.read<FinishedTasksBloc>()..startPolling();
-    // `onPaneVisible()` is the first load, and no second trigger sits beside it.
-    // The mixin refreshes immediately when a pane appears, so a `FinishedTasksRequested`
-    // here as well would issue two window fetches, six HTTP calls, and
-    // `finished_tasks_first_load_test.dart` asserts exactly one.
-    // The pane still asks for its own data on mount: `FinishedTasksInitial` renders the
-    // spinner until the answer lands, and a failed first load paints the error view,
-    // because the poll path stays silent only once there are rows to keep.
-    // See `FinishedTasksBloc._onPolled`.
-    _bloc.onPaneVisible();
-  }
-
-  @override
-  void dispose() {
-    _bloc.onPaneHidden();
-    super.dispose();
-  }
+  void startPaneBloc( FinishedTasksBloc bloc ) => bloc.startPolling();
 
   @override
   Widget build( BuildContext context ) {

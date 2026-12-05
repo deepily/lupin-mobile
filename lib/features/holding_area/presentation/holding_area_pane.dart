@@ -3,6 +3,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../../core/testing/test_keys.dart';
 import '../../fleet/data/task_verbs.dart';
+import '../../fleet/presentation/pane_visibility_binding.dart';
 import '../../fleet/presentation/task_row.dart';
 import '../data/holding_area_models.dart';
 import '../domain/holding_area_bloc.dart';
@@ -25,32 +26,23 @@ class HoldingAreaPane extends StatefulWidget {
   State<HoldingAreaPane> createState() => _HoldingAreaPaneState();
 }
 
-class _HoldingAreaPaneState extends State<HoldingAreaPane> {
-  // Held here because `context.read` can throw inside `dispose()` while the element is
-  // torn down. A throw there would skip the rest of dispose and leave the poll timer running.
-  late final HoldingAreaBloc _bloc;
+class _HoldingAreaPaneState extends State<HoldingAreaPane>
+    with PaneVisibilityBinding<HoldingAreaPane, HoldingAreaBloc> {
+  // The bloc mixes in `PanePollingMixin` and sets `pollInterval`, but nothing else starts
+  // the timer, so the pane starts it here. The binding then reports the pane visible, and
+  // that visible edge fires the first fetch; an explicit refresh would be a second request.
+  @override
+  void startPaneBloc( HoldingAreaBloc bloc ) => bloc
+    ..startPolling()
+    ..startConnectivityRefresh();
 
   @override
   void initState() {
     super.initState();
-    // Starts polling. The bloc mixes in `PanePollingMixin` and sets `pollInterval`, but
-    // nothing else starts the timer, so the pane must call `startPolling` itself.
-    _bloc = context.read<HoldingAreaBloc>()
-      ..startPolling()
-      ..startConnectivityRefresh();
-    // The pane is route-scoped, so it is on screen when built. The visible edge fires the
-    // first fetch; an explicit refresh here would be a second request for the same page.
-    _bloc.onPaneVisible();
     // The owner control's options. A failed read degrades the dropdown, not the pane. It is
     // not on the poll: the roster changes slowly and polling it would cost the arbiter a
     // request per pane per minute.
-    _bloc.add( const HoldingAreaRosterRequested() );
-  }
-
-  @override
-  void dispose() {
-    _bloc.onPaneHidden();
-    super.dispose();
+    paneBloc.add( const HoldingAreaRosterRequested() );
   }
 
   @override
