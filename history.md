@@ -15,6 +15,23 @@ Most recent entries (2026-10-09 onward) are retained below.
 
 ---
 
+## 2026.12.04 | Session `ab0ce2ad` (Tiffany): 17-row board dispatched, standard git hooks, doc-lint gate green
+
+Seats spawned: Rachel, Rio, Clayton, John, Maya; all reaped with mementos. 8 commits on mobile, pushed at the Last Call close (Rick broadcast `78abed3c`).
+
+- **Standard git hooks** (rows `12f94a7b` P0, `49b69487`; Clayton): `464287f`. `core.hooksPath` is unset and `tool/install-git-hooks.sh` installs Lupin's chain with the mobile gate chained in.
+  - Installed in the main checkout; the branch guard refused a probe branch in the real repo.
+  - The switch was held until Cheech's scope module (Lupin row `e7ae1d8e`) stopped the Lupin gate refusing record lines.
+- **Lupin :8000 per-repo gate** (row `979891d5`): `a1ab10e` fixed the one real finding (Rachel); Lupin's doc lint now honours `tool/data/markdown_scope.txt`.
+  - Run `ts-624fce77`: doc lint 0 findings (was 233). Run `ts-226c148e` on `464287f`: all three checks pass, reuse counted from `464287f`.
+- **Client fixes**:
+  - The podcast button calls `/api/approved-jobs/from-viewer` (`4228bfe`, row `b2b7743e`, John).
+  - Task List clears a stale unsent mark (`76196df`, row `2fb22081`, Rio).
+  - Four panes use `PaneVisibilityBinding` (`d730134`, row `697db37d`, Maya).
+- **Cleanups**: three shared tool helpers (`60bdcd4`, row `50b1e55c`, Clayton); test-only `toJson` deleted on five agentic requests (`31bb5b7`, `99dc04c`, row `0e8edfd7`, Rachel).
+- **APK**: debug build 2 at `99dc04c` (FCM), full suite 3544 passed, 2 skipped.
+- **Missed**: Rick approved María's Background Jobs pane (row `32783f63`, P0) at 21:30, and it went unstaffed until last call. Rick ruled it starts next session.
+
 ## 2026.12.02 | Session `40079b3b` (Tiffany): failed reuse sweep, job resilience, 20 code folds, the answer forecast button, wiki lint
 
 Seats spawned through the day: Rachel, Maya, Tiberius, Pocholo, María; all reaped with mementos. 17 commits on mobile, none pushed until Rick's word at session end.

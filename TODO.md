@@ -1,6 +1,25 @@
 # TODO
 
-## Resume here: 2026-12-02 close (Tiffany)
+## Resume here: 2026-12-04 close (Tiffany)
+
+The working branch is `wip-v0.2.3-2026.11.04-tracking-lupin` at `464287f` plus the close's tracking commit. Owed work is in the store.
+
+- [ ] First job: staff María's Background Jobs pane (row `32783f63`, P0, María accountable). The plan is in planning-is-prompting `src/rnd/2026.12.04-mobile-background-jobs-view-plan.md`. DM María the merge sha and an emulator screenshot per step.
+- [ ] Held row `5809bcdd` (P5): podcast, presentation and research-to-podcast requests still carry an unused `toJson`. Staff on Rick's approval.
+- [ ] Parked row `323a8d3e`: the duplicate-check cap reset needs Rick to unpark it. The daily cap was spent again on 4 Dec (982 of 800).
+- [ ] 8 wiki rollups wait on Lupin row `3fc1300d` (Cheech); `e1778814` chases 8 Dec.
+- [ ] Hooks: a fresh clone needs `LUPIN_ROOT=... tool/install-git-hooks.sh`; Lupin bug `a5d550c2` (scope lookup by folder name) is held for Rick.
+
+### Decisions Log — 2026-12-04 (session `ab0ce2ad`, Tiffany)
+
+- Rick: spin up workers to dispatch the board (voice); later approved Rio's four held rows.
+- Tiffany: held the hooks switch until Lupin's gate honoured the scope file, because switching earlier would have refused every dated history and TODO commit.
+- Cheech: the pre-commit chain has no reuse step, because reuse needs the call log; the :8000 job carries the reuse check.
+- Tiffany: reuse start key for lupin-mobile set at `464287f` (Cheech landed it), so only new code owes reuse outcome lines.
+- Rick: Background Jobs pane starts next session, not during last call (card, 22:35).
+- Rick: Last Call 22:30, close 22:40 with a push and a backup (broadcast `78abed3c`).
+
+## Earlier: 2026-12-02 close (Tiffany)
 
 The working branch is `wip-v0.2.3-2026.11.04-tracking-lupin` at `860de53` plus the close's tracking commit. Owed work is in the store; my board is clear.
 
