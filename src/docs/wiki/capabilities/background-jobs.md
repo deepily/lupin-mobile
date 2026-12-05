@@ -14,9 +14,9 @@ pins:
   - lupin-mobile:lib.features.background_jobs.domain.background_jobs_bloc.BackgroundJobsFailed@7fc2e2a868
   - lupin-mobile:lib.features.background_jobs.domain.background_jobs_bloc.BackgroundJobsRefreshRequested@cade076d27
   - lupin-mobile:lib.features.background_jobs.domain.background_jobs_bloc.BackgroundJobsState@fcbdf0fefc
-  - lupin-mobile:lib.features.background_jobs.domain.background_jobs_bloc.BackgroundJobsBloc@732a0b5cda
-  - lupin-mobile:lib.features.background_jobs.presentation.background_jobs_pane.BackgroundJobsPane@f657dbb122
-  - lupin-mobile:lib.features.background_jobs.presentation.job_tile.JobTile@87e1bfdb24
+  - lupin-mobile:lib.features.background_jobs.domain.background_jobs_bloc.BackgroundJobsBloc@ec47c1da92
+  - lupin-mobile:lib.features.background_jobs.presentation.background_jobs_pane.BackgroundJobsPane@f8da90ff97
+  - lupin-mobile:lib.features.background_jobs.presentation.job_tile.JobTile@861554b674
   - lupin-mobile:lib.features.background_jobs.presentation.job_tile.stripColor@ed95a6f06a
 ---
 # Background jobs

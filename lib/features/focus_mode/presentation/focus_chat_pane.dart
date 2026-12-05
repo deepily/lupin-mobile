@@ -11,6 +11,8 @@ import '../../../services/notification_filter/progress_group_collapse.dart';
 import '../../../services/tts/speech_intent.dart';
 import '../../../shared/widgets/collapsible_group.dart';
 import '../../../shared/widgets/prompt_bodies.dart';
+import '../../background_jobs/domain/job_alert.dart';
+import '../../background_jobs/presentation/background_jobs_route.dart';
 import '../../notifications/data/ask_resolution.dart';
 import '../../notifications/data/voice_persona.dart';
 import '../../notifications/domain/prediction_seen_tracker.dart';
@@ -472,9 +474,13 @@ class _MessageBubble extends StatelessWidget {
       ],
     );
 
+    // A job alert opens Background Jobs on that job.
+    final jobAlert = JobAlert.parse( msg.item.type, msg.item.message );
+
     return LayoutBuilder( builder: ( context, box ) => Align(
       alignment: _isUserReply ? Alignment.centerRight : Alignment.centerLeft,
       child: GestureDetector(
+        onTap      : jobAlert == null ? null : () => openJobAlert( context, jobAlert ),
         // Your own replies have no sender to mute.
         onLongPress: _isUserReply ? null : () => showMuteSenderMenu(
           context,

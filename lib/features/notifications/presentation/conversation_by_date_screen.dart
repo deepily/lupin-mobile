@@ -3,6 +3,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../../core/di/service_locator.dart';
 import '../../../core/testing/test_keys.dart';
+import '../../background_jobs/presentation/background_jobs_route.dart';
 import '../data/notification_models.dart';
 import '../domain/notification_bloc.dart';
 import '../domain/notification_event.dart';
@@ -138,7 +139,7 @@ class _NotificationItemCard extends StatelessWidget {
     final titleStyle  = item.played
         ? theme.textTheme.titleMedium?.copyWith( color: theme.disabledColor )
         : theme.textTheme.titleMedium?.copyWith( fontWeight: FontWeight.bold );
-    return Card(
+    return JobAlertTap( type: item.type, message: item.message, child: Card(
       key: Key( '${TestKeys.convByDateItemPrefix}${item.id}' ),
       margin: const EdgeInsets.symmetric( horizontal: 12, vertical: 4 ),
       child: Padding(
@@ -195,6 +196,6 @@ class _NotificationItemCard extends StatelessWidget {
           ],
         ),
       ),
-    );
+    ) );
   }
 }

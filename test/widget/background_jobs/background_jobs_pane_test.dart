@@ -119,10 +119,46 @@ void main() {
     expect( textOf( t, byKey( TestKeys.backgroundJobsBadgePrefix, _failing ) ), "FAILING · BEHIND" );
     expect( textOf( t, byKey( TestKeys.backgroundJobsLineTwoPrefix, _failing ) ),
         "11:22 failed (gcloud-login-expired) · finished 12-04 19:04" );
-    for ( final e in find.byType( Text ).evaluate() ) {
-      final text = ( e.widget as Text );
-      if ( text.data == "●" ) expect( text.style?.color, isNotNull );
+    // Every tile built on screen writes its state as text, not only as a dot colour.
+    var checked = 0;
+    for ( final raw in summary[ "jobs" ] as List ) {
+      final job   = raw as Map<String, dynamic>;
+      final badge = byKey( TestKeys.backgroundJobsBadgePrefix, job[ "job" ] as String );
+      if ( badge.evaluate().isEmpty ) continue;
+      final state = job[ "state" ] as String;
+      expect( textOf( t, badge ), startsWith( state == "healthy" ? "healthy" : state.toUpperCase() ),
+          reason: job[ "job" ] as String );
+      checked++;
     }
+    expect( checked, greaterThan( 3 ) );
+    await close( t );
+  } );
+
+  testWidgets( "the operator sees no Run now on a job the server marks not runnable", ( t ) async {
+    summary[ "caller_is_operator" ] = true;
+    final job = ( summary[ "jobs" ] as List ).cast<Map<String, dynamic>>().firstWhere( ( j ) => j[ "job" ] == _alarm );
+    expect( job[ "runnable" ], isFalse, reason: "the capture's fleet-arbiter is not runnable" );
+    await open( t );
+    await expand( t, _alarm );
+    expect( detailOf( _alarm ), findsOneWidget );
+    expect( runOf( _alarm ), findsNothing );    // the runnable case is "the operator's Run now ..."
+    await close( t );
+  } );
+
+  testWidgets( "an evidence or task line with an href is a link; one without is plain text", ( t ) async {
+    const linked = "duplicate-check-lupin";    // has a run ledger and a task row in the capture
+    final job = ( summary[ "jobs" ] as List ).cast<Map<String, dynamic>>().firstWhere( ( j ) => j[ "job" ] == linked );
+    final evidence = ( job[ "evidence" ] as List ).cast<Map<String, dynamic>>().first;
+    final row      = ( job[ "rows" ] as List ).cast<Map<String, dynamic>>().first;
+    expect( evidence[ "href" ], isNull, reason: "every captured href is null" );
+    evidence[ "href" ] = "/app/docs?path=lupin/README.md";
+    await open( t );
+    await expand( t, linked );
+    final link = byKey( TestKeys.backgroundJobsLinkPrefix, "$linked.${ evidence[ "path" ] }" );
+    await reveal( t, link );
+    expect( t.widget<InkWell>( link ).onTap, isNotNull );
+    expect( byKey( TestKeys.backgroundJobsLinkPrefix, "$linked.${ row[ "id" ] }" ), findsNothing );
+    expect( find.descendant( of: detailOf( linked ), matching: find.text( row[ "title" ] as String ) ), findsOneWidget );
     await close( t );
   } );
 

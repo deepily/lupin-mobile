@@ -145,6 +145,25 @@ void main() {
     expect( slow.state.snapshot!.generatedAt, "new" );
   } );
 
+  test( "an older read that fails after a newer one landed adds no error", () async {
+    final gated = _GatedAdapter();
+    final slow  = BackgroundJobsBloc( BackgroundJobsRepository( makeDio( gated ) ) );
+    addTearDown( slow.close );
+    gated.handlers[ kCron ]    = ( _ ) => jsonBody( { "detail": "down" }, status: 503 );
+    gated.handlers[ kSummary ] = ( _ ) => jsonBody( { "generated_at": "new", "jobs": [] } );
+    final older = slow.pollOnce( CancelToken() );      // its switches fail now, its summary waits
+    await settle();
+    gated.gate = null;
+    gated.handlers[ kCron ] = ( _ ) => jsonBody( { "jobs": [], "caller_is_admin": false } );
+    await slow.pollOnce( CancelToken() );               // the newer read lands first
+    await settle();
+    gated.release( jsonBody( { "detail": "down too" }, status: 503 ) );
+    await older;
+    await settle();
+    expect( slow.state.snapshot!.generatedAt, "new" );
+    expect( slow.state.error, isNull );
+  } );
+
   group( "run now", () {
     test( "started: returns the sentence and re-reads", () async {
       serveFixtures();

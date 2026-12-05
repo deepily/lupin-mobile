@@ -2,8 +2,8 @@
 capability: agentic-requests-and-forms
 pin_algorithm: py3.13.xd4331a/dart-analyzer-parseString/7.7.1
 pins:
-  - lupin-mobile:lib.features.agentic.data.podcast_models.PodcastGeneratorRequest@8a546dd526
-  - lupin-mobile:lib.features.agentic.data.presentation_models.PresentationGeneratorRequest@5a6b9c2680
+  - lupin-mobile:lib.features.agentic.data.podcast_models.PodcastGeneratorRequest@2c377ef29d
+  - lupin-mobile:lib.features.agentic.data.presentation_models.PresentationGeneratorRequest@02aeab5d0e
   - lupin-mobile:lib.features.agentic.data.swe_team_models.SweTeamRequest@86ded7b791
   - lupin-mobile:lib.features.agentic.data.test_fix_expediter_models.TfeResumeFromRequest@044f0862d8
   - lupin-mobile:lib.features.agentic.data.test_suite_models.TestSuiteRequest@50a789b0e4

@@ -110,5 +110,7 @@ The capture of 5 Dec 2026 against :7999 has three limits that the tests work aro
 - The capture login was neither operator nor admin, so the Run now refusal is the 403 any other login gets.
 - The operator and admin cases flip the two caller flags in the test.
 - States seen were healthy, behind and failing, with no silent or unknown job.
+- No job alert frame was captured, because the capture login receives no job alerts.
+- The alert tests build each alert the way the arbiter's job alert watcher writes it, from a captured summary entry.
 
 `last_changed_by` addresses are written as `fixture@example.com`.

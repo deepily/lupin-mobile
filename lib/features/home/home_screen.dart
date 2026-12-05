@@ -18,8 +18,7 @@ import '../task_list/domain/task_list_bloc.dart';
 import '../task_list/presentation/task_list_pane.dart';
 import '../holding_area/domain/holding_area_bloc.dart';
 import '../holding_area/presentation/holding_area_pane.dart';
-import '../background_jobs/domain/background_jobs_bloc.dart';
-import '../background_jobs/presentation/background_jobs_pane.dart';
+import '../background_jobs/presentation/background_jobs_route.dart';
 import '../finished_tasks/domain/finished_tasks_bloc.dart';
 import '../finished_tasks/presentation/finished_tasks_screen.dart';
 import '../broadcast/domain/broadcast_bloc.dart';
@@ -258,11 +257,7 @@ class LupinHomeScreen extends StatelessWidget {
           title      : 'Background Jobs',
           subtitle   : 'Every background job: health, switches, run now',
           onTap      : () => Navigator.of( context ).push( MaterialPageRoute(
-            builder: ( _ ) => PaneHostScreen<BackgroundJobsBloc>(
-              title       : 'Background Jobs',
-              pane        : const BackgroundJobsPane(),
-              blocFactory : ( _ ) => ServiceLocator.buildBackgroundJobsBloc(),
-            ),
+            builder: ( _ ) => backgroundJobsScreen(),
           ) ),
         ),
         const SizedBox( height: 12 ),

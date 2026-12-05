@@ -135,7 +135,7 @@ class BackgroundJobsBloc extends Bloc<BackgroundJobsEvent, BackgroundJobsState>
   ///   - adds [BackgroundJobsLoaded] on success, even a partial one, and
   ///     [BackgroundJobsFailed] when both endpoints fail
   ///   - a switch that changed during the read wins over the read's copy of it
-  ///   - a read that finishes after a newer read has landed adds nothing
+  ///   - a read that finishes, or fails, after a newer read has landed adds nothing
   ///   - a cancelled read adds nothing; never throws
   @override
   Future<void> pollOnce( CancelToken token ) async {
@@ -150,9 +150,10 @@ class BackgroundJobsBloc extends Bloc<BackgroundJobsEvent, BackgroundJobsState>
       ];
       if ( !isClosed ) add( BackgroundJobsLoaded( snapshot.withCronRows( newer ) ) );
     } on FleetApiException catch ( e ) {
+      if ( read < _readLanded ) return;
       if ( !isClosed ) add( BackgroundJobsFailed( e.message ) );
     } on DioException catch ( e ) {
-      if ( e.type == DioExceptionType.cancel ) return;
+      if ( e.type == DioExceptionType.cancel || read < _readLanded ) return;
       if ( !isClosed ) add( BackgroundJobsFailed( e.message ?? e.type.name ) );
     }
   }

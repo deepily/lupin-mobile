@@ -25,8 +25,7 @@ import '../../fleet/presentation/pane_host_screen.dart';
 import '../../fleet_status/presentation/fleet_status_screen.dart';
 import '../../holding_area/domain/holding_area_bloc.dart';
 import '../../holding_area/presentation/holding_area_pane.dart';
-import '../../background_jobs/domain/background_jobs_bloc.dart';
-import '../../background_jobs/presentation/background_jobs_pane.dart';
+import '../../background_jobs/presentation/background_jobs_route.dart';
 import '../../task_list/domain/task_list_bloc.dart';
 import '../../task_list/presentation/task_list_pane.dart';
 import '../../docs/data/doc_repository.dart';
@@ -104,11 +103,7 @@ List<FocusDrawerSurface> focusDrawerSurfaces( BuildContext context ) {
       pane        : const HoldingAreaPane(),
       blocFactory : ( _ ) => ServiceLocator.buildHoldingAreaBloc(),
     ) ),
-    FocusDrawerSurface( Icons.schedule_outlined, 'Background Jobs', ( _ ) => PaneHostScreen<BackgroundJobsBloc>(
-      title       : 'Background Jobs',
-      pane        : const BackgroundJobsPane(),
-      blocFactory : ( _ ) => ServiceLocator.buildBackgroundJobsBloc(),
-    ) ),
+    FocusDrawerSurface( Icons.schedule_outlined, 'Background Jobs', ( _ ) => backgroundJobsScreen() ),
     FocusDrawerSurface( Icons.podcasts, 'Podcasts', ( _ ) => PodcastListScreen(
       catalog: ServiceLocator.get<PodcastCatalog>(),
     ) ),

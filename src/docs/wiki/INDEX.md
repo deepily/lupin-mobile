@@ -76,6 +76,7 @@ Rick approved the names. Drafted from the symbol index of `lupin-mobile` at gene
 - [[background-jobs]] — every background job's health, its switch and Run now. `features/background_jobs`
   - [[background-jobs-models]] — The job fields from the summary endpoint and the sort order. `features/background_jobs`
   - [[background-jobs-format]] — The text rules, copied from the desktop pane. `features/background_jobs`
+  - [[background-jobs-alert-tap]] — A tap on a job alert opens the pane on that job. `features/background_jobs`
 - [[heartbeat-and-push-switches]] — the settings sections for the heartbeat poke and the push pause. `features/settings`
 
 ## Sessions, docs and artifacts

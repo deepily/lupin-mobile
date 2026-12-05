@@ -1,6 +1,9 @@
 import 'package:flutter/material.dart';
 
+import '../../../core/di/service_locator.dart';
 import '../../../core/testing/test_keys.dart';
+import '../../docs/data/doc_repository.dart';
+import '../../docs/presentation/doc_link_tap.dart';
 import '../data/cron_job_models.dart';
 import '../data/job_models.dart';
 import '../domain/job_format.dart';
@@ -198,16 +201,35 @@ class JobTile extends StatelessWidget {
         ] ),
         if ( !job.cronOnly ) block( "Evidence", job.evidence.isEmpty
             ? [ line( kNotReported ) ]
-            : [ for ( final e in job.evidence ) line( "${ e.label }: ${ e.detail }" ) ] ),
+            : [ for ( final e in job.evidence ) _link( context, e, e.label == e.detail ? e.label : "${ e.label }: ${ e.detail }" ) ] ),
         if ( !job.cronOnly ) block( "People", [
           line( "Owner: ${ job.owner.isEmpty ? kNotReported : job.owner }" ),
           line( "Told: ${ job.audience.isEmpty ? "the owner" : job.audience.join( ", " ) }" ),
-          for ( final r in job.rows ) line( r.label ),
+          for ( final r in job.rows ) _link( context, r, r.label ),
         ] ),
         if ( !job.cronOnly ) block( "Not reported",
             [ line( names.isEmpty ? "Every figure was reported." : names.join( ", " ) ) ],
             key: Key( "${ TestKeys.backgroundJobsNotReportedPrefix }${ job.key }" ) ),
       ] ),
+    );
+  }
+
+  // A link line opens its href the way other panes' links do; with no href it is plain text.
+  Widget _link( BuildContext context, JobLink link, String text ) {
+    final theme = Theme.of( context );
+    final href  = link.href;
+    if ( href == null ) return Text( text, style: theme.textTheme.bodySmall );
+    return InkWell(
+      key   : Key( "${ TestKeys.backgroundJobsLinkPrefix }${ job.key }.${ link.detail }" ),
+      onTap : () => openMarkdownHref(
+        context    : context,
+        href       : href,
+        repository : ServiceLocator.maybeGet<DocRepository>(),
+      ),
+      child : Text( text, style: theme.textTheme.bodySmall?.copyWith(
+        color      : theme.colorScheme.primary,
+        decoration : TextDecoration.underline,
+      ) ),
     );
   }
 

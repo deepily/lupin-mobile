@@ -8,6 +8,7 @@ import '../../fleet/presentation/pane_visibility_binding.dart';
 import '../../fleet_status/data/fleet_repository.dart';
 import '../data/job_models.dart';
 import '../domain/background_jobs_bloc.dart';
+import '../domain/job_alert.dart';
 import '../domain/job_format.dart';
 import 'job_tile.dart';
 
@@ -16,9 +17,14 @@ import 'job_tile.dart';
 /// Every login sees the states. Run now shows only for the operator's login, and the switch
 /// works only for an administrator login. The server decides both and refuses everyone
 /// else. Turning off an alarm job asks first, since it silences what would report it.
+///
+/// Opened from a job alert, it scrolls to the job [focus] names and expands it, once.
 class BackgroundJobsPane extends StatefulWidget {
+  /// The job to scroll to and expand when the first read lands, or null for the top.
+  final JobAlert? focus;
+
   /// Creates the pane; a [BackgroundJobsBloc] must be provided above it.
-  const BackgroundJobsPane( { super.key } );
+  const BackgroundJobsPane( { super.key, this.focus } );
 
   @override
   State<BackgroundJobsPane> createState() => _BackgroundJobsPaneState();
@@ -31,6 +37,25 @@ class _BackgroundJobsPaneState extends State<BackgroundJobsPane>
   final Set<String>         _busy    = {};
   final Map<String, String> _runs    = {};
   final Map<String, String> _refused = {};
+
+  // The focus is applied once, on the first read that holds rows; later reads leave it alone.
+  late bool                 _focusPending = widget.focus != null;
+  final GlobalKey           _focusKey     = GlobalKey();
+  String?                   _focusJobKey;
+
+  // Finds the job the alert names in [shot], opens it, and scrolls it into view next frame.
+  void _applyFocus( BackgroundJobsSnapshot shot ) {
+    if ( !_focusPending || shot.jobs.isEmpty ) return;
+    _focusPending = false;
+    final matches = shot.jobs.where( widget.focus!.matches );
+    if ( matches.isEmpty ) return;
+    _focusJobKey = matches.first.key;
+    _open.add( _focusJobKey! );
+    WidgetsBinding.instance.addPostFrameCallback( ( _ ) {
+      final target = _focusKey.currentContext;
+      if ( target != null ) Scrollable.ensureVisible( target, duration: const Duration( milliseconds: 250 ) );
+    } );
+  }
 
   @override
   void startPaneBloc( BackgroundJobsBloc bloc ) => bloc.startPolling();
@@ -78,11 +103,14 @@ class _BackgroundJobsPaneState extends State<BackgroundJobsPane>
           return const Center( child: CircularProgressIndicator() );
         }
         final today = shot?.generatedAt ?? "";
+        if ( shot != null ) _applyFocus( shot );
         return RefreshIndicator(
           onRefresh : () => paneBloc.pollOnce( CancelToken() ),
           child     : ListView(
-            key      : const Key( TestKeys.backgroundJobsList ),
-            physics  : const AlwaysScrollableScrollPhysics(),
+            key         : const Key( TestKeys.backgroundJobsList ),
+            physics     : const AlwaysScrollableScrollPhysics(),
+            // A focused tile far down must be built before it can be scrolled to.
+            cacheExtent : _focusJobKey != null ? 100000 : null,
             children : [
               if ( shot != null ) _header( context, shot ),
               if ( state.error != null ) _failure( context, state.error! ),
@@ -97,6 +125,7 @@ class _BackgroundJobsPaneState extends State<BackgroundJobsPane>
               if ( shot != null )
                 for ( final job in sortJobs( shot.jobs, _sort ) )
                   JobTile(
+                    key       : job.key == _focusJobKey ? _focusKey : null,
                     job       : job,
                     todayIso  : today,
                     cronRows  : shot.cronRows,

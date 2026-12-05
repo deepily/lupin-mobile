@@ -11,7 +11,7 @@ pins:
   - lupin-mobile:lib.features.agentic.presentation.test_fix_expediter_form.TestFixExpediterForm@ec4a880f1d
   - lupin-mobile:lib.features.agentic.data.deep_research_models.DeepResearchReport@9aad554f93
   - lupin-mobile:lib.features.agentic.data.bug_fix_expediter_models.BugFixExpediterRequest@1572467f4d
-  - lupin-mobile:lib.features.agentic.data.chained_models.ResearchToPodcastRequest@a264a3d81b
+  - lupin-mobile:lib.features.agentic.data.chained_models.ResearchToPodcastRequest@5bcfcd33ea
   - lupin-mobile:lib.features.agentic.data.chained_models.ResearchToPresentationRequest@ab805b676f
   - lupin-mobile:lib.features.agentic.data.deep_research_models.DeepResearchRequest@2a68334bc6
   - lupin-mobile:lib.features.agentic.presentation.agentic_form_reset.AgenticFormResetOnOpen@5ea8dd6081

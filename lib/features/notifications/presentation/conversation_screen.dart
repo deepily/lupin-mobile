@@ -7,6 +7,7 @@ import '../../../core/utils/stable_sort.dart';
 import '../../../shared/widgets/collapsible_group.dart';
 import '../../../services/notification_filter/notification_stop_list.dart';
 import '../../../services/notification_filter/progress_group_collapse.dart';
+import '../../background_jobs/presentation/background_jobs_route.dart';
 import '../data/notification_models.dart';
 import '../domain/notification_bloc.dart';
 import '../domain/notification_event.dart';
@@ -283,7 +284,7 @@ class _MessageCard extends StatelessWidget {
   Widget build( BuildContext context ) {
     final theme = Theme.of( context );
     final hasResponse = message.responseRequested && message.respondedAt == null;
-    return Card(
+    return JobAlertTap( type: message.type, message: message.message, child: Card(
       child: Padding(
         padding: const EdgeInsets.all( 12 ),
         child: Column(
@@ -318,6 +319,6 @@ class _MessageCard extends StatelessWidget {
           ],
         ),
       ),
-    );
+    ) );
   }
 }

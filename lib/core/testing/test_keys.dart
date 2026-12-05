@@ -1012,6 +1012,8 @@ class TestKeys {
   static const backgroundJobsRefusalPrefix    = 'backgroundJobs.refusal.';
   /// Key prefix of one job's not-reported block. The suffix is the job key.
   static const backgroundJobsNotReportedPrefix = 'backgroundJobs.notReported.';
+  /// Prefix of a tappable evidence or task line: `<prefix><job key>.<path or id>`.
+  static const backgroundJobsLinkPrefix       = 'backgroundJobs.link.';
   /// Key of the turn-off confirm sheet.
   static const backgroundJobsConfirmSheet     = 'backgroundJobs.confirmSheet';
   /// Key of the cancel button on the turn-off confirm sheet.
