@@ -62,8 +62,12 @@ for target in "${TARGETS[@]}"; do
     name="$( basename "$target" .dart )"
     echo "=== build $target"
     ./flutter.sh build apk --debug --target="$target" "${DEFINES[@]}"
-    cp build/app/outputs/flutter-apk/app-debug.apk "$APK_DIR/$name.apk"
+    # Moved, not copied: deploy-apk-to-device.sh installs this path, and a test build must
+    # never reach the phone. With it gone, a deploy fails loudly until the next real build.
+    mv build/app/outputs/flutter-apk/app-debug.apk "$APK_DIR/$name.apk"
+    rm -f build/app/outputs/flutter-apk/app-debug.apk.build-info
 done
+echo "Note: the phone APK was cleared; run src/scripts/build-apk-on-server.sh before deploying."
 
 BOOTED_HERE=false
 if ! "$ADB" devices | grep -q "^$SERIAL"; then
