@@ -177,20 +177,20 @@ class DocRepository {
 
   /// Asks whether a podcast can be made of [scopePath].
   ///
-  /// It calls `GET /api/podcast-proxy/from-viewer/check`.
+  /// It calls `GET /api/approved-jobs/from-viewer/check`.
   ///
   /// Requires:
   ///   - [scopePath] is the document as `<scope>/<path within scope>`
   ///
   /// Ensures:
   ///   - 200 returns the file's name and size
-  ///   - a refusal (400 with the door's code, 403 for an API key) raises [DocApiException]
+  ///   - a refusal (400 with the door's code, including `bad_option`; 403 for an API key) raises [DocApiException]
   ///     carrying the server's own sentence and the status
   ///   - a transport failure raises [DocApiException] with no status
   Future<DocPodcastFacts> checkPodcast( String scopePath ) async {
     try {
       final res = await _dio.get<dynamic>(
-        "/api/podcast-proxy/from-viewer/check",
+        "/api/approved-jobs/from-viewer/check",
         queryParameters: { "path": scopePath },
         options        : Options( validateStatus: ( _ ) => true ),
       );
@@ -209,7 +209,7 @@ class DocRepository {
 
   /// Starts a podcast of [scopePath].
   ///
-  /// It calls `POST /api/podcast-proxy/from-viewer`.
+  /// It calls `POST /api/approved-jobs/from-viewer`.
   ///
   /// Requires:
   ///   - [scopePath] is the document as `<scope>/<path within scope>`
@@ -222,7 +222,7 @@ class DocRepository {
   Future<DocPodcastStarted> startPodcast( String scopePath ) async {
     try {
       final res = await _dio.post<dynamic>(
-        "/api/podcast-proxy/from-viewer",
+        "/api/approved-jobs/from-viewer",
         data   : { "path": scopePath },
         options: Options( validateStatus: ( _ ) => true ),
       );

@@ -1,6 +1,6 @@
 /// The two answers the doc viewer's podcast button reads from the server.
 ///
-/// They match `GET /api/podcast-proxy/from-viewer/check` and `POST /api/podcast-proxy/from-viewer`.
+/// They match `GET /api/approved-jobs/from-viewer/check` and `POST /api/approved-jobs/from-viewer`.
 /// The classes import neither Flutter nor IO, so they run without a widget harness.
 library;
 
