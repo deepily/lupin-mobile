@@ -103,13 +103,26 @@ void main() {
     await settle( t );
   }
 
-  testWidgets( "header counts the reported jobs, the ones off, and each state", ( t ) async {
+  testWidgets( "header counts every listed job and the switches off, as the desktop does", ( t ) async {
     await open( t );
-    final jobs = ( summary[ "jobs" ] as List ).length;
+    // The desktop prints mergeJobs( summary, cron ).length and the cron rows with enabled false.
+    final ids = {
+      for ( final j in ( summary[ "jobs" ] as List ).cast<Map<String, dynamic>>() ) j[ "job" ],
+      for ( final c in ( cron[ "jobs" ] as List ).cast<Map<String, dynamic>>() ) c[ "job" ],
+    };
+    final off = ( cron[ "jobs" ] as List ).cast<Map<String, dynamic>>().where( ( c ) => c[ "enabled" ] == false ).length;
     expect( textOf( t, find.byKey( const Key( TestKeys.backgroundJobsCount ) ) ),
-        "$jobs jobs (${ summary[ "reporting_off" ] } off)" );
+        "${ ids.length } jobs${ off > 0 ? " ($off off)" : "" }" );
     expect( textOf( t, find.byKey( const Key( TestKeys.backgroundJobsSummary ) ) ),
         "19 healthy, 2 behind, 1 failing" );
+    await close( t );
+  } );
+
+  testWidgets( "the list ends with how many jobs have reporting switched off", ( t ) async {
+    await open( t );
+    final line = find.byKey( const Key( TestKeys.backgroundJobsReportingOff ) );
+    await t.scrollUntilVisible( line, 400, scrollable: find.byType( Scrollable ).first );
+    expect( textOf( t, line ), "${ summary[ "reporting_off" ] } jobs have reporting switched off" );
     await close( t );
   } );
 

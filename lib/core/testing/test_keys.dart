@@ -986,6 +986,8 @@ class TestKeys {
   static const backgroundJobsCount            = 'backgroundJobs.count';
   /// Key of the header's per-state summary line.
   static const backgroundJobsSummary          = 'backgroundJobs.summary';
+  /// Key of the closing line that says how many jobs have reporting switched off.
+  static const backgroundJobsReportingOff     = 'backgroundJobs.reportingOff';
   /// Key of the sort menu button.
   static const backgroundJobsSort             = 'backgroundJobs.sort';
   /// Key of the whole-read failure line.

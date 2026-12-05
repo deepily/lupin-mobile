@@ -144,6 +144,7 @@ class _BackgroundJobsPaneState extends State<BackgroundJobsPane>
                     onRunNow  : () => _runNow( job ),
                     onFlip    : ( on ) => _flip( job, on ),
                   ),
+              if ( shot != null && ( shot.reportingOff ?? 0 ) > 0 ) _reportingOffLine( context, shot.reportingOff! ),
             ],
           ),
         );
@@ -151,11 +152,22 @@ class _BackgroundJobsPaneState extends State<BackgroundJobsPane>
     );
   }
 
+  // The desktop's closing line: how many jobs the server leaves out because reporting is off.
+  Widget _reportingOffLine( BuildContext context, int off ) => Padding(
+    padding : const EdgeInsets.fromLTRB( 16, 12, 16, 24 ),
+    child   : Text(
+      "$off ${ off == 1 ? "job has" : "jobs have" } reporting switched off",
+      key   : const Key( TestKeys.backgroundJobsReportingOff ),
+      style : Theme.of( context ).textTheme.bodySmall,
+    ),
+  );
+
   Widget _header( BuildContext context, BackgroundJobsSnapshot shot ) {
     final theme    = Theme.of( context );
-    final reported = shot.jobs.where( ( j ) => !j.cronOnly ).length;
-    final off      = shot.reportingOff;
-    final count    = "$reported ${ reported == 1 ? "job" : "jobs" }${ off != null && off > 0 ? " ($off off)" : "" }";
+    // As the desktop header: every listed row, and how many switches are off.
+    final listed   = shot.jobs.length;
+    final off      = shot.cronRows.where( ( r ) => r.enabled == false ).length;
+    final count    = "$listed ${ listed == 1 ? "job" : "jobs" }${ off > 0 ? " ($off off)" : "" }";
     final summary  = headerLine( shot.jobs );
     final colon    = summary.indexOf( ": " );
     return Padding(
