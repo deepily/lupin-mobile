@@ -78,20 +78,20 @@ void main() {
   // DeepResearchRequest
   // ─────────────────────────────────────────────
   group( 'DeepResearchRequest', () {
-    test( 'toJson includes required query only when optionals absent', () {
-      final j = const DeepResearchRequest( query: 'AI trends' ).toJson();
+    test( 'toSubmitArgs includes required query only when optionals absent', () {
+      final j = const DeepResearchRequest( query: 'AI trends' ).toSubmitArgs();
       expect( j[ 'query'    ], 'AI trends' );
       expect( j.containsKey( 'budget'   ), isFalse );
       expect( j.containsKey( 'dry_run'  ), isFalse );
     } );
 
-    test( 'toJson includes optionals when set', () {
+    test( 'toSubmitArgs includes optionals when set', () {
       final j = const DeepResearchRequest(
         query   : 'test',
         budget  : 5.0,
         dryRun  : true,
         audience: 'expert',
-      ).toJson();
+      ).toSubmitArgs();
       expect( j[ 'budget'   ], 5.0     );
       expect( j[ 'dry_run'  ], true    );
       expect( j[ 'audience' ], 'expert' );
@@ -164,15 +164,14 @@ void main() {
   // SweTeamRequest
   // ─────────────────────────────────────────────
   group( 'SweTeamRequest', () {
-    test( 'toJson serialises task', () {
-      final j = const SweTeamRequest( task: 'fix the bug' ).toJson();
+    test( 'toSubmitArgs serialises task', () {
+      final j = const SweTeamRequest( task: 'fix the bug' ).toSubmitArgs();
       expect( j[ 'task' ], 'fix the bug' );
     } );
 
     // Row f53ee491: the server retired the trust system in v0.2.5, trust_mode argument included.
-    test( 'neither body carries trust_mode', () {
+    test( 'the submit args do not carry trust_mode', () {
       const r = SweTeamRequest( task: 't', budget: 5, leadModel: 'm' );
-      expect( r.toJson().containsKey( 'trust_mode' ), isFalse );
       expect( r.toSubmitArgs().containsKey( 'trust_mode' ), isFalse );
     } );
   } );
@@ -181,17 +180,17 @@ void main() {
   // BugFixExpediterRequest
   // ─────────────────────────────────────────────
   group( 'BugFixExpediterRequest', () {
-    test( 'toJson serialises deadJobId', () {
-      final j = const BugFixExpediterRequest( deadJobId: 'bfe-xyz' ).toJson();
+    test( 'toSubmitArgs serialises deadJobId', () {
+      final j = const BugFixExpediterRequest( deadJobId: 'bfe-xyz' ).toSubmitArgs();
       expect( j[ 'dead_job_id' ], 'bfe-xyz' );
       expect( j.containsKey( 'extra_context' ), isFalse );
     } );
 
-    test( 'toJson includes extra_context when set', () {
+    test( 'toSubmitArgs includes extra_context when set', () {
       final j = const BugFixExpediterRequest(
         deadJobId   : 'bfe-1',
         extraContext: 'timeout in phase 3',
-      ).toJson();
+      ).toSubmitArgs();
       expect( j[ 'extra_context' ], 'timeout in phase 3' );
     } );
   } );
@@ -200,18 +199,18 @@ void main() {
   // TestSuiteRequest
   // ─────────────────────────────────────────────
   group( 'TestSuiteRequest', () {
-    test( 'toJson includes default test_types', () {
-      final j = const TestSuiteRequest().toJson();
+    test( 'toSubmitArgs includes default test_types', () {
+      final j = const TestSuiteRequest().toSubmitArgs();
       expect( j[ 'test_types' ], 'integration,e2e' );
       expect( j.containsKey( 'dry_run' ), isFalse );
     } );
 
-    test( 'toJson includes testTypes and autoFixOnFailure when set', () {
+    test( 'toSubmitArgs includes testTypes and autoFixOnFailure when set', () {
       final j = const TestSuiteRequest(
         testTypes      : 'unit,integration',
         autoFixOnFailure: true,
         dryRun         : true,
-      ).toJson();
+      ).toSubmitArgs();
       expect( j[ 'test_types'         ], 'unit,integration' );
       expect( j[ 'auto_fix_on_failure' ], true              );
       expect( j[ 'dry_run'            ], true               );
@@ -243,12 +242,12 @@ void main() {
   // ResearchToPresentationRequest
   // ─────────────────────────────────────────────
   group( 'ResearchToPresentationRequest', () {
-    test( 'toJson serialises query and theme', () {
+    test( 'toSubmitArgs serialises query and theme', () {
       final j = const ResearchToPresentationRequest(
         query : 'machine learning',
         theme : 'minimal',
         dryRun: true,
-      ).toJson();
+      ).toSubmitArgs();
       expect( j[ 'query'   ], 'machine learning' );
       expect( j[ 'theme'   ], 'minimal'          );
       expect( j[ 'dry_run' ], true               );

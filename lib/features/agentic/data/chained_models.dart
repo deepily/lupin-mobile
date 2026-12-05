@@ -100,7 +100,4 @@ class ResearchToPresentationRequest {
     if ( leadModel != null               ) 'lead_model'               : leadModel,
     if ( dryRun                          ) 'dry_run'                  : dryRun,
   };
-
-  /// Builds the JSON body of this job's own submit endpoint.
-  Map<String, dynamic> toJson() => toSubmitArgs();
 }

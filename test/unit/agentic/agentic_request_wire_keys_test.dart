@@ -1,12 +1,12 @@
 /// Pins the full wire shape of every agentic request.
 ///
-/// Both `toSubmitArgs` and `toJson` are checked, with every field set and with none set.
+/// `toSubmitArgs` is checked for every request, with every field set and with none set.
+/// The queue directives (`websocket_id`, `scheduled_at`, `monopolize`) travel at the top
+/// level of the `/api/v2/submit` body; agentic_repository_test.dart pins them there.
 ///
-/// `toJson` is built by spreading `toSubmitArgs` where the two share key names. Three
-/// models keep separate maps because the endpoint renames keys: presentation (`source` vs
-/// `source_path`), podcast and research-to-podcast (`research`/`languages` vs
-/// `research_source`/`target_languages`). These cases pin both maps exactly, so neither
-/// direction of drift goes unnoticed.
+/// Three models also keep a `toJson` with the old endpoint's renamed keys: presentation
+/// (`source` vs `source_path`), podcast and research-to-podcast (`research`/`languages` vs
+/// `research_source`/`target_languages`). These cases pin both maps exactly.
 library;
 
 import 'package:flutter_test/flutter_test.dart';
@@ -97,49 +97,6 @@ void main() {
   };
 
   final endpointJson = <String, ( _Case, Map<String, dynamic>, Map<String, dynamic> )>{
-    "SweTeamRequest" : (
-      (
-        () => const SweTeamRequest( task: "t", budget: 1.5, timeout: 60, leadModel: "lm",
-            workerModel: "wm", websocketId: "ws", dryRun: true, scheduledAt: "at",
-            monopolize: true ).toJson(),
-        () => const SweTeamRequest( task: "t" ).toJson(),
-      ),
-      { "task": "t", "budget": 1.5, "timeout": 60, "lead_model": "lm", "worker_model": "wm",
-        "websocket_id": "ws", "dry_run": true, "scheduled_at": "at", "monopolize": true },
-      { "task": "t" },
-    ),
-    "DeepResearchRequest" : (
-      (
-        () => const DeepResearchRequest( query: "q", budget: 2.0, websocketId: "ws",
-            leadModel: "lm", dryRun: true, audience: "a", audienceContext: "ac",
-            scheduledAt: "at", monopolize: true ).toJson(),
-        () => const DeepResearchRequest( query: "q" ).toJson(),
-      ),
-      { "query": "q", "budget": 2.0, "websocket_id": "ws", "lead_model": "lm", "dry_run": true,
-        "audience": "a", "audience_context": "ac", "scheduled_at": "at", "monopolize": true },
-      { "query": "q" },
-    ),
-    "BugFixExpediterRequest" : (
-      (
-        () => const BugFixExpediterRequest( deadJobId: "d", extraContext: "x", dryRun: true,
-            websocketId: "ws", scheduledAt: "at", monopolize: true ).toJson(),
-        () => const BugFixExpediterRequest( deadJobId: "d" ).toJson(),
-      ),
-      { "dead_job_id": "d", "extra_context": "x", "dry_run": true, "websocket_id": "ws",
-        "scheduled_at": "at", "monopolize": true },
-      { "dead_job_id": "d" },
-    ),
-    "TestSuiteRequest" : (
-      (
-        () => const TestSuiteRequest( testTypes: "unit", pytestArgs: "-k x", dryRun: true,
-            websocketId: "ws", scheduledAt: "at", autoFixOnFailure: false,
-            envVars: { "A": "1" } ).toJson(),
-        () => const TestSuiteRequest().toJson(),
-      ),
-      { "test_types": "unit", "pytest_args": "-k x", "dry_run": true, "websocket_id": "ws",
-        "scheduled_at": "at", "auto_fix_on_failure": false, "env_vars": { "A": "1" } },
-      { "test_types": "integration,e2e" },
-    ),
     "PodcastGeneratorRequest" : (
       (
         () => const PodcastGeneratorRequest( researchSource: "r", targetLanguages: [ "es" ],
@@ -190,13 +147,12 @@ void main() {
     } );
   }
 
-  test( "ResearchToPresentationRequest.toJson is exactly its submit args", () {
+  test( "ResearchToPresentationRequest submit args", () {
     const r = ResearchToPresentationRequest( query: "q", budget: 1.0, targetDurationMinutes: 5,
         theme: "th", audience: "a", audienceContext: "ac", leadModel: "lm", dryRun: true );
     final want = { "query": "q", "budget": 1.0, "target_duration_minutes": 5, "theme": "th",
         "audience": "a", "audience_context": "ac", "lead_model": "lm", "dry_run": true };
 
     expect( r.toSubmitArgs(), equals( want ) );
-    expect( r.toJson(), equals( want ) );
   } );
 }

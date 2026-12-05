@@ -47,13 +47,4 @@ class TestSuiteRequest {
     if ( autoFixOnFailure != null   ) 'auto_fix_on_failure': autoFixOnFailure,
     if ( envVars != null && envVars!.isNotEmpty ) 'env_vars' : envVars,
   };
-
-  /// Builds the JSON body of this job's own submit endpoint.
-  ///
-  /// It is the submit args plus the keys only the endpoint takes.
-  Map<String, dynamic> toJson() => {
-    ...toSubmitArgs(),
-    if ( websocketId != null ) 'websocket_id' : websocketId,
-    if ( scheduledAt != null ) 'scheduled_at' : scheduledAt,
-  };
 }

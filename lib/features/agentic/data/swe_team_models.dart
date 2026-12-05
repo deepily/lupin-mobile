@@ -50,14 +50,4 @@ class SweTeamRequest {
     if ( workerModel != null  ) 'worker_model'  : workerModel,
     if ( dryRun               ) 'dry_run'       : dryRun,
   };
-
-  /// Builds the JSON body of this job's own submit endpoint.
-  ///
-  /// It is the submit args plus the keys only the endpoint takes.
-  Map<String, dynamic> toJson() => {
-    ...toSubmitArgs(),
-    if ( websocketId != null ) 'websocket_id' : websocketId,
-    if ( scheduledAt != null ) 'scheduled_at' : scheduledAt,
-    if ( monopolize          ) 'monopolize'   : monopolize,
-  };
 }
