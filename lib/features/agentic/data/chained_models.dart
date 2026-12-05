@@ -41,15 +41,6 @@ class ResearchToPodcastRequest {
     if ( maxSegments != null           ) 'max_segments' : maxSegments,
     if ( dryRun                        ) 'dry_run'      : dryRun,
   };
-
-  /// Builds the JSON body of this job's own submit endpoint.
-  Map<String, dynamic> toJson() => {
-    'query'                                          : query,
-    if ( budget != null                ) 'budget'           : budget,
-    if ( targetLanguages.isNotEmpty    ) 'target_languages' : targetLanguages,
-    if ( maxSegments != null           ) 'max_segments'     : maxSegments,
-    if ( dryRun                        ) 'dry_run'          : dryRun,
-  };
 }
 
 // ─────────────────────────────────────────────

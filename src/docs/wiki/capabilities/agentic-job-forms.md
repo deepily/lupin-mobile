@@ -36,5 +36,5 @@ The nine forms that submit long-running agentic jobs from the phone, the request
 
 ## Invariants
 - A form blocks an empty main field itself with a silent return. The bloc does not validate.
-- A request reaches `/api/v2/submit` as `toSubmitArgs` inside `SubmitRequest`. Only the podcast, presentation and research-to-podcast requests keep a `toJson`, and nothing under `lib/` calls it.
+- A request reaches `/api/v2/submit` as `toSubmitArgs` inside `SubmitRequest`. Of the agentic requests, only `TfeResumeFromRequest` keeps a `toJson`.
 - A single typed command goes through `SubmitJobSheet` or [[quick-ask]] instead.

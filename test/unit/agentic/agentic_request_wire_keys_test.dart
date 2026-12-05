@@ -3,10 +3,6 @@
 /// `toSubmitArgs` is checked for every request, with every field set and with none set.
 /// The queue directives (`websocket_id`, `scheduled_at`, `monopolize`) travel at the top
 /// level of the `/api/v2/submit` body; agentic_repository_test.dart pins them there.
-///
-/// Three models also keep a `toJson` with the old endpoint's renamed keys: presentation
-/// (`source` vs `source_path`), podcast and research-to-podcast (`research`/`languages` vs
-/// `research_source`/`target_languages`). These cases pin both maps exactly.
 library;
 
 import 'package:flutter_test/flutter_test.dart';
@@ -96,42 +92,7 @@ void main() {
     ),
   };
 
-  final endpointJson = <String, ( _Case, Map<String, dynamic>, Map<String, dynamic> )>{
-    "PodcastGeneratorRequest" : (
-      (
-        () => const PodcastGeneratorRequest( researchSource: "r", targetLanguages: [ "es" ],
-            maxSegments: 3, dryRun: true, scheduledAt: "at", monopolize: true ).toJson(),
-        () => const PodcastGeneratorRequest( researchSource: "r" ).toJson(),
-      ),
-      { "research_source": "r", "target_languages": [ "es" ], "max_segments": 3,
-        "dry_run": true, "scheduled_at": "at", "monopolize": true },
-      { "research_source": "r" },
-    ),
-    "PresentationGeneratorRequest" : (
-      (
-        () => const PresentationGeneratorRequest( sourcePath: "s", targetDurationMinutes: 10,
-            audience: "a", theme: "th", contentModel: "cm", renderOnly: true, dryRun: true,
-            scheduledAt: "at", monopolize: true ).toJson(),
-        () => const PresentationGeneratorRequest( sourcePath: "s" ).toJson(),
-      ),
-      { "source_path": "s", "target_duration_minutes": 10, "audience": "a", "theme": "th",
-        "content_model": "cm", "render_only": true, "dry_run": true, "scheduled_at": "at",
-        "monopolize": true },
-      { "source_path": "s" },
-    ),
-    "ResearchToPodcastRequest" : (
-      (
-        () => const ResearchToPodcastRequest( query: "q", budget: 1.0, targetLanguages: [ "fr" ],
-            maxSegments: 2, dryRun: true ).toJson(),
-        () => const ResearchToPodcastRequest( query: "q" ).toJson(),
-      ),
-      { "query": "q", "budget": 1.0, "target_languages": [ "fr" ], "max_segments": 2,
-        "dry_run": true },
-      { "query": "q" },
-    ),
-  };
-
-  for ( final ( label, table ) in [ ( "toSubmitArgs", submitArgs ), ( "toJson", endpointJson ) ] ) {
+  for ( final ( label, table ) in [ ( "toSubmitArgs", submitArgs ) ] ) {
     group( "$label wire keys", () {
       for ( final entry in table.entries ) {
         final ( ( full, bare ), wantFull, wantBare ) = entry.value;

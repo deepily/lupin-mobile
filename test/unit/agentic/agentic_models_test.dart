@@ -123,18 +123,18 @@ void main() {
   // PodcastGeneratorRequest
   // ─────────────────────────────────────────────
   group( 'PodcastGeneratorRequest', () {
-    test( 'toJson serialises researchSource', () {
-      final j = const PodcastGeneratorRequest( researchSource: '/reports/dr-1.md' ).toJson();
-      expect( j[ 'research_source' ], '/reports/dr-1.md' );
-      expect( j.containsKey( 'target_languages' ), isFalse );
+    test( 'toSubmitArgs serialises researchSource as research', () {
+      final j = const PodcastGeneratorRequest( researchSource: '/reports/dr-1.md' ).toSubmitArgs();
+      expect( j[ 'research' ], '/reports/dr-1.md' );
+      expect( j.containsKey( 'languages' ), isFalse );
     } );
 
-    test( 'toJson includes target_languages when non-empty', () {
+    test( 'toSubmitArgs includes languages when non-empty', () {
       final j = const PodcastGeneratorRequest(
         researchSource : 'src',
         targetLanguages: [ 'en', 'es' ],
-      ).toJson();
-      expect( j[ 'target_languages' ], [ 'en', 'es' ] );
+      ).toSubmitArgs();
+      expect( j[ 'languages' ], [ 'en', 'es' ] );
     } );
   } );
 
@@ -142,19 +142,19 @@ void main() {
   // PresentationGeneratorRequest
   // ─────────────────────────────────────────────
   group( 'PresentationGeneratorRequest', () {
-    test( 'toJson serialises sourcePath', () {
-      final j = const PresentationGeneratorRequest( sourcePath: '/reports/dr-1.md' ).toJson();
-      expect( j[ 'source_path' ], '/reports/dr-1.md' );
+    test( 'toSubmitArgs serialises sourcePath as source', () {
+      final j = const PresentationGeneratorRequest( sourcePath: '/reports/dr-1.md' ).toSubmitArgs();
+      expect( j[ 'source' ], '/reports/dr-1.md' );
       expect( j.containsKey( 'theme'       ), isFalse );
       expect( j.containsKey( 'render_only' ), isFalse );
     } );
 
-    test( 'toJson includes render_only when true', () {
+    test( 'toSubmitArgs includes render_only when true', () {
       final j = const PresentationGeneratorRequest(
         sourcePath : 'src',
         renderOnly : true,
         theme      : 'dark',
-      ).toJson();
+      ).toSubmitArgs();
       expect( j[ 'render_only' ], true   );
       expect( j[ 'theme'       ], 'dark' );
     } );
@@ -231,8 +231,8 @@ void main() {
   // ResearchToPodcastRequest
   // ─────────────────────────────────────────────
   group( 'ResearchToPodcastRequest', () {
-    test( 'toJson serialises query', () {
-      final j = const ResearchToPodcastRequest( query: 'quantum computing' ).toJson();
+    test( 'toSubmitArgs serialises query', () {
+      final j = const ResearchToPodcastRequest( query: 'quantum computing' ).toSubmitArgs();
       expect( j[ 'query' ], 'quantum computing' );
       expect( j.containsKey( 'budget' ), isFalse );
     } );
