@@ -251,10 +251,7 @@ String switchChangedText( CronJob row ) {
 
 /// "off while <host> is off" for a job inside a switched-off host's tick, else null.
 String? switchInsideText( CronJob row, List<CronJob> rows ) {
-  final inside = row.inside;
-  if ( inside == null ) return null;
-  final hostOff = rows.any( ( h ) => h.job == inside && h.enabled == false );
-  return hostOff ? "off while $inside is off" : null;
+  return CronJobList( jobs: rows ).isOffWithHost( row ) ? "off while ${ row.inside } is off" : null;
 }
 
 /// Shown when the job's switch was edited outside the endpoint.

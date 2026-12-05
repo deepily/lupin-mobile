@@ -156,9 +156,6 @@ class JobPoint extends Equatable {
   List<Object?> get props => [ at, value ];
 }
 
-List<JobPoint> _points( Object? json ) =>
-    json is List ? json.map( JobPoint.fromJson ).whereType<JobPoint>().toList( growable: false ) : const [];
-
 /// The age of a refresh job's output; the server computes the age when it answers.
 class JobFreshness extends Equatable {
   /// Hours since the output was built, or null.
@@ -231,7 +228,7 @@ class JobScanDebt extends Equatable {
       drainedLastRun      : asOrNull<int>( json[ "drained_last_run" ] ),
       arrivedLastInterval : asOrNull<int>( json[ "arrived_last_interval" ] ),
       freshness           : JobFreshness.fromJson( json[ "freshness" ] ),
-      points              : _points( json[ "points" ] ),
+      points              : _list( json[ "points" ], JobPoint.fromJson ),
       clearsKind          : clears is Map ? nonEmptyString( clears[ "kind" ] ) : null,
       clearsDays          : clears is Map ? asOrNull<num>( clears[ "days" ] ) : null,
     );
@@ -282,7 +279,7 @@ class JobFixDebt extends Equatable {
       openNow        : asOrNull<int>( json[ "open_now" ] ),
       closedInWindow : asOrNull<int>( json[ "closed_in_window" ] ),
       openReported   : asOrNull<int>( json[ "open_reported" ] ),
-      points         : _points( json[ "points" ] ),
+      points         : _list( json[ "points" ], JobPoint.fromJson ),
     );
   }
 
@@ -721,7 +718,7 @@ class BackgroundJobsSnapshot extends Equatable {
       jobs             : [
         for ( final j in jobs ) byId.containsKey( j.job ) && j.cron != null ? j.withCron( byId[ j.job ] ) : j,
       ],
-      cronRows         : [ for ( final r in cronRows ) byId[ r.job ] ?? r ],
+      cronRows         : CronJobList( jobs: cronRows ).withRows( rows ).jobs,
       callerIsOperator : callerIsOperator,
       callerIsAdmin    : callerIsAdmin,
       generatedAt      : generatedAt,
