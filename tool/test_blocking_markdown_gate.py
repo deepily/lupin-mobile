@@ -238,7 +238,7 @@ def test_the_gate_runs_with_this_repository_as_its_root():
 
 
 def test_the_committed_hook_runs_the_gate():
-    hook = os.path.join( TOOL, "hooks", "pre-commit" )
+    hook = os.path.join( TOOL, "hooks", "pre-commit-chain.sh" )
     assert os.access( hook, os.X_OK )
     with open( hook, encoding="utf-8" ) as f: assert "tool/pre_commit_gate.py" in f.read()
 
