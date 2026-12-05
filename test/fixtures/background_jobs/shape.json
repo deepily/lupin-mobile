@@ -1,0 +1,56 @@
+{
+  "caller_is_admin": false,
+  "caller_is_operator": false,
+  "cron_only": [
+    "approved-job-start",
+    "commons-archival",
+    "notification-expiry",
+    "notify-outbox",
+    "pokes",
+    "side-services",
+    "socket-housekeeping",
+    "worktree-janitor",
+    "yearly-reminders"
+  ],
+  "cron_rows": 31,
+  "entries": 22,
+  "jobs": 22,
+  "jobs_with_targets": [],
+  "nulls": {
+    "consecutive_failures": 3,
+    "detail_link": 20,
+    "fix_debt": 18,
+    "last_attempt": 3,
+    "last_finished": 3,
+    "liveness": 19,
+    "scan_debt": 13,
+    "schedule": 3,
+    "unknown_reason": 22,
+    "work_found_last_run": 16
+  },
+  "runnable": [
+    "disk-report",
+    "doc-parity-tick",
+    "duplicate-check-lupin",
+    "duplicate-check-lupin-mobile",
+    "gcloud-login-check",
+    "hook-link-tick",
+    "hook-log-sweep",
+    "host-snapshot",
+    "io-tmp-sweep",
+    "judge-revalidation",
+    "reuse-behaviour",
+    "shadow-audit-lupin",
+    "test-promotion",
+    "vector-refresh-lupin",
+    "vector-refresh-lupin-mobile",
+    "wiki-librarian-lupin",
+    "wiki-librarian-lupin-mobile",
+    "worktree-census"
+  ],
+  "states": {
+    "behind": 2,
+    "failing": 1,
+    "healthy": 19
+  }
+}

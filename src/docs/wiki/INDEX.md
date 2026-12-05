@@ -73,7 +73,9 @@ Rick approved the names. Drafted from the symbol index of `lupin-mobile` at gene
 - [[pane-polling-and-visibility]] — mixins that poll a pane only while it is visible. `features/fleet/domain`, `features/fleet/presentation`
 - [[fleet-status]] — fleet rows, watchables, the cap dial and the status screen. `features/fleet_status`
   - [[fleet-status-models-and-bloc]] — Fleet row and watchable models, repository and bloc events. `features/fleet_status`
-- [[scheduled-jobs]] — the server's cron jobs and their on/off switches, administrator only. `features/scheduled_jobs`
+- [[background-jobs]] — every background job's health, its switch and Run now. `features/background_jobs`
+  - [[background-jobs-models]] — The job fields from the summary endpoint and the sort order. `features/background_jobs`
+  - [[background-jobs-format]] — The text rules, copied from the desktop pane. `features/background_jobs`
 - [[heartbeat-and-push-switches]] — the settings sections for the heartbeat poke and the push pause. `features/settings`
 
 ## Sessions, docs and artifacts

@@ -1,0 +1,2472 @@
+{
+  "caller_is_operator": false,
+  "generated_at": "2026-12-05T12:01:12.088762-05:00",
+  "jobs": [
+    {
+      "applies": {
+        "fix_debt": true,
+        "scan_debt": false
+      },
+      "audience": [],
+      "consecutive_failures": 2,
+      "description": "Each day this puts the newest merged build on the cloud test machine and runs a quick health check. It rolls back and files a task if the check fails, and returns the machine to the power state it found it in.",
+      "detail_link": null,
+      "evidence": [],
+      "fix_debt": null,
+      "job": "test-promotion",
+      "last_attempt": {
+        "evidence": "gcloud login expired; run `gcloud auth login` on the dev host (the instance state could not be read); output: io/jobs/test-promotion/failures/20261205T112242617747-status-68d9c212a723.log; row filed",
+        "failure": "gcloud-login-expired",
+        "finished_at": "2026-12-05T11:22:43-05:00",
+        "mode": "gcloud-login-expired",
+        "outcome": "failed",
+        "stage": "vm-status",
+        "started_at": "2026-12-05T11:22:42-05:00",
+        "trigger": "landing"
+      },
+      "last_finished": {
+        "evidence": "the VM already runs 70020141c3d5 (stored)",
+        "outcome": "clean",
+        "started_at": "2026-12-04T19:04:49-05:00"
+      },
+      "liveness": null,
+      "machine_was_off": false,
+      "notify_interval_seconds": 1800,
+      "owner": "mr-radio",
+      "reasons": [
+        {
+          "rule": "failing",
+          "state": "failing",
+          "text": "Failed 2 time(s) in a row at vm-status: gcloud-login-expired; last finished 2026-12-04T19:04:49-05:00."
+        },
+        {
+          "rule": "fix_piling",
+          "state": "behind",
+          "text": "1 rows open; 29 opened and 28 closed in the window."
+        }
+      ],
+      "rows": [],
+      "runnable": true,
+      "running": true,
+      "scan_debt": null,
+      "schedule": {
+        "entries": [
+          "cron 0 19 * * *",
+          "600 s after boot"
+        ],
+        "grace_minutes": 30,
+        "grace_seconds": null,
+        "last_due": "2026-12-05T16:27:06+00:00",
+        "next_due": "2026-12-05T19:00:00-05:00"
+      },
+      "schedule_unverified": false,
+      "state": "failing",
+      "strip": [
+        {
+          "at": "2026-12-04T13:58:40-05:00",
+          "outcome": "clean"
+        },
+        {
+          "at": "2026-12-04T16:00:05-05:00",
+          "outcome": "clean"
+        },
+        {
+          "at": "2026-12-04T19:00:02-05:00",
+          "outcome": "clean"
+        },
+        {
+          "at": "2026-12-04T19:04:49-05:00",
+          "outcome": "clean"
+        },
+        {
+          "at": "2026-12-05T11:17:39-05:00",
+          "outcome": "failed"
+        },
+        {
+          "at": "2026-12-05T11:22:42-05:00",
+          "outcome": "failed"
+        },
+        {
+          "at": "2026-12-05T11:27:39-05:00",
+          "outcome": "skipped"
+        }
+      ],
+      "target": null,
+      "targets": [],
+      "title": "Daily test promotion",
+      "unknown_reason": null,
+      "unscheduled": false,
+      "work_found_last_run": null
+    },
+    {
+      "applies": {
+        "fix_debt": true,
+        "scan_debt": true
+      },
+      "audience": [],
+      "consecutive_failures": 0,
+      "description": "Several times a day this looks at the new functions and classes added to the mobile app and asks a model whether the same thing already exists elsewhere in it. It keeps a count of how many are still waiting to be judged and files a task when it finds a real duplicate.",
+      "detail_link": "/app/duplicate-check?repo=lupin-mobile",
+      "evidence": [
+        {
+          "href": null,
+          "label": "Run ledger",
+          "path": "code-health/duplicate-check-daily/runs.jsonl"
+        },
+        {
+          "href": null,
+          "label": "Daily log",
+          "path": "code-health/duplicate-check-daily/daily.log"
+        }
+      ],
+      "fix_debt": {
+        "closed_in_window": 18,
+        "filed_total": 11,
+        "kind": "rows",
+        "open_now": 1,
+        "open_reported": 1,
+        "own_mark": "prefix:epic:dupcheck-lupin-mobile-",
+        "points": [
+          {
+            "at": "2026-12-01T09:35:17.247191-05:00",
+            "value": 4
+          },
+          {
+            "at": "2026-12-01T20:30:02.891920-05:00",
+            "value": 5
+          },
+          {
+            "at": "2026-12-01T20:34:23.891920-05:00",
+            "value": 6
+          },
+          {
+            "at": "2026-12-02T10:26:29.687669-05:00",
+            "value": 6
+          },
+          {
+            "at": "2026-12-02T10:26:36.687669-05:00",
+            "value": 7
+          },
+          {
+            "at": "2026-12-02T11:30:02.827308-05:00",
+            "value": 7
+          },
+          {
+            "at": "2026-12-02T11:30:10.827308-05:00",
+            "value": 8
+          },
+          {
+            "at": "2026-12-04T11:30:02.116333-05:00",
+            "value": 9
+          },
+          {
+            "at": "2026-12-04T12:30:02.672705-05:00",
+            "value": 9
+          },
+          {
+            "at": "2026-12-04T12:30:34.672705-05:00",
+            "value": 10
+          },
+          {
+            "at": "2026-12-04T13:30:02.357102-05:00",
+            "value": 10
+          },
+          {
+            "at": "2026-12-04T13:30:12.357102-05:00",
+            "value": 10
+          },
+          {
+            "at": "2026-12-04T14:30:02.787871-05:00",
+            "value": 10
+          },
+          {
+            "at": "2026-12-05T11:27:39.033507-05:00",
+            "value": 11
+          }
+        ],
+        "store_href": null,
+        "unfiled": 0
+      },
+      "job": "duplicate-check-lupin-mobile",
+      "last_attempt": {
+        "evidence": "code-health/duplicate-check-daily/runs.jsonl:53",
+        "failure": null,
+        "finished_at": null,
+        "mode": "daily",
+        "outcome": "skipped",
+        "stage": null,
+        "started_at": "2026-12-05T11:30:02-05:00",
+        "trigger": "cron"
+      },
+      "last_finished": {
+        "evidence": "code-health/duplicate-check-daily/runs.jsonl:52",
+        "outcome": "clean",
+        "started_at": "2026-12-05T11:27:39.033507-05:00"
+      },
+      "liveness": null,
+      "machine_was_off": false,
+      "notify_interval_seconds": 1800,
+      "owner": "tiffany",
+      "reasons": [
+        {
+          "rule": "fix_piling",
+          "state": "behind",
+          "text": "1 rows open; 19 opened and 18 closed in the window."
+        }
+      ],
+      "rows": [],
+      "runnable": true,
+      "running": false,
+      "scan_debt": {
+        "arrived_last_interval": 19,
+        "as_of": "2026-12-05T11:28:42.925507-05:00",
+        "clears_in": {
+          "days": 0.0,
+          "kind": "days"
+        },
+        "count": 0,
+        "drained_last_run": 19,
+        "freshness": null,
+        "never_checked": 0,
+        "points": [
+          {
+            "at": "2026-11-30T19:30:02.213932-05:00",
+            "value": 0
+          },
+          {
+            "at": "2026-12-01T09:30:58.247191-05:00",
+            "value": 0
+          },
+          {
+            "at": "2026-12-01T20:30:02.891920-05:00",
+            "value": 0
+          },
+          {
+            "at": "2026-12-02T10:26:29.687669-05:00",
+            "value": 0
+          },
+          {
+            "at": "2026-12-02T11:30:02.827308-05:00",
+            "value": 0
+          },
+          {
+            "at": "2026-12-04T11:30:02.116333-05:00",
+            "value": 1
+          },
+          {
+            "at": "2026-12-04T12:30:02.672705-05:00",
+            "value": 0
+          },
+          {
+            "at": "2026-12-04T13:30:02.357102-05:00",
+            "value": 0
+          },
+          {
+            "at": "2026-12-04T14:30:02.787871-05:00",
+            "value": 0
+          },
+          {
+            "at": "2026-12-05T11:27:39.033507-05:00",
+            "value": 0
+          }
+        ],
+        "unit": "definitions"
+      },
+      "schedule": {
+        "entries": [
+          "cron 30 10-22 * * *",
+          "600 s after boot"
+        ],
+        "grace_minutes": 30,
+        "grace_seconds": null,
+        "last_due": "2026-12-05T11:30:00-05:00",
+        "next_due": "2026-12-05T12:30:00-05:00"
+      },
+      "schedule_unverified": false,
+      "state": "behind",
+      "strip": [
+        {
+          "at": "2026-12-04T18:30:02.468573-05:00",
+          "outcome": "skipped"
+        },
+        {
+          "at": "2026-12-04T19:30:02.973427-05:00",
+          "outcome": "skipped"
+        },
+        {
+          "at": "2026-12-04T20:30:02.403400-05:00",
+          "outcome": "skipped"
+        },
+        {
+          "at": "2026-12-04T21:30:02.629804-05:00",
+          "outcome": "skipped"
+        },
+        {
+          "at": "2026-12-04T22:30:03.015745-05:00",
+          "outcome": "skipped"
+        },
+        {
+          "at": "2026-12-05T11:27:39.033507-05:00",
+          "outcome": "clean"
+        },
+        {
+          "at": "2026-12-05T11:30:02-05:00",
+          "outcome": "skipped"
+        }
+      ],
+      "target": null,
+      "targets": [],
+      "title": "Duplicate check (mobile app)",
+      "unknown_reason": null,
+      "unscheduled": false,
+      "work_found_last_run": 5
+    },
+    {
+      "applies": {
+        "fix_debt": true,
+        "scan_debt": true
+      },
+      "audience": [],
+      "consecutive_failures": 0,
+      "description": "Each morning this checks the Lupin repository's documentation pages against its code and flags pages that have fallen out of step. It turns what it finds into tasks and saves a list of searches that found nothing.",
+      "detail_link": null,
+      "evidence": [
+        {
+          "href": null,
+          "label": "Log",
+          "path": "librarian/librarian.log"
+        },
+        {
+          "href": null,
+          "label": "Tick state",
+          "path": "librarian/tick-state.json"
+        }
+      ],
+      "fix_debt": {
+        "closed_in_window": null,
+        "filed_total": 186,
+        "kind": "rows",
+        "open_now": null,
+        "open_reported": null,
+        "own_mark": null,
+        "points": [
+          {
+            "at": "2026-11-20T10:17:26-05:00",
+            "value": 71
+          },
+          {
+            "at": "2026-11-21T10:47:43-05:00",
+            "value": 79
+          },
+          {
+            "at": "2026-11-22T11:03:03-05:00",
+            "value": 84
+          },
+          {
+            "at": "2026-11-23T10:29:22-05:00",
+            "value": 87
+          },
+          {
+            "at": "2026-11-24T10:14:50-05:00",
+            "value": 97
+          },
+          {
+            "at": "2026-11-25T10:10:59-05:00",
+            "value": 107
+          },
+          {
+            "at": "2026-11-27T17:18:22-05:00",
+            "value": 116
+          },
+          {
+            "at": "2026-11-28T10:17:09-05:00",
+            "value": 126
+          },
+          {
+            "at": "2026-11-29T11:01:31-05:00",
+            "value": 136
+          },
+          {
+            "at": "2026-11-30T10:11:36-05:00",
+            "value": 146
+          },
+          {
+            "at": "2026-12-01T10:17:10-05:00",
+            "value": 156
+          },
+          {
+            "at": "2026-12-02T10:18:00-05:00",
+            "value": 166
+          },
+          {
+            "at": "2026-12-04T11:25:46-05:00",
+            "value": 176
+          },
+          {
+            "at": "2026-12-05T11:19:47-05:00",
+            "value": 186
+          }
+        ],
+        "store_href": null,
+        "unfiled": 30
+      },
+      "job": "wiki-librarian-lupin",
+      "last_attempt": {
+        "evidence": null,
+        "failure": null,
+        "finished_at": "2026-12-05T11:19:47-05:00",
+        "mode": null,
+        "outcome": "clean",
+        "stage": null,
+        "started_at": "2026-12-05T11:19:38-05:00",
+        "trigger": "boot"
+      },
+      "last_finished": {
+        "evidence": null,
+        "outcome": "clean",
+        "started_at": "2026-12-05T11:19:38-05:00"
+      },
+      "liveness": null,
+      "machine_was_off": false,
+      "notify_interval_seconds": 1800,
+      "owner": "cheech",
+      "reasons": [
+        {
+          "rule": "no_drain",
+          "state": "behind",
+          "text": "159 left and the last two finished runs drained none."
+        }
+      ],
+      "rows": [
+        {
+          "href": null,
+          "id": "791bf720",
+          "title": "Wiki librarian export fix"
+        }
+      ],
+      "runnable": true,
+      "running": false,
+      "scan_debt": {
+        "arrived_last_interval": 0,
+        "as_of": "2026-12-05T11:19:47-05:00",
+        "clears_in": {
+          "days": null,
+          "kind": "never_at_this_rate"
+        },
+        "count": 159,
+        "drained_last_run": 0,
+        "freshness": null,
+        "never_checked": null,
+        "points": [
+          {
+            "at": "2026-11-20T10:17:26-05:00",
+            "value": 177
+          },
+          {
+            "at": "2026-11-21T10:47:43-05:00",
+            "value": 140
+          },
+          {
+            "at": "2026-11-22T11:03:03-05:00",
+            "value": 19
+          },
+          {
+            "at": "2026-11-23T10:29:22-05:00",
+            "value": 24
+          },
+          {
+            "at": "2026-11-24T10:14:50-05:00",
+            "value": 148
+          },
+          {
+            "at": "2026-11-25T10:10:59-05:00",
+            "value": 138
+          },
+          {
+            "at": "2026-11-27T17:18:22-05:00",
+            "value": 34
+          },
+          {
+            "at": "2026-11-28T10:17:09-05:00",
+            "value": 57
+          },
+          {
+            "at": "2026-11-29T11:01:31-05:00",
+            "value": 104
+          },
+          {
+            "at": "2026-11-30T10:11:36-05:00",
+            "value": 250
+          },
+          {
+            "at": "2026-12-01T10:17:10-05:00",
+            "value": 232
+          },
+          {
+            "at": "2026-12-02T10:18:00-05:00",
+            "value": 100
+          },
+          {
+            "at": "2026-12-04T11:25:46-05:00",
+            "value": 159
+          },
+          {
+            "at": "2026-12-05T11:19:47-05:00",
+            "value": 159
+          }
+        ],
+        "unit": "findings"
+      },
+      "schedule": {
+        "entries": [
+          "cron 17 10 * * *",
+          "120 s after boot"
+        ],
+        "grace_minutes": 30,
+        "grace_seconds": null,
+        "last_due": "2026-12-05T16:19:06+00:00",
+        "next_due": "2026-12-06T10:17:00-05:00"
+      },
+      "schedule_unverified": false,
+      "state": "behind",
+      "strip": [
+        {
+          "at": "2026-11-30T17:22:22-05:00",
+          "outcome": "skipped"
+        },
+        {
+          "at": "2026-12-01T09:22:57-05:00",
+          "outcome": "skipped"
+        },
+        {
+          "at": "2026-12-01T10:17:02-05:00",
+          "outcome": "clean"
+        },
+        {
+          "at": "2026-12-02T10:17:01-05:00",
+          "outcome": "clean"
+        },
+        {
+          "at": "2026-12-02T10:18:28-05:00",
+          "outcome": "skipped"
+        },
+        {
+          "at": "2026-12-03T10:17:00-05:00",
+          "outcome": "missed"
+        },
+        {
+          "at": "2026-12-04T11:25:36-05:00",
+          "outcome": "clean"
+        },
+        {
+          "at": "2026-12-05T11:19:38-05:00",
+          "outcome": "clean"
+        }
+      ],
+      "target": null,
+      "targets": [],
+      "title": "Wiki librarian (Lupin)",
+      "unknown_reason": null,
+      "unscheduled": false,
+      "work_found_last_run": 159
+    },
+    {
+      "applies": {
+        "fix_debt": false,
+        "scan_debt": false
+      },
+      "audience": [],
+      "consecutive_failures": 0,
+      "description": "At start-up and every half hour this checks that this computer is still signed in to the cloud account. When it is not, it sends an urgent message naming the command that fixes it, and it sends an all-clear once the sign-in works again. It then restarts the daily test promotion if that failed for this reason and is switched on.",
+      "detail_link": null,
+      "evidence": [],
+      "fix_debt": null,
+      "job": "gcloud-login-check",
+      "last_attempt": {
+        "evidence": null,
+        "failure": null,
+        "finished_at": "2026-12-05T12:00:03-05:00",
+        "mode": null,
+        "outcome": "clean",
+        "stage": null,
+        "started_at": "2026-12-05T12:00:02-05:00",
+        "trigger": "cron"
+      },
+      "last_finished": {
+        "evidence": null,
+        "outcome": "clean",
+        "started_at": "2026-12-05T12:00:02-05:00"
+      },
+      "liveness": null,
+      "machine_was_off": false,
+      "notify_interval_seconds": 1800,
+      "owner": "mr-radio",
+      "reasons": [],
+      "rows": [],
+      "runnable": true,
+      "running": false,
+      "scan_debt": null,
+      "schedule": {
+        "entries": [
+          "cron */30 * * * *",
+          "300 s after boot"
+        ],
+        "grace_minutes": 30,
+        "grace_seconds": null,
+        "last_due": "2026-12-05T12:00:00-05:00",
+        "next_due": "2026-12-05T12:30:00-05:00"
+      },
+      "schedule_unverified": false,
+      "state": "healthy",
+      "strip": [
+        {
+          "at": "2026-12-05T05:30:00-05:00",
+          "outcome": "missed"
+        },
+        {
+          "at": "2026-12-05T06:00:00-05:00",
+          "outcome": "missed"
+        },
+        {
+          "at": "2026-12-05T06:30:00-05:00",
+          "outcome": "missed"
+        },
+        {
+          "at": "2026-12-05T07:00:00-05:00",
+          "outcome": "missed"
+        },
+        {
+          "at": "2026-12-05T07:30:00-05:00",
+          "outcome": "missed"
+        },
+        {
+          "at": "2026-12-05T08:00:00-05:00",
+          "outcome": "missed"
+        },
+        {
+          "at": "2026-12-05T08:30:00-05:00",
+          "outcome": "missed"
+        },
+        {
+          "at": "2026-12-05T09:00:00-05:00",
+          "outcome": "missed"
+        },
+        {
+          "at": "2026-12-05T09:30:00-05:00",
+          "outcome": "missed"
+        },
+        {
+          "at": "2026-12-05T10:00:00-05:00",
+          "outcome": "missed"
+        },
+        {
+          "at": "2026-12-05T10:30:00-05:00",
+          "outcome": "missed"
+        },
+        {
+          "at": "2026-12-05T11:22:38-05:00",
+          "outcome": "clean"
+        },
+        {
+          "at": "2026-12-05T11:30:02-05:00",
+          "outcome": "clean"
+        },
+        {
+          "at": "2026-12-05T12:00:02-05:00",
+          "outcome": "clean"
+        }
+      ],
+      "target": null,
+      "targets": [],
+      "title": "Cloud login check",
+      "unknown_reason": null,
+      "unscheduled": false,
+      "work_found_last_run": null
+    },
+    {
+      "applies": {
+        "fix_debt": false,
+        "scan_debt": false
+      },
+      "audience": [
+        "managers"
+      ],
+      "consecutive_failures": 0,
+      "description": "Every ten minutes this checks how full each working session's memory is. When one is past its limit, it tells that session, its manager and Rick, so the session can be restarted before it gets confused.",
+      "detail_link": null,
+      "evidence": [],
+      "fix_debt": null,
+      "job": "context-tick",
+      "last_attempt": {
+        "evidence": null,
+        "failure": null,
+        "finished_at": "2026-12-05T11:59:02-05:00",
+        "mode": null,
+        "outcome": "clean",
+        "stage": null,
+        "started_at": "2026-12-05T11:59:02-05:00",
+        "trigger": "cron"
+      },
+      "last_finished": {
+        "evidence": null,
+        "outcome": "clean",
+        "started_at": "2026-12-05T11:59:02-05:00"
+      },
+      "liveness": null,
+      "machine_was_off": false,
+      "notify_interval_seconds": 1800,
+      "owner": "maria",
+      "reasons": [],
+      "rows": [],
+      "runnable": false,
+      "running": false,
+      "scan_debt": null,
+      "schedule": {
+        "entries": [
+          "cron 9,19,29,39,49,59 * * * *"
+        ],
+        "grace_minutes": 30,
+        "grace_seconds": null,
+        "last_due": "2026-12-05T11:59:00-05:00",
+        "next_due": "2026-12-05T12:09:00-05:00"
+      },
+      "schedule_unverified": false,
+      "state": "healthy",
+      "strip": [
+        {
+          "at": "2026-12-05T09:49:00-05:00",
+          "outcome": "missed"
+        },
+        {
+          "at": "2026-12-05T09:59:00-05:00",
+          "outcome": "missed"
+        },
+        {
+          "at": "2026-12-05T10:09:00-05:00",
+          "outcome": "missed"
+        },
+        {
+          "at": "2026-12-05T10:19:00-05:00",
+          "outcome": "missed"
+        },
+        {
+          "at": "2026-12-05T10:29:00-05:00",
+          "outcome": "missed"
+        },
+        {
+          "at": "2026-12-05T10:39:00-05:00",
+          "outcome": "missed"
+        },
+        {
+          "at": "2026-12-05T10:49:00-05:00",
+          "outcome": "missed"
+        },
+        {
+          "at": "2026-12-05T10:59:00-05:00",
+          "outcome": "missed"
+        },
+        {
+          "at": "2026-12-05T11:09:00-05:00",
+          "outcome": "missed"
+        },
+        {
+          "at": "2026-12-05T11:19:00-05:00",
+          "outcome": "missed"
+        },
+        {
+          "at": "2026-12-05T11:29:01-05:00",
+          "outcome": "clean"
+        },
+        {
+          "at": "2026-12-05T11:39:02-05:00",
+          "outcome": "clean"
+        },
+        {
+          "at": "2026-12-05T11:49:01-05:00",
+          "outcome": "clean"
+        },
+        {
+          "at": "2026-12-05T11:59:02-05:00",
+          "outcome": "clean"
+        }
+      ],
+      "target": null,
+      "targets": [],
+      "title": "Context-pressure tick (fleet)",
+      "unknown_reason": null,
+      "unscheduled": false,
+      "work_found_last_run": null
+    },
+    {
+      "applies": {
+        "fix_debt": false,
+        "scan_debt": false
+      },
+      "audience": [],
+      "consecutive_failures": null,
+      "description": "Inside the fleet arbiter, this keeps a current figure for how full each session's memory is. The ten-minute context check reads that figure; this job only writes it and takes no action itself.",
+      "detail_link": null,
+      "evidence": [],
+      "fix_debt": null,
+      "job": "context-pressure-writer",
+      "last_attempt": null,
+      "last_finished": null,
+      "liveness": {
+        "kind": "systemd",
+        "unit": "lupin-arbiter-app.service",
+        "up": true
+      },
+      "machine_was_off": false,
+      "notify_interval_seconds": 1800,
+      "owner": "mr-radio",
+      "reasons": [],
+      "rows": [],
+      "runnable": false,
+      "running": true,
+      "scan_debt": null,
+      "schedule": null,
+      "schedule_unverified": false,
+      "state": "healthy",
+      "strip": [],
+      "target": null,
+      "targets": [],
+      "title": "Context-pressure writer",
+      "unknown_reason": null,
+      "unscheduled": false,
+      "work_found_last_run": null
+    },
+    {
+      "applies": {
+        "fix_debt": true,
+        "scan_debt": false
+      },
+      "audience": [],
+      "consecutive_failures": 0,
+      "description": "Each week this counts what the fleet leaves behind on disk, such as logs and temporary files. It prints numbers, not a verdict, so growth is noticed before the disk fills.",
+      "detail_link": null,
+      "evidence": [],
+      "fix_debt": null,
+      "job": "disk-report",
+      "last_attempt": {
+        "evidence": null,
+        "failure": null,
+        "finished_at": "2026-11-29T19:00:05-05:00",
+        "mode": null,
+        "outcome": "clean",
+        "stage": null,
+        "started_at": "2026-11-29T19:00:01-05:00",
+        "trigger": "cron"
+      },
+      "last_finished": {
+        "evidence": null,
+        "outcome": "clean",
+        "started_at": "2026-11-29T19:00:01-05:00"
+      },
+      "liveness": null,
+      "machine_was_off": false,
+      "notify_interval_seconds": 1800,
+      "owner": "cheech",
+      "reasons": [],
+      "rows": [],
+      "runnable": true,
+      "running": false,
+      "scan_debt": null,
+      "schedule": {
+        "entries": [
+          "cron 0 19 * * 0"
+        ],
+        "grace_minutes": 30,
+        "grace_seconds": null,
+        "last_due": "2026-11-29T19:00:00-05:00",
+        "next_due": "2026-12-06T19:00:00-05:00"
+      },
+      "schedule_unverified": false,
+      "state": "healthy",
+      "strip": [
+        {
+          "at": "2026-11-01T19:00:03-05:00",
+          "outcome": "clean"
+        },
+        {
+          "at": "2026-11-08T19:00:00-05:00",
+          "outcome": "missed"
+        },
+        {
+          "at": "2026-11-15T19:00:01-05:00",
+          "outcome": "clean"
+        },
+        {
+          "at": "2026-11-22T19:00:01-05:00",
+          "outcome": "clean"
+        },
+        {
+          "at": "2026-11-29T19:00:01-05:00",
+          "outcome": "clean"
+        }
+      ],
+      "target": null,
+      "targets": [],
+      "title": "Disk report",
+      "unknown_reason": null,
+      "unscheduled": false,
+      "work_found_last_run": null
+    },
+    {
+      "applies": {
+        "fix_debt": false,
+        "scan_debt": false
+      },
+      "audience": [],
+      "consecutive_failures": 0,
+      "description": "Each morning this checks that paragraphs which should say the same thing in two documents still do. It prints nothing when they match and speaks up only when one copy has drifted.",
+      "detail_link": null,
+      "evidence": [],
+      "fix_debt": null,
+      "job": "doc-parity-tick",
+      "last_attempt": {
+        "evidence": null,
+        "failure": null,
+        "finished_at": "2026-12-05T11:20:38-05:00",
+        "mode": null,
+        "outcome": "clean",
+        "stage": null,
+        "started_at": "2026-12-05T11:20:38-05:00",
+        "trigger": "boot"
+      },
+      "last_finished": {
+        "evidence": null,
+        "outcome": "clean",
+        "started_at": "2026-12-05T11:20:38-05:00"
+      },
+      "liveness": null,
+      "machine_was_off": false,
+      "notify_interval_seconds": 1800,
+      "owner": "maria",
+      "reasons": [],
+      "rows": [],
+      "runnable": true,
+      "running": false,
+      "scan_debt": null,
+      "schedule": {
+        "entries": [
+          "cron 30 7 * * *",
+          "180 s after boot"
+        ],
+        "grace_minutes": 30,
+        "grace_seconds": null,
+        "last_due": "2026-12-05T16:20:06+00:00",
+        "next_due": "2026-12-06T07:30:00-05:00"
+      },
+      "schedule_unverified": false,
+      "state": "healthy",
+      "strip": [
+        {
+          "at": "2026-11-29T11:02:05-05:00",
+          "outcome": "clean"
+        },
+        {
+          "at": "2026-11-30T10:12:03-05:00",
+          "outcome": "clean"
+        },
+        {
+          "at": "2026-11-30T17:23:22-05:00",
+          "outcome": "clean"
+        },
+        {
+          "at": "2026-12-01T09:23:57-05:00",
+          "outcome": "clean"
+        },
+        {
+          "at": "2026-12-02T10:19:28-05:00",
+          "outcome": "clean"
+        },
+        {
+          "at": "2026-12-03T07:30:00-05:00",
+          "outcome": "missed"
+        },
+        {
+          "at": "2026-12-04T11:26:36-05:00",
+          "outcome": "clean"
+        },
+        {
+          "at": "2026-12-05T11:20:38-05:00",
+          "outcome": "clean"
+        }
+      ],
+      "target": null,
+      "targets": [],
+      "title": "Doc-parity tick",
+      "unknown_reason": null,
+      "unscheduled": false,
+      "work_found_last_run": null
+    },
+    {
+      "applies": {
+        "fix_debt": true,
+        "scan_debt": true
+      },
+      "audience": [],
+      "consecutive_failures": 0,
+      "description": "Several times a day this looks at the new functions and classes added to the Lupin repository's code and asks a model whether the same thing already exists elsewhere in it. It keeps a count of how many are still waiting to be judged and files a task when it finds a real duplicate.",
+      "detail_link": "/app/duplicate-check",
+      "evidence": [
+        {
+          "href": null,
+          "label": "Run ledger",
+          "path": "code-health/duplicate-check-daily/runs.jsonl"
+        },
+        {
+          "href": null,
+          "label": "Daily log",
+          "path": "code-health/duplicate-check-daily/daily.log"
+        }
+      ],
+      "fix_debt": {
+        "closed_in_window": 47,
+        "filed_total": 318,
+        "kind": "rows",
+        "open_now": 2,
+        "open_reported": 2,
+        "own_mark": "prefix:epic:dupcheck-",
+        "points": [
+          {
+            "at": "2026-12-02T22:00:02.562564-05:00",
+            "value": 312
+          },
+          {
+            "at": "2026-12-04T11:28:37.507859-05:00",
+            "value": 312
+          },
+          {
+            "at": "2026-12-04T12:00:02.430278-05:00",
+            "value": 312
+          },
+          {
+            "at": "2026-12-04T13:00:02.752949-05:00",
+            "value": 313
+          },
+          {
+            "at": "2026-12-04T14:00:02.963537-05:00",
+            "value": 314
+          },
+          {
+            "at": "2026-12-04T15:00:03.327605-05:00",
+            "value": 315
+          },
+          {
+            "at": "2026-12-04T16:00:02.736553-05:00",
+            "value": 316
+          },
+          {
+            "at": "2026-12-04T17:00:02.585593-05:00",
+            "value": 317
+          },
+          {
+            "at": "2026-12-04T18:00:02.213920-05:00",
+            "value": 317
+          },
+          {
+            "at": "2026-12-04T19:00:02.547250-05:00",
+            "value": 317
+          },
+          {
+            "at": "2026-12-04T20:00:02.606223-05:00",
+            "value": 317
+          },
+          {
+            "at": "2026-12-04T21:00:02.810839-05:00",
+            "value": 317
+          },
+          {
+            "at": "2026-12-04T22:00:02.742797-05:00",
+            "value": 318
+          },
+          {
+            "at": "2026-12-05T11:22:39.118718-05:00",
+            "value": 318
+          }
+        ],
+        "store_href": null,
+        "unfiled": 0
+      },
+      "job": "duplicate-check-lupin",
+      "last_attempt": {
+        "evidence": "code-health/duplicate-check-daily/runs.jsonl:302",
+        "failure": null,
+        "finished_at": "2026-12-05T11:23:01.945718-05:00",
+        "mode": "daily",
+        "outcome": "clean",
+        "stage": null,
+        "started_at": "2026-12-05T11:22:39.118718-05:00",
+        "trigger": "boot"
+      },
+      "last_finished": {
+        "evidence": "code-health/duplicate-check-daily/runs.jsonl:302",
+        "outcome": "clean",
+        "started_at": "2026-12-05T11:22:39.118718-05:00"
+      },
+      "liveness": null,
+      "machine_was_off": false,
+      "notify_interval_seconds": 1800,
+      "owner": "cheech",
+      "reasons": [],
+      "rows": [
+        {
+          "href": null,
+          "id": "350d43c8",
+          "title": "Duplicate check run lock"
+        },
+        {
+          "href": null,
+          "id": "0d23e394",
+          "title": "Duplicate-check status page"
+        }
+      ],
+      "runnable": true,
+      "running": true,
+      "scan_debt": {
+        "arrived_last_interval": 0,
+        "as_of": "2026-12-05T11:23:01.945718-05:00",
+        "clears_in": {
+          "days": 0.0,
+          "kind": "days"
+        },
+        "count": 0,
+        "drained_last_run": 0,
+        "freshness": null,
+        "never_checked": 0,
+        "points": [
+          {
+            "at": "2026-12-02T22:00:02.562564-05:00",
+            "value": 0
+          },
+          {
+            "at": "2026-12-04T11:28:37.507859-05:00",
+            "value": 0
+          },
+          {
+            "at": "2026-12-04T12:00:02.430278-05:00",
+            "value": 0
+          },
+          {
+            "at": "2026-12-04T13:00:02.752949-05:00",
+            "value": 0
+          },
+          {
+            "at": "2026-12-04T14:00:02.963537-05:00",
+            "value": 0
+          },
+          {
+            "at": "2026-12-04T15:00:03.327605-05:00",
+            "value": 0
+          },
+          {
+            "at": "2026-12-04T16:00:02.736553-05:00",
+            "value": 0
+          },
+          {
+            "at": "2026-12-04T17:00:02.585593-05:00",
+            "value": 0
+          },
+          {
+            "at": "2026-12-04T18:00:02.213920-05:00",
+            "value": 0
+          },
+          {
+            "at": "2026-12-04T19:00:02.547250-05:00",
+            "value": 0
+          },
+          {
+            "at": "2026-12-04T20:00:02.606223-05:00",
+            "value": 0
+          },
+          {
+            "at": "2026-12-04T21:00:02.810839-05:00",
+            "value": 0
+          },
+          {
+            "at": "2026-12-04T22:00:02.742797-05:00",
+            "value": 0
+          },
+          {
+            "at": "2026-12-05T11:22:39.118718-05:00",
+            "value": 0
+          }
+        ],
+        "unit": "definitions"
+      },
+      "schedule": {
+        "entries": [
+          "cron 0 10-22 * * *",
+          "300 s after boot"
+        ],
+        "grace_minutes": 30,
+        "grace_seconds": null,
+        "last_due": "2026-12-05T12:00:00-05:00",
+        "next_due": "2026-12-05T13:00:00-05:00"
+      },
+      "schedule_unverified": false,
+      "state": "healthy",
+      "strip": [
+        {
+          "at": "2026-12-04T17:00:02.585593-05:00",
+          "outcome": "clean"
+        },
+        {
+          "at": "2026-12-04T18:00:02.213920-05:00",
+          "outcome": "clean"
+        },
+        {
+          "at": "2026-12-04T19:00:02.547250-05:00",
+          "outcome": "clean"
+        },
+        {
+          "at": "2026-12-04T20:00:02.606223-05:00",
+          "outcome": "clean"
+        },
+        {
+          "at": "2026-12-04T21:00:02.810839-05:00",
+          "outcome": "clean"
+        },
+        {
+          "at": "2026-12-04T22:00:02.742797-05:00",
+          "outcome": "clean"
+        },
+        {
+          "at": "2026-12-05T10:00:00-05:00",
+          "outcome": "missed"
+        },
+        {
+          "at": "2026-12-05T11:22:39.118718-05:00",
+          "outcome": "clean"
+        }
+      ],
+      "target": null,
+      "targets": [],
+      "title": "Duplicate check (Lupin)",
+      "unknown_reason": null,
+      "unscheduled": false,
+      "work_found_last_run": 0
+    },
+    {
+      "applies": {
+        "fix_debt": false,
+        "scan_debt": false
+      },
+      "audience": [],
+      "consecutive_failures": null,
+      "description": "This service runs all the time on its own port and watches the working sessions. It wakes sessions that have gone quiet, checks that managers answer when tapped, and warns Rick when the whole fleet stalls.",
+      "detail_link": null,
+      "evidence": [],
+      "fix_debt": null,
+      "job": "fleet-arbiter",
+      "last_attempt": null,
+      "last_finished": null,
+      "liveness": {
+        "kind": "systemd",
+        "unit": "lupin-arbiter-app.service",
+        "up": true
+      },
+      "machine_was_off": false,
+      "notify_interval_seconds": 1800,
+      "owner": "mr-radio",
+      "reasons": [],
+      "rows": [],
+      "runnable": false,
+      "running": true,
+      "scan_debt": null,
+      "schedule": null,
+      "schedule_unverified": false,
+      "state": "healthy",
+      "strip": [],
+      "target": null,
+      "targets": [],
+      "title": "Fleet arbiter (:8001)",
+      "unknown_reason": null,
+      "unscheduled": false,
+      "work_found_last_run": null
+    },
+    {
+      "applies": {
+        "fix_debt": false,
+        "scan_debt": false
+      },
+      "audience": [],
+      "consecutive_failures": null,
+      "description": "This service checks the development and test server containers and tells people when one becomes unhealthy or keeps flipping between healthy and not. It only reports; it does not restart anything.",
+      "detail_link": null,
+      "evidence": [],
+      "fix_debt": null,
+      "job": "health-watcher",
+      "last_attempt": null,
+      "last_finished": null,
+      "liveness": {
+        "kind": "systemd",
+        "unit": "lupin-arbiter-app.service",
+        "up": true
+      },
+      "machine_was_off": false,
+      "notify_interval_seconds": 1800,
+      "owner": "mr-radio",
+      "reasons": [],
+      "rows": [],
+      "runnable": false,
+      "running": true,
+      "scan_debt": null,
+      "schedule": null,
+      "schedule_unverified": false,
+      "state": "healthy",
+      "strip": [],
+      "target": null,
+      "targets": [],
+      "title": "Health watcher",
+      "unknown_reason": null,
+      "unscheduled": false,
+      "work_found_last_run": null
+    },
+    {
+      "applies": {
+        "fix_debt": false,
+        "scan_debt": false
+      },
+      "audience": [],
+      "consecutive_failures": 0,
+      "description": "Every ten minutes this checks that the commit and push safety hooks are still linked to the scripts this project ships. It stays silent when they are, and warns when something has swapped them out, which would turn a safety check off for everyone.",
+      "detail_link": null,
+      "evidence": [],
+      "fix_debt": null,
+      "job": "hook-link-tick",
+      "last_attempt": {
+        "evidence": null,
+        "failure": null,
+        "finished_at": "2026-12-05T11:52:02-05:00",
+        "mode": null,
+        "outcome": "clean",
+        "stage": null,
+        "started_at": "2026-12-05T11:52:02-05:00",
+        "trigger": "cron"
+      },
+      "last_finished": {
+        "evidence": null,
+        "outcome": "clean",
+        "started_at": "2026-12-05T11:52:02-05:00"
+      },
+      "liveness": null,
+      "machine_was_off": false,
+      "notify_interval_seconds": 1800,
+      "owner": "mr-radio",
+      "reasons": [],
+      "rows": [],
+      "runnable": true,
+      "running": false,
+      "scan_debt": null,
+      "schedule": {
+        "entries": [
+          "cron 2,12,22,32,42,52 * * * *"
+        ],
+        "grace_minutes": 30,
+        "grace_seconds": null,
+        "last_due": "2026-12-05T11:52:00-05:00",
+        "next_due": "2026-12-05T12:02:00-05:00"
+      },
+      "schedule_unverified": false,
+      "state": "healthy",
+      "strip": [
+        {
+          "at": "2026-12-05T09:42:00-05:00",
+          "outcome": "missed"
+        },
+        {
+          "at": "2026-12-05T09:52:00-05:00",
+          "outcome": "missed"
+        },
+        {
+          "at": "2026-12-05T10:02:00-05:00",
+          "outcome": "missed"
+        },
+        {
+          "at": "2026-12-05T10:12:00-05:00",
+          "outcome": "missed"
+        },
+        {
+          "at": "2026-12-05T10:22:00-05:00",
+          "outcome": "missed"
+        },
+        {
+          "at": "2026-12-05T10:32:00-05:00",
+          "outcome": "missed"
+        },
+        {
+          "at": "2026-12-05T10:42:00-05:00",
+          "outcome": "missed"
+        },
+        {
+          "at": "2026-12-05T10:52:00-05:00",
+          "outcome": "missed"
+        },
+        {
+          "at": "2026-12-05T11:02:00-05:00",
+          "outcome": "missed"
+        },
+        {
+          "at": "2026-12-05T11:12:00-05:00",
+          "outcome": "missed"
+        },
+        {
+          "at": "2026-12-05T11:22:01-05:00",
+          "outcome": "clean"
+        },
+        {
+          "at": "2026-12-05T11:32:02-05:00",
+          "outcome": "clean"
+        },
+        {
+          "at": "2026-12-05T11:42:01-05:00",
+          "outcome": "clean"
+        },
+        {
+          "at": "2026-12-05T11:52:02-05:00",
+          "outcome": "clean"
+        }
+      ],
+      "target": null,
+      "targets": [],
+      "title": "Hook-link tick",
+      "unknown_reason": null,
+      "unscheduled": false,
+      "work_found_last_run": null
+    },
+    {
+      "applies": {
+        "fix_debt": false,
+        "scan_debt": true
+      },
+      "audience": [],
+      "consecutive_failures": 0,
+      "description": "Each week this deletes old per-event log files written by the session hooks and rotates the two logs that only grow. Without it the log folder reached three quarters of a million files.",
+      "detail_link": null,
+      "evidence": [],
+      "fix_debt": null,
+      "job": "hook-log-sweep",
+      "last_attempt": {
+        "evidence": null,
+        "failure": null,
+        "finished_at": "2026-11-29T19:30:10-05:00",
+        "mode": null,
+        "outcome": "clean",
+        "stage": null,
+        "started_at": "2026-11-29T19:30:01-05:00",
+        "trigger": "cron"
+      },
+      "last_finished": {
+        "evidence": null,
+        "outcome": "clean",
+        "started_at": "2026-11-29T19:30:01-05:00"
+      },
+      "liveness": null,
+      "machine_was_off": false,
+      "notify_interval_seconds": 1800,
+      "owner": "cheech",
+      "reasons": [],
+      "rows": [],
+      "runnable": true,
+      "running": false,
+      "scan_debt": {
+        "arrived_last_interval": null,
+        "as_of": "2026-11-01T19:30:04-05:00",
+        "clears_in": {
+          "days": null,
+          "kind": "not_enough_runs"
+        },
+        "count": 3,
+        "drained_last_run": 61275,
+        "freshness": null,
+        "never_checked": null,
+        "points": [
+          {
+            "at": "2026-11-01T19:30:04-05:00",
+            "value": 3
+          }
+        ],
+        "unit": "files"
+      },
+      "schedule": {
+        "entries": [
+          "cron 30 19 * * 0"
+        ],
+        "grace_minutes": 30,
+        "grace_seconds": null,
+        "last_due": "2026-11-29T19:30:00-05:00",
+        "next_due": "2026-12-06T19:30:00-05:00"
+      },
+      "schedule_unverified": false,
+      "state": "healthy",
+      "strip": [
+        {
+          "at": "2026-11-01T19:30:04-05:00",
+          "outcome": "clean"
+        },
+        {
+          "at": "2026-11-08T19:30:00-05:00",
+          "outcome": "missed"
+        },
+        {
+          "at": "2026-11-15T19:30:01-05:00",
+          "outcome": "clean"
+        },
+        {
+          "at": "2026-11-22T19:30:02-05:00",
+          "outcome": "clean"
+        },
+        {
+          "at": "2026-11-29T19:30:01-05:00",
+          "outcome": "clean"
+        }
+      ],
+      "target": null,
+      "targets": [],
+      "title": "Hook-log sweep",
+      "unknown_reason": null,
+      "unscheduled": false,
+      "work_found_last_run": null
+    },
+    {
+      "applies": {
+        "fix_debt": false,
+        "scan_debt": false
+      },
+      "audience": [],
+      "consecutive_failures": 0,
+      "description": "Every five minutes this saves a copy of the computer's scheduled-job list and service states where the server container can read it. The container cannot see them itself, and without the copy the page would show schedules as unverified.",
+      "detail_link": null,
+      "evidence": [],
+      "fix_debt": null,
+      "job": "host-snapshot",
+      "last_attempt": {
+        "evidence": null,
+        "failure": null,
+        "finished_at": "2026-12-05T12:00:02-05:00",
+        "mode": null,
+        "outcome": "clean",
+        "stage": null,
+        "started_at": "2026-12-05T12:00:02-05:00",
+        "trigger": "cron"
+      },
+      "last_finished": {
+        "evidence": null,
+        "outcome": "clean",
+        "started_at": "2026-12-05T12:00:02-05:00"
+      },
+      "liveness": null,
+      "machine_was_off": false,
+      "notify_interval_seconds": 1800,
+      "owner": "mr-radio",
+      "reasons": [],
+      "rows": [],
+      "runnable": true,
+      "running": false,
+      "scan_debt": null,
+      "schedule": {
+        "entries": [
+          "cron */5 * * * *"
+        ],
+        "grace_minutes": 30,
+        "grace_seconds": null,
+        "last_due": "2026-12-05T12:00:00-05:00",
+        "next_due": "2026-12-05T12:05:00-05:00"
+      },
+      "schedule_unverified": false,
+      "state": "healthy",
+      "strip": [
+        {
+          "at": "2026-12-05T11:30:02-05:00",
+          "outcome": "clean"
+        },
+        {
+          "at": "2026-12-05T11:35:01-05:00",
+          "outcome": "clean"
+        },
+        {
+          "at": "2026-12-05T11:40:01-05:00",
+          "outcome": "clean"
+        },
+        {
+          "at": "2026-12-05T11:45:01-05:00",
+          "outcome": "clean"
+        },
+        {
+          "at": "2026-12-05T11:50:01-05:00",
+          "outcome": "clean"
+        },
+        {
+          "at": "2026-12-05T11:55:01-05:00",
+          "outcome": "clean"
+        },
+        {
+          "at": "2026-12-05T12:00:02-05:00",
+          "outcome": "clean"
+        }
+      ],
+      "target": null,
+      "targets": [],
+      "title": "Host snapshot (crontab and units, for the container)",
+      "unknown_reason": null,
+      "unscheduled": false,
+      "work_found_last_run": null
+    },
+    {
+      "applies": {
+        "fix_debt": false,
+        "scan_debt": false
+      },
+      "audience": [],
+      "consecutive_failures": 0,
+      "description": "Each day this counts the answers that have arrived for the card types the answer judge has not been checked on. When a type has about enough, it files a task to run the check again.",
+      "detail_link": null,
+      "evidence": [],
+      "fix_debt": null,
+      "job": "judge-revalidation",
+      "last_attempt": {
+        "evidence": "new cards since 2026-12-04T16:30:38+00:00: no 0 (7.4 a week), neither 1 (13.0 a week), multiple_choice 21 (165.8 a week), open_ended 1 (4.6 a week), open_ended_batch 0 (0.0 a week); rows filed: none",
+        "failure": null,
+        "finished_at": "2026-12-05T11:24:39-05:00",
+        "mode": null,
+        "outcome": "clean",
+        "stage": null,
+        "started_at": "2026-12-05T11:24:39-05:00",
+        "trigger": "boot"
+      },
+      "last_finished": {
+        "evidence": "new cards since 2026-12-04T16:30:38+00:00: no 0 (7.4 a week), neither 1 (13.0 a week), multiple_choice 21 (165.8 a week), open_ended 1 (4.6 a week), open_ended_batch 0 (0.0 a week); rows filed: none",
+        "outcome": "clean",
+        "started_at": "2026-12-05T11:24:39-05:00"
+      },
+      "liveness": null,
+      "machine_was_off": false,
+      "notify_interval_seconds": 1800,
+      "owner": "cheech",
+      "reasons": [],
+      "rows": [],
+      "runnable": true,
+      "running": false,
+      "scan_debt": null,
+      "schedule": {
+        "entries": [
+          "cron 7 11 * * *",
+          "420 s after boot"
+        ],
+        "grace_minutes": 30,
+        "grace_seconds": null,
+        "last_due": "2026-12-05T16:24:06+00:00",
+        "next_due": "2026-12-06T11:07:00-05:00"
+      },
+      "schedule_unverified": false,
+      "state": "healthy",
+      "strip": [
+        {
+          "at": "2026-11-30T17:27:23-05:00",
+          "outcome": "clean"
+        },
+        {
+          "at": "2026-12-01T09:27:58-05:00",
+          "outcome": "clean"
+        },
+        {
+          "at": "2026-12-01T11:07:03-05:00",
+          "outcome": "clean"
+        },
+        {
+          "at": "2026-12-02T10:23:30-05:00",
+          "outcome": "clean"
+        },
+        {
+          "at": "2026-12-02T11:07:02-05:00",
+          "outcome": "clean"
+        },
+        {
+          "at": "2026-12-03T11:07:00-05:00",
+          "outcome": "missed"
+        },
+        {
+          "at": "2026-12-04T11:30:38-05:00",
+          "outcome": "clean"
+        },
+        {
+          "at": "2026-12-05T11:24:39-05:00",
+          "outcome": "clean"
+        }
+      ],
+      "target": null,
+      "targets": [],
+      "title": "Judge re-validation trigger",
+      "unknown_reason": null,
+      "unscheduled": false,
+      "work_found_last_run": null
+    },
+    {
+      "applies": {
+        "fix_debt": false,
+        "scan_debt": false
+      },
+      "audience": [],
+      "consecutive_failures": 0,
+      "description": "Each week this builds a page that counts how the fleet used the reuse checks: lookups made, outcome lines refused and audits run. It covers the last full Monday-to-Sunday week, skips a week whose page is already saved, and only reads records and writes the page.",
+      "detail_link": null,
+      "evidence": [
+        {
+          "href": null,
+          "label": "Log",
+          "path": "behaviour/weekly.log"
+        }
+      ],
+      "fix_debt": null,
+      "job": "reuse-behaviour",
+      "last_attempt": {
+        "evidence": null,
+        "failure": null,
+        "finished_at": "2026-12-05T12:00:02-05:00",
+        "mode": null,
+        "outcome": "skipped",
+        "stage": null,
+        "started_at": "2026-12-05T12:00:02-05:00",
+        "trigger": "cron"
+      },
+      "last_finished": {
+        "evidence": null,
+        "outcome": "clean",
+        "started_at": "2026-11-30T10:15:03-05:00"
+      },
+      "liveness": null,
+      "machine_was_off": false,
+      "notify_interval_seconds": 1800,
+      "owner": "cheech",
+      "reasons": [],
+      "rows": [
+        {
+          "href": null,
+          "id": "804838d4",
+          "title": "Reuse-behaviour cron fix"
+        }
+      ],
+      "runnable": true,
+      "running": false,
+      "scan_debt": null,
+      "schedule": {
+        "entries": [
+          "cron 0 18 * * *",
+          "360 s after boot"
+        ],
+        "grace_minutes": 30,
+        "grace_seconds": null,
+        "last_due": "2026-12-05T16:23:06+00:00",
+        "next_due": "2026-12-05T18:00:00-05:00"
+      },
+      "schedule_unverified": false,
+      "state": "healthy",
+      "strip": [
+        {
+          "at": "2026-12-04T19:00:01-05:00",
+          "outcome": "skipped"
+        },
+        {
+          "at": "2026-12-04T20:00:01-05:00",
+          "outcome": "skipped"
+        },
+        {
+          "at": "2026-12-04T21:00:01-05:00",
+          "outcome": "skipped"
+        },
+        {
+          "at": "2026-12-04T22:00:01-05:00",
+          "outcome": "skipped"
+        },
+        {
+          "at": "2026-12-04T23:00:02-05:00",
+          "outcome": "skipped"
+        },
+        {
+          "at": "2026-12-05T11:23:38-05:00",
+          "outcome": "skipped"
+        },
+        {
+          "at": "2026-12-05T12:00:02-05:00",
+          "outcome": "skipped"
+        }
+      ],
+      "target": null,
+      "targets": [],
+      "title": "Reuse-behaviour page",
+      "unknown_reason": null,
+      "unscheduled": false,
+      "work_found_last_run": null
+    },
+    {
+      "applies": {
+        "fix_debt": false,
+        "scan_debt": true
+      },
+      "audience": [],
+      "consecutive_failures": 0,
+      "description": "Each day this takes the audits that are waiting and re-runs those past reuse lookups of Lupin through the full search, to check the quick answer was right. It stops at a limit per run, a weekly limit and a lifetime limit on how much it may spend, and does nothing while switched off.",
+      "detail_link": null,
+      "evidence": [
+        {
+          "href": null,
+          "label": "Log",
+          "path": "shadow-audit/shadow-audit.log"
+        }
+      ],
+      "fix_debt": null,
+      "job": "shadow-audit-lupin",
+      "last_attempt": {
+        "evidence": null,
+        "failure": null,
+        "finished_at": "2026-12-05T11:37:02-05:00",
+        "mode": null,
+        "outcome": "clean",
+        "stage": null,
+        "started_at": "2026-12-05T11:37:01-05:00",
+        "trigger": "cron"
+      },
+      "last_finished": {
+        "evidence": null,
+        "outcome": "clean",
+        "started_at": "2026-12-05T11:37:01-05:00"
+      },
+      "liveness": null,
+      "machine_was_off": false,
+      "notify_interval_seconds": 1800,
+      "owner": "cheech",
+      "reasons": [],
+      "rows": [],
+      "runnable": true,
+      "running": false,
+      "scan_debt": {
+        "arrived_last_interval": null,
+        "as_of": "2026-11-07T12:14:52-05:00",
+        "clears_in": null,
+        "count": null,
+        "drained_last_run": 0,
+        "freshness": null,
+        "never_checked": null,
+        "points": [],
+        "unit": "lookups"
+      },
+      "schedule": {
+        "entries": [
+          "cron 37 11 * * *",
+          "300 s after boot"
+        ],
+        "grace_minutes": 30,
+        "grace_seconds": null,
+        "last_due": "2026-12-05T11:37:00-05:00",
+        "next_due": "2026-12-06T11:37:00-05:00"
+      },
+      "schedule_unverified": false,
+      "state": "healthy",
+      "strip": [
+        {
+          "at": "2026-12-02T10:21:28-05:00",
+          "outcome": "clean"
+        },
+        {
+          "at": "2026-12-02T11:37:01-05:00",
+          "outcome": "clean"
+        },
+        {
+          "at": "2026-12-04T11:28:36-05:00",
+          "outcome": "clean"
+        },
+        {
+          "at": "2026-12-04T11:37:01-05:00",
+          "outcome": "clean"
+        },
+        {
+          "at": "2026-12-04T14:22:36-05:00",
+          "outcome": "clean"
+        },
+        {
+          "at": "2026-12-05T11:22:38-05:00",
+          "outcome": "clean"
+        },
+        {
+          "at": "2026-12-05T11:37:01-05:00",
+          "outcome": "clean"
+        }
+      ],
+      "target": null,
+      "targets": [],
+      "title": "Shadow audit (Lupin)",
+      "unknown_reason": null,
+      "unscheduled": false,
+      "work_found_last_run": null
+    },
+    {
+      "applies": {
+        "fix_debt": false,
+        "scan_debt": true
+      },
+      "audience": [],
+      "consecutive_failures": 0,
+      "description": "Each day this keeps the code search of Lupin up to date: it refreshes the list of functions and classes, writes a plain-English purpose line for any that lacks one, and rebuilds the search data when something changed. Without it, the \"does this already exist?\" search goes stale.",
+      "detail_link": null,
+      "evidence": [
+        {
+          "href": null,
+          "label": "Log",
+          "path": "refresh/refresh.log"
+        },
+        {
+          "href": null,
+          "label": "State",
+          "path": "refresh/refresh-state.json"
+        }
+      ],
+      "fix_debt": null,
+      "job": "vector-refresh-lupin",
+      "last_attempt": {
+        "evidence": null,
+        "failure": null,
+        "finished_at": "2026-12-05T11:25:07-05:00",
+        "mode": null,
+        "outcome": "clean",
+        "stage": null,
+        "started_at": "2026-12-05T11:21:38-05:00",
+        "trigger": "boot"
+      },
+      "last_finished": {
+        "evidence": null,
+        "outcome": "clean",
+        "started_at": "2026-12-05T11:21:38-05:00"
+      },
+      "liveness": null,
+      "machine_was_off": false,
+      "notify_interval_seconds": 1800,
+      "owner": "cheech",
+      "reasons": [],
+      "rows": [],
+      "runnable": true,
+      "running": false,
+      "scan_debt": {
+        "arrived_last_interval": null,
+        "as_of": "2026-12-05T11:25:07-05:00",
+        "clears_in": null,
+        "count": null,
+        "drained_last_run": null,
+        "freshness": {
+          "age_hours": 0.6,
+          "built_at": "2026-12-05T16:25:05+00:00",
+          "stale_after_hours": 36
+        },
+        "never_checked": null,
+        "points": [],
+        "unit": "hours"
+      },
+      "schedule": {
+        "entries": [
+          "cron 47 10 * * *",
+          "240 s after boot"
+        ],
+        "grace_minutes": 30,
+        "grace_seconds": null,
+        "last_due": "2026-12-05T16:21:06+00:00",
+        "next_due": "2026-12-06T10:47:00-05:00"
+      },
+      "schedule_unverified": false,
+      "state": "healthy",
+      "strip": [
+        {
+          "at": "2026-12-01T09:24:57-05:00",
+          "outcome": "skipped"
+        },
+        {
+          "at": "2026-12-01T10:47:01-05:00",
+          "outcome": "clean"
+        },
+        {
+          "at": "2026-12-02T10:20:29-05:00",
+          "outcome": "clean"
+        },
+        {
+          "at": "2026-12-02T10:47:01-05:00",
+          "outcome": "skipped"
+        },
+        {
+          "at": "2026-12-03T10:47:00-05:00",
+          "outcome": "missed"
+        },
+        {
+          "at": "2026-12-04T11:27:36-05:00",
+          "outcome": "clean"
+        },
+        {
+          "at": "2026-12-04T12:58:35-05:00",
+          "outcome": "clean"
+        },
+        {
+          "at": "2026-12-05T11:21:38-05:00",
+          "outcome": "clean"
+        }
+      ],
+      "target": null,
+      "targets": [],
+      "title": "Vector refresh (Lupin; also rebuilds the symbol index)",
+      "unknown_reason": null,
+      "unscheduled": false,
+      "work_found_last_run": 15117
+    },
+    {
+      "applies": {
+        "fix_debt": false,
+        "scan_debt": true
+      },
+      "audience": [],
+      "consecutive_failures": 0,
+      "description": "Each day this keeps the code search of the mobile app up to date: it writes a plain-English purpose line for any function or class that lacks one and rebuilds the search data when something changed. Without it, a search of the mobile app goes stale.",
+      "detail_link": null,
+      "evidence": [
+        {
+          "href": null,
+          "label": "Log",
+          "path": "refresh/refresh.log"
+        },
+        {
+          "href": null,
+          "label": "State",
+          "path": "refresh/refresh-state.json"
+        }
+      ],
+      "fix_debt": null,
+      "job": "vector-refresh-lupin-mobile",
+      "last_attempt": {
+        "evidence": null,
+        "failure": null,
+        "finished_at": "2026-12-05T11:24:44-05:00",
+        "mode": null,
+        "outcome": "clean",
+        "stage": null,
+        "started_at": "2026-12-05T11:23:38-05:00",
+        "trigger": "boot"
+      },
+      "last_finished": {
+        "evidence": null,
+        "outcome": "clean",
+        "started_at": "2026-12-05T11:23:38-05:00"
+      },
+      "liveness": null,
+      "machine_was_off": false,
+      "notify_interval_seconds": 1800,
+      "owner": "tiffany",
+      "reasons": [],
+      "rows": [],
+      "runnable": true,
+      "running": false,
+      "scan_debt": {
+        "arrived_last_interval": null,
+        "as_of": "2026-12-05T11:24:44-05:00",
+        "clears_in": null,
+        "count": null,
+        "drained_last_run": null,
+        "freshness": {
+          "age_hours": 0.61,
+          "built_at": "2026-12-05T16:24:44+00:00",
+          "stale_after_hours": 36
+        },
+        "never_checked": null,
+        "points": [],
+        "unit": "hours"
+      },
+      "schedule": {
+        "entries": [
+          "cron 17 11 * * *",
+          "360 s after boot"
+        ],
+        "grace_minutes": 30,
+        "grace_seconds": null,
+        "last_due": "2026-12-05T16:23:06+00:00",
+        "next_due": "2026-12-06T11:17:00-05:00"
+      },
+      "schedule_unverified": false,
+      "state": "healthy",
+      "strip": [
+        {
+          "at": "2026-12-01T11:17:02-05:00",
+          "outcome": "clean"
+        },
+        {
+          "at": "2026-12-02T10:22:29-05:00",
+          "outcome": "clean"
+        },
+        {
+          "at": "2026-12-02T11:17:01-05:00",
+          "outcome": "skipped"
+        },
+        {
+          "at": "2026-12-02T12:48:25-05:00",
+          "outcome": "clean"
+        },
+        {
+          "at": "2026-12-03T11:17:00-05:00",
+          "outcome": "missed"
+        },
+        {
+          "at": "2026-12-04T11:29:36-05:00",
+          "outcome": "clean"
+        },
+        {
+          "at": "2026-12-04T20:18:56-05:00",
+          "outcome": "clean"
+        },
+        {
+          "at": "2026-12-05T11:23:38-05:00",
+          "outcome": "clean"
+        }
+      ],
+      "target": null,
+      "targets": [],
+      "title": "Vector refresh (mobile app)",
+      "unknown_reason": null,
+      "unscheduled": false,
+      "work_found_last_run": 3829
+    },
+    {
+      "applies": {
+        "fix_debt": true,
+        "scan_debt": true
+      },
+      "audience": [],
+      "consecutive_failures": 0,
+      "description": "Each morning this checks the mobile app's documentation pages against its code and flags pages that have fallen out of step. It turns what it finds into tasks.",
+      "detail_link": null,
+      "evidence": [
+        {
+          "href": null,
+          "label": "Log",
+          "path": "librarian/librarian.log"
+        },
+        {
+          "href": null,
+          "label": "Tick state",
+          "path": "librarian/tick-state.json"
+        }
+      ],
+      "fix_debt": {
+        "closed_in_window": null,
+        "filed_total": 34,
+        "kind": "rows",
+        "open_now": null,
+        "open_reported": null,
+        "own_mark": null,
+        "points": [
+          {
+            "at": "2026-12-01T10:47:12-05:00",
+            "value": 10
+          },
+          {
+            "at": "2026-12-02T10:20:33-05:00",
+            "value": 20
+          },
+          {
+            "at": "2026-12-04T11:27:47-05:00",
+            "value": 28
+          },
+          {
+            "at": "2026-12-05T11:21:49-05:00",
+            "value": 34
+          }
+        ],
+        "store_href": null,
+        "unfiled": 0
+      },
+      "job": "wiki-librarian-lupin-mobile",
+      "last_attempt": {
+        "evidence": null,
+        "failure": null,
+        "finished_at": "2026-12-05T11:21:49-05:00",
+        "mode": null,
+        "outcome": "clean",
+        "stage": null,
+        "started_at": "2026-12-05T11:21:38-05:00",
+        "trigger": "boot"
+      },
+      "last_finished": {
+        "evidence": null,
+        "outcome": "clean",
+        "started_at": "2026-12-05T11:21:38-05:00"
+      },
+      "liveness": null,
+      "machine_was_off": false,
+      "notify_interval_seconds": 1800,
+      "owner": "tiffany",
+      "reasons": [],
+      "rows": [],
+      "runnable": true,
+      "running": false,
+      "scan_debt": {
+        "arrived_last_interval": 33,
+        "as_of": "2026-12-05T11:21:49-05:00",
+        "clears_in": {
+          "days": 1.7,
+          "kind": "days"
+        },
+        "count": 33,
+        "drained_last_run": 8,
+        "freshness": null,
+        "never_checked": null,
+        "points": [
+          {
+            "at": "2026-12-01T10:47:12-05:00",
+            "value": 110
+          },
+          {
+            "at": "2026-12-02T10:20:33-05:00",
+            "value": 42
+          },
+          {
+            "at": "2026-12-04T11:27:47-05:00",
+            "value": 8
+          },
+          {
+            "at": "2026-12-05T11:21:49-05:00",
+            "value": 33
+          }
+        ],
+        "unit": "findings"
+      },
+      "schedule": {
+        "entries": [
+          "cron 47 10 * * *",
+          "240 s after boot"
+        ],
+        "grace_minutes": 30,
+        "grace_seconds": null,
+        "last_due": "2026-12-05T16:21:06+00:00",
+        "next_due": "2026-12-06T10:47:00-05:00"
+      },
+      "schedule_unverified": false,
+      "state": "healthy",
+      "strip": [
+        {
+          "at": "2026-12-01T09:24:57-05:00",
+          "outcome": "skipped"
+        },
+        {
+          "at": "2026-12-01T10:47:01-05:00",
+          "outcome": "clean"
+        },
+        {
+          "at": "2026-12-02T10:20:28-05:00",
+          "outcome": "clean"
+        },
+        {
+          "at": "2026-12-02T10:47:01-05:00",
+          "outcome": "skipped"
+        },
+        {
+          "at": "2026-12-03T10:47:00-05:00",
+          "outcome": "missed"
+        },
+        {
+          "at": "2026-12-04T11:27:36-05:00",
+          "outcome": "clean"
+        },
+        {
+          "at": "2026-12-05T11:21:38-05:00",
+          "outcome": "clean"
+        }
+      ],
+      "target": null,
+      "targets": [],
+      "title": "Wiki librarian (mobile app)",
+      "unknown_reason": null,
+      "unscheduled": false,
+      "work_found_last_run": 33
+    },
+    {
+      "applies": {
+        "fix_debt": true,
+        "scan_debt": false
+      },
+      "audience": [],
+      "consecutive_failures": 0,
+      "description": "Each week this lists the temporary working copies and branches that have been left behind: stale ones, ones git says are gone, and ones already merged. It only reports; a person decides what to delete.",
+      "detail_link": null,
+      "evidence": [],
+      "fix_debt": null,
+      "job": "worktree-census",
+      "last_attempt": {
+        "evidence": null,
+        "failure": null,
+        "finished_at": "2026-11-30T13:00:02-05:00",
+        "mode": null,
+        "outcome": "clean",
+        "stage": null,
+        "started_at": "2026-11-30T13:00:01-05:00",
+        "trigger": "cron"
+      },
+      "last_finished": {
+        "evidence": null,
+        "outcome": "clean",
+        "started_at": "2026-11-30T13:00:01-05:00"
+      },
+      "liveness": null,
+      "machine_was_off": false,
+      "notify_interval_seconds": 1800,
+      "owner": "maria",
+      "reasons": [],
+      "rows": [],
+      "runnable": true,
+      "running": false,
+      "scan_debt": null,
+      "schedule": {
+        "entries": [
+          "cron 0 13 * * 1"
+        ],
+        "grace_minutes": 30,
+        "grace_seconds": null,
+        "last_due": "2026-11-30T13:00:00-05:00",
+        "next_due": "2026-12-07T13:00:00-05:00"
+      },
+      "schedule_unverified": false,
+      "state": "healthy",
+      "strip": [
+        {
+          "at": "2026-11-02T09:00:02-05:00",
+          "outcome": "clean"
+        },
+        {
+          "at": "2026-11-02T13:00:00-05:00",
+          "outcome": "missed"
+        },
+        {
+          "at": "2026-11-09T13:00:00-05:00",
+          "outcome": "missed"
+        },
+        {
+          "at": "2026-11-16T13:00:01-05:00",
+          "outcome": "clean"
+        },
+        {
+          "at": "2026-11-23T13:00:01-05:00",
+          "outcome": "clean"
+        },
+        {
+          "at": "2026-11-30T13:00:01-05:00",
+          "outcome": "clean"
+        }
+      ],
+      "target": null,
+      "targets": [],
+      "title": "Worktree census",
+      "unknown_reason": null,
+      "unscheduled": false,
+      "work_found_last_run": null
+    },
+    {
+      "applies": {
+        "fix_debt": false,
+        "scan_debt": true
+      },
+      "audience": [],
+      "consecutive_failures": 0,
+      "description": "Each day this deletes one-off reports from the temporary folder once they are seven days old. That is what lets people drop a throwaway report there without having to clean it up.",
+      "detail_link": null,
+      "evidence": [],
+      "fix_debt": null,
+      "job": "io-tmp-sweep",
+      "last_attempt": {
+        "evidence": null,
+        "failure": null,
+        "finished_at": "2026-12-05T11:17:38-05:00",
+        "mode": null,
+        "outcome": "clean",
+        "stage": null,
+        "started_at": "2026-12-05T11:17:37-05:00",
+        "trigger": "boot"
+      },
+      "last_finished": {
+        "evidence": null,
+        "outcome": "clean",
+        "started_at": "2026-12-05T11:17:37-05:00"
+      },
+      "liveness": null,
+      "machine_was_off": false,
+      "notify_interval_seconds": 1800,
+      "owner": "cheech",
+      "reasons": [],
+      "rows": [],
+      "runnable": true,
+      "running": false,
+      "scan_debt": {
+        "arrived_last_interval": null,
+        "as_of": "2026-11-07T19:00:01-05:00",
+        "clears_in": {
+          "days": null,
+          "kind": "not_enough_runs"
+        },
+        "count": 0,
+        "drained_last_run": 0,
+        "freshness": null,
+        "never_checked": null,
+        "points": [
+          {
+            "at": "2026-11-07T19:00:01-05:00",
+            "value": 0
+          }
+        ],
+        "unit": "files"
+      },
+      "schedule": {
+        "entries": [
+          "cron 0 19 * * *",
+          "0 s after boot"
+        ],
+        "grace_minutes": 30,
+        "grace_seconds": null,
+        "last_due": "2026-12-05T16:17:06+00:00",
+        "next_due": "2026-12-05T19:00:00-05:00"
+      },
+      "schedule_unverified": false,
+      "state": "healthy",
+      "strip": [
+        {
+          "at": "2026-12-01T09:20:57-05:00",
+          "outcome": "clean"
+        },
+        {
+          "at": "2026-12-01T19:00:01-05:00",
+          "outcome": "clean"
+        },
+        {
+          "at": "2026-12-02T10:16:29-05:00",
+          "outcome": "clean"
+        },
+        {
+          "at": "2026-12-02T19:00:02-05:00",
+          "outcome": "clean"
+        },
+        {
+          "at": "2026-12-04T11:23:34-05:00",
+          "outcome": "clean"
+        },
+        {
+          "at": "2026-12-04T19:00:01-05:00",
+          "outcome": "clean"
+        },
+        {
+          "at": "2026-12-05T11:17:37-05:00",
+          "outcome": "clean"
+        }
+      ],
+      "target": null,
+      "targets": [],
+      "title": "io/tmp sweep",
+      "unknown_reason": null,
+      "unscheduled": false,
+      "work_found_last_run": null
+    }
+  ],
+  "reporting_off": 9,
+  "reporting_off_line": "9 jobs have reporting switched off",
+  "schema": "jobs-summary/1"
+}

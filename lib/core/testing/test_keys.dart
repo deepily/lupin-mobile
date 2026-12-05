@@ -976,26 +976,46 @@ class TestKeys {
   static const homeFinishedTasksCard = 'home.finishedTasks';
   /// Key of the home broadcast card.
   static const homeBroadcastCard     = 'home.broadcast';
-  /// Key of the home scheduled jobs card.
-  static const homeScheduledJobsCard = 'home.scheduledJobs';
 
-  // ── Scheduled jobs: each cron job's switch, PUT /api/cron-jobs/{job}/enabled ──
-  /// Key of the scheduled jobs list.
-  static const scheduledJobsList          = 'scheduledJobs.list';
-  /// Key of the read-only line a non-administrator sees.
-  static const scheduledJobsAdminOnly     = 'scheduledJobs.adminOnly';
-  /// Key of the failed-read line.
-  static const scheduledJobsError         = 'scheduledJobs.error';
-  /// Key of the button confirming an alarm job's turn-off.
-  static const scheduledJobsConfirmOff    = 'scheduledJobs.confirmOff';
+  // ── Background jobs: GET /api/jobs/summary joined with GET /api/cron-jobs ──
+  /// Key of the home background jobs card.
+  static const homeBackgroundJobsCard         = 'home.backgroundJobs';
+  /// Key of the background jobs list.
+  static const backgroundJobsList             = 'backgroundJobs.list';
+  /// Key of the header's job-count line.
+  static const backgroundJobsCount            = 'backgroundJobs.count';
+  /// Key of the header's per-state summary line.
+  static const backgroundJobsSummary          = 'backgroundJobs.summary';
+  /// Key of the sort menu button.
+  static const backgroundJobsSort             = 'backgroundJobs.sort';
+  /// Key of the whole-read failure line.
+  static const backgroundJobsError            = 'backgroundJobs.error';
+  /// Key prefix of a one-endpoint problem line. The suffix is its index.
+  static const backgroundJobsProblemPrefix    = 'backgroundJobs.problem.';
+  /// Key prefix of one job's tile. The suffix is the job key.
+  static const backgroundJobsTilePrefix       = 'backgroundJobs.tile.';
+  /// Key prefix of one job's status badge. The suffix is the job key.
+  static const backgroundJobsBadgePrefix      = 'backgroundJobs.badge.';
+  /// Key prefix of one job's second line. The suffix is the job key.
+  static const backgroundJobsLineTwoPrefix    = 'backgroundJobs.line2.';
+  /// Key prefix of one job's expanded detail. The suffix is the job key.
+  static const backgroundJobsDetailPrefix     = 'backgroundJobs.detail.';
+  /// Key prefix of one job's Run now button. The suffix is the job key.
+  static const backgroundJobsRunNowPrefix     = 'backgroundJobs.runNow.';
+  /// Key prefix of one job's Run now result. The suffix is the job key.
+  static const backgroundJobsRunStatusPrefix  = 'backgroundJobs.runStatus.';
+  /// Key prefix of one job's switch. The suffix is the job id.
+  static const backgroundJobsSwitchPrefix     = 'backgroundJobs.switch.';
+  /// Key prefix of one job's read-only caption. The suffix is the job id.
+  static const backgroundJobsReadOnlyPrefix   = 'backgroundJobs.readOnly.';
+  /// Key prefix of one job's switch refusal. The suffix is the job id.
+  static const backgroundJobsRefusalPrefix    = 'backgroundJobs.refusal.';
+  /// Key prefix of one job's not-reported block. The suffix is the job key.
+  static const backgroundJobsNotReportedPrefix = 'backgroundJobs.notReported.';
   /// Key of the turn-off confirm sheet.
-  static const scheduledJobsConfirmSheet  = 'scheduledJobs.confirmSheet';
+  static const backgroundJobsConfirmSheet     = 'backgroundJobs.confirmSheet';
   /// Key of the cancel button on the turn-off confirm sheet.
-  static const scheduledJobsConfirmNo     = 'scheduledJobs.confirmNo';
-  /// Key prefix of one job's switch row. The suffix is the job id.
-  static const scheduledJobsSwitchPrefix  = 'scheduledJobs.switch.';
-  /// Key prefix of one job's state line. The suffix is the job id.
-  static const scheduledJobsStatePrefix   = 'scheduledJobs.state.';
-  /// Key prefix of one job's refusal text. The suffix is the job id.
-  static const scheduledJobsRefusalPrefix = 'scheduledJobs.refusal.';
+  static const backgroundJobsConfirmNo        = 'backgroundJobs.confirmNo';
+  /// Key of the button confirming an alarm job's turn-off.
+  static const backgroundJobsConfirmOff       = 'backgroundJobs.confirmOff';
 }

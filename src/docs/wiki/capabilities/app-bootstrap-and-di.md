@@ -7,7 +7,7 @@ pins:
   - lupin-mobile:lib.app.LupinMobileApp@5beacad5a8
   - lupin-mobile:lib.core.app_initialization.AppInitialization@6898a4e92a
   - lupin-mobile:lib.core.build_info.BuildInfo@dc9837bc60
-  - lupin-mobile:lib.core.di.service_locator.ServiceLocator@2a3b285251
+  - lupin-mobile:lib.core.di.service_locator.ServiceLocator@95cd90bccf
   - lupin-mobile:lib.core.di.service_locator.ServiceLocatorExtensions@d4d997a59c
   - lupin-mobile:lib.main.main@eccdce97fa
 ---

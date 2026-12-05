@@ -1,11 +1,11 @@
 import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
+import 'package:lupin_mobile/features/background_jobs/domain/background_jobs_bloc.dart';
 import 'package:lupin_mobile/features/finished_tasks/domain/finished_tasks_bloc.dart';
 import 'package:lupin_mobile/features/fleet/domain/pane_polling_mixin.dart';
 import 'package:lupin_mobile/features/fleet_status/domain/fleet_status_bloc.dart';
 import 'package:lupin_mobile/features/holding_area/domain/holding_area_bloc.dart';
-import 'package:lupin_mobile/features/scheduled_jobs/domain/scheduled_jobs_bloc.dart';
 import 'package:lupin_mobile/features/task_list/domain/task_list_bloc.dart';
 
 /// 🔴 THE GUARD ON GAP G8, AND IT IS A CENSUS RATHER THAN A BEHAVIOUR TEST.
@@ -52,7 +52,7 @@ void main() {
     HoldingAreaBloc,
     FleetStatusBloc,
     FinishedTasksBloc,
-    ScheduledJobsBloc,
+    BackgroundJobsBloc,
   ];
 
   test( "every polled pane is accounted for in this file", () {
@@ -125,7 +125,7 @@ String _sourceFor( Type type ) => switch ( type.toString() ) {
       'HoldingAreaBloc'   => 'lib/features/holding_area/domain/holding_area_bloc.dart',
       'FleetStatusBloc'   => 'lib/features/fleet_status/domain/fleet_status_bloc.dart',
       'FinishedTasksBloc' => 'lib/features/finished_tasks/domain/finished_tasks_bloc.dart',
-      'ScheduledJobsBloc' => 'lib/features/scheduled_jobs/domain/scheduled_jobs_bloc.dart',
+      'BackgroundJobsBloc' => 'lib/features/background_jobs/domain/background_jobs_bloc.dart',
       _                   => throw StateError( 'no source path recorded for $type' ),
     };
 

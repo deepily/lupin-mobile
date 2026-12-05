@@ -9,7 +9,7 @@ import 'package:mocktail/mocktail.dart';
 import 'package:get_it/get_it.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
-import 'package:lupin_mobile/features/scheduled_jobs/domain/scheduled_jobs_bloc.dart';
+import 'package:lupin_mobile/features/background_jobs/domain/background_jobs_bloc.dart';
 import 'package:lupin_mobile/core/build_info.dart';
 import 'package:lupin_mobile/core/testing/test_keys.dart';
 import 'package:lupin_mobile/features/agentic/domain/agentic_submission_bloc.dart';
@@ -704,7 +704,7 @@ void main() {
     /// The row's stated sequence, item 2, verbatim.
     const surfaceOrder = <String>[
       'Agentic Jobs', 'Claude Code', 'Broadcast', 'Fleet Status',
-      'Finished Tasks', 'Task List', 'Holding Area', 'Scheduled Jobs', 'Podcasts',
+      'Finished Tasks', 'Task List', 'Holding Area', 'Background Jobs', 'Podcasts',
     ];
 
     testWidgets( 'the header is the one string, and Quick Ask + Lupin AF Focus head the drawer', ( tester ) async {
@@ -866,7 +866,7 @@ void main() {
       expect( ( built[ 'Finished Tasks' ]! as BlocProvider ).child, isA<FinishedTasksScreen>() );
       expect( built[ 'Task List' ], isA<PaneHostScreen<TaskListBloc>>() );
       expect( built[ 'Holding Area' ], isA<PaneHostScreen<HoldingAreaBloc>>() );
-      expect( built[ 'Scheduled Jobs' ], isA<PaneHostScreen<ScheduledJobsBloc>>() );
+      expect( built[ 'Background Jobs' ], isA<PaneHostScreen<BackgroundJobsBloc>>() );
       expect( built[ 'Podcasts' ], isA<PodcastListScreen>() );
       expect( built[ 'Settings' ], isA<NotificationAudioSettingsScreen>() );
       expect( built[ 'Notification stop-list' ], isA<NotificationFilterSettingsScreen>() );

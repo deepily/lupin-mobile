@@ -1,7 +1,17 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:get_it/get_it.dart';
 import 'package:lupin_mobile/core/testing/test_keys.dart';
+import 'package:lupin_mobile/features/background_jobs/data/background_jobs_repository.dart';
+import 'package:lupin_mobile/features/background_jobs/presentation/background_jobs_pane.dart';
 import 'package:lupin_mobile/features/home/home_screen.dart';
+import 'package:lupin_mobile/services/websocket/websocket_service.dart';
+import 'package:mocktail/mocktail.dart';
+
+import '../../_helpers/fixture_loader.dart';
+import '../../unit/_helpers/stub_dio.dart';
+
+class _MockWs extends Mock implements WebSocketService {}
 
 /// 🔴 THE GUARD FOR A DEFECT THAT SHIPPED FOUR TIMES.
 ///
@@ -54,7 +64,7 @@ void main() {
       TestKeys.homeHoldingAreaCard  : 'Holding Area',
       TestKeys.homeFinishedTasksCard: 'Finished Tasks',
       TestKeys.homeBroadcastCard    : 'Broadcast',
-      TestKeys.homeScheduledJobsCard: 'Scheduled Jobs',
+      TestKeys.homeBackgroundJobsCard: 'Background Jobs',
     }.entries ) {
       final card = find.byKey( Key( entry.key ) );
       await scrollTo( tester, card );
@@ -77,7 +87,7 @@ void main() {
       TestKeys.homeHoldingAreaCard,
       TestKeys.homeFinishedTasksCard,
       TestKeys.homeBroadcastCard,
-      TestKeys.homeScheduledJobsCard,
+      TestKeys.homeBackgroundJobsCard,
     ] ) {
       final card = find.byKey( Key( key ) );
       await scrollTo( tester, card );
@@ -90,5 +100,35 @@ void main() {
         reason: '$key renders but does nothing when tapped',
       );
     }
+  } );
+  testWidgets( 'the Background Jobs card opens the live pane over both endpoints', ( tester ) async {
+    final adapter = StubAdapter( {
+      'GET /api/jobs/summary' : ( _ ) => jsonBody( loadFixture( 'background_jobs/jobs_summary.json' ) ),
+      'GET /api/cron-jobs'    : ( _ ) => jsonBody( loadFixture( 'background_jobs/cron_jobs.json' ) ),
+    } );
+    final ws = _MockWs();
+    when( () => ws.stream ).thenAnswer( ( _ ) => const Stream.empty() );
+    GetIt.instance
+      ..registerSingleton<BackgroundJobsRepository>( BackgroundJobsRepository( makeDio( adapter ) ) )
+      ..registerSingleton<WebSocketService>( ws );
+    addTearDown( GetIt.instance.reset );
+
+    await mountHome( tester );
+    final card = find.byKey( const Key( TestKeys.homeBackgroundJobsCard ) );
+    await scrollTo( tester, card );
+    final tile = find.descendant( of: card, matching: find.byType( ListTile ) );
+    await tester.ensureVisible( tile );
+    await tester.pump();
+    await tester.tap( tile );
+    for ( var i = 0; i < 12; i++ ) {
+      await tester.pump( const Duration( milliseconds: 50 ) );
+    }
+
+    expect( find.byType( BackgroundJobsPane ), findsOneWidget );
+    expect( find.byKey( const Key( TestKeys.backgroundJobsCount ) ), findsOneWidget );
+    expect( adapter.captured.map( ( r ) => r.path ), containsAll( [ '/api/jobs/summary', '/api/cron-jobs' ] ) );
+
+    await tester.pumpWidget( const SizedBox() );
+    await tester.pump( const Duration( milliseconds: 50 ) );
   } );
 }

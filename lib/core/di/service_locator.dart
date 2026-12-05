@@ -50,9 +50,9 @@ import '../../features/agentic/data/agentic_repository.dart';
 import '../../features/fleet_status/data/fleet_repository.dart';
 import '../../features/fleet_status/domain/fleet_status_bloc.dart';
 
-// Scheduled jobs: the repository is a singleton, the bloc is route-scoped.
-import '../../features/scheduled_jobs/data/cron_job_repository.dart';
-import '../../features/scheduled_jobs/domain/scheduled_jobs_bloc.dart';
+// Background jobs: the repository is a singleton, the bloc is route-scoped.
+import '../../features/background_jobs/data/background_jobs_repository.dart';
+import '../../features/background_jobs/domain/background_jobs_bloc.dart';
 
 // Live Console (console-tee plan §5). The REPOSITORY and the FRAME ROUTER are app-root
 // singletons; the BLOC is route-scoped, like the four pane blocs and for a sharper reason —
@@ -229,15 +229,15 @@ class ServiceLocator {
   static FleetStatusBloc buildFleetStatusBloc() =>
       FleetStatusBloc( _getIt<FleetRepository>() );
 
-  /// Builds a new [ScheduledJobsBloc] on every call, like [buildFleetStatusBloc].
+  /// Builds a new [BackgroundJobsBloc] on every call, like [buildFleetStatusBloc].
   ///
   /// Requires:
-  ///   - CronJobRepository and WebSocketService are registered
+  ///   - BackgroundJobsRepository and WebSocketService are registered
   ///
   /// Ensures:
   ///   - returns a fresh bloc listening to the live socket; the caller closes it
-  static ScheduledJobsBloc buildScheduledJobsBloc() => ScheduledJobsBloc(
-    _getIt<CronJobRepository>(),
+  static BackgroundJobsBloc buildBackgroundJobsBloc() => BackgroundJobsBloc(
+    _getIt<BackgroundJobsRepository>(),
     frames : _getIt<WebSocketService>().stream,
   );
 
@@ -460,9 +460,9 @@ class ServiceLocator {
       FleetRepository(_getIt<Dio>()),
     );
 
-    // Scheduled jobs: the cron switches, over the shared Dio.
-    _getIt.registerSingleton<CronJobRepository>(
-      CronJobRepository(_getIt<Dio>()),
+    // Background jobs: the job reports and their switches, over the shared Dio.
+    _getIt.registerSingleton<BackgroundJobsRepository>(
+      BackgroundJobsRepository(_getIt<Dio>()),
     );
 
     // Live Console — the Claude Code transcript stream. Stateless over the shared Dio,

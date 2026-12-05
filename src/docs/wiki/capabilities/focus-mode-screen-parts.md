@@ -6,7 +6,7 @@ pins:
   - lupin-mobile:lib.features.focus_mode.domain.focus_chat_bloc.senderWithSessionHash@5fdde6e00e
   - lupin-mobile:lib.features.focus_mode.domain.focus_chat_state.FocusHydration@e102ede055
   - lupin-mobile:lib.features.focus_mode.domain.focus_chat_state.FocusBand@2e29315d80
-  - lupin-mobile:lib.features.focus_mode.presentation.focus_mode_screen.focusDrawerSurfaces@6b55d5c75a
+  - lupin-mobile:lib.features.focus_mode.presentation.focus_mode_screen.focusDrawerSurfaces@fd6dfa26b4
   - lupin-mobile:lib.features.focus_mode.presentation.focus_mode_screen.muteRosterLoader@8b8ee5e5d2
   - lupin-mobile:lib.features.focus_mode.presentation.focus_mode_screen.pushPauseRepository@2687a0042b
   - lupin-mobile:lib.features.focus_mode.presentation.focus_mode_screen.heartbeatPokeRepository@9f62eadf53
