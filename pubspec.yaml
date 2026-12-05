@@ -120,6 +120,9 @@ dev_dependencies:
   network_image_mock: ^2.1.1
   integration_test:
     sdk: flutter
+  # flutter drive runs the emulator tests and saves their screenshots (test_driver/).
+  flutter_driver:
+    sdk: flutter
 
   # Code Generation
   build_runner: ^2.4.7
