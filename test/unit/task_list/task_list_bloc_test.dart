@@ -116,6 +116,7 @@ void main() {
   });
 
   _writeDoorTests(() => adapter, () => bloc);
+  _unsentClearTests(() => adapter, () => bloc);
 }
 
 void _writeDoorTests(
@@ -201,6 +202,76 @@ void _writeDoorTests(
 
       expect(blocOf().state.model!.groups.single.tasks.length, 1);
       expect(blocOf().state.error, isNotNull);
+    });
+  });
+
+}
+
+void _unsentClearTests(
+  StubAdapter Function() adapterOf,
+  TaskListBloc Function() blocOf,
+) {
+  group("a write that lands clears the row's unsent mark (row 2fb22081)", () {
+    // Fail on transport, press again with the link back, it lands. Without the clear,
+    // the mark stays and the next restored connection resends the old write, which the
+    // server refuses or which overwrites a newer field.
+    const id = "t-1";
+    const transitionPath = "/api/tasks/t-1/transition";
+    const patchPath = "/api/tasks/t-1";
+
+    late bool linkDown;
+    late int writes;
+
+    ResponseBody answer(RequestOptions o) {
+      writes++;
+      if (linkDown) {
+        throw DioException.connectionError(
+            requestOptions: o, reason: "link down");
+      }
+      return jsonBody({"ok": true});
+    }
+
+    setUp(() {
+      linkDown = true;
+      writes   = 0;
+      adapterOf().handlers["GET ${TaskListRepository.path}"] =
+          (_) => jsonBodyFromFixtureLike(hasMore: false, total: 0);
+      adapterOf().handlers["POST $transitionPath"] = answer;
+      adapterOf().handlers["PATCH $patchPath"]     = answer;
+    });
+
+    test("a verb: fail, then succeed, then restore sends nothing", () async {
+      blocOf().add(TaskListVerbPressed(taskId: id, verb: TaskVerb.approve()));
+      await drainEventLoop();
+      expect(blocOf().state.unsent, contains(id), reason: "the transport failure is kept");
+
+      linkDown = false;
+      blocOf().add(TaskListVerbPressed(taskId: id, verb: TaskVerb.approve()));
+      await drainEventLoop();
+      expect(blocOf().state.unsent, isNot(contains(id)),
+          reason: "the write landed, so nothing on this row is unsent");
+
+      final before = writes;
+      blocOf().add(const TaskListUnsentRetryRequested());
+      await drainEventLoop();
+      expect(writes, before, reason: "a restored link must not resend the old write");
+    });
+
+    test("a field: fail, then succeed, then restore sends nothing", () async {
+      blocOf().add(const TaskListFieldChanged(taskId: id, priority: "P1"));
+      await drainEventLoop();
+      expect(blocOf().state.unsent, contains(id), reason: "the transport failure is kept");
+
+      linkDown = false;
+      blocOf().add(const TaskListFieldChanged(taskId: id, priority: "P1"));
+      await drainEventLoop();
+      expect(blocOf().state.unsent, isNot(contains(id)),
+          reason: "the write landed, so nothing on this row is unsent");
+
+      final before = writes;
+      blocOf().add(const TaskListUnsentRetryRequested());
+      await drainEventLoop();
+      expect(writes, before, reason: "a restored link must not resend the old write");
     });
   });
 }

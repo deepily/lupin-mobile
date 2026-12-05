@@ -306,6 +306,11 @@ class TaskListBloc extends Bloc<TaskListEvent, TaskListState>
 
     try {
       await _writes.transition( id: event.taskId, verb: event.verb );
+      // The write landed, so whatever this row was carrying is no longer unsent. Without
+      // this, the next restored connection resends the old write (row 2fb22081).
+      if ( state.unsent.containsKey( event.taskId ) ) {
+        emit( state.copyWith( unsent: withoutUnsentWrite( state.unsent, event.taskId ) ) );
+      }
       add( const TaskListRefreshRequested() );
     } on TaskAwaitingApprovalException catch ( e ) {
       emit( state.copyWith(
@@ -348,6 +353,11 @@ class TaskListBloc extends Bloc<TaskListEvent, TaskListState>
         priority     : event.priority,
         ownerPersona : event.ownerPersona,
       );
+      // The write landed, so whatever this row was carrying is no longer unsent. Without
+      // this, the next restored connection resends the old write (row 2fb22081).
+      if ( state.unsent.containsKey( event.taskId ) ) {
+        emit( state.copyWith( unsent: withoutUnsentWrite( state.unsent, event.taskId ) ) );
+      }
       add( const TaskListRefreshRequested() );
     } on TaskWriteException catch ( e ) {
       emit( state.copyWith(
