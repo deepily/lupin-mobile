@@ -14,7 +14,7 @@ pins:
   - lupin-mobile:tool.merge_gate.tracked_lib_dart@38afae8aa2
   - lupin-mobile:tool.merge_gate.markdown_gate_cmd@dd9ee6235e
   - lupin-mobile:tool.merge_gate.check_doc_lint@500f6e61f6
-  - lupin-mobile:tool.merge_gate.check_comments_only@c997740a5e
+  - lupin-mobile:tool.merge_gate.check_comments_only@95de5ebbda
   - lupin-mobile:tool.merge_gate.check_suite@3e68b3b268
   - lupin-mobile:tool.merge_gate.verdict@dd961fc2ca
   - lupin-mobile:tool.merge_gate.report@b90c30f4f4

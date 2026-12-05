@@ -5,7 +5,7 @@ pins:
   - lupin-mobile:lib.features.docs.data.doc_link.DocLinkKind@8f096e7578
   - lupin-mobile:lib.features.docs.data.doc_link.classifyDocHref@1f78b1f2fd
   - lupin-mobile:lib.features.docs.data.doc_link.parseDocLinks@7e1176ccd1
-  - lupin-mobile:lib.features.docs.data.doc_repository.DocRepository@6c275b6b86
+  - lupin-mobile:lib.features.docs.data.doc_repository.DocRepository@8ea8aeaa32
   - lupin-mobile:lib.features.docs.data.doc_models.DocContentKind@357188f661
   - lupin-mobile:lib.features.docs.presentation.doc_viewer_screen.DocViewerScreen@2f0f965036
   - lupin-mobile:lib.features.docs.presentation.doc_split_host.DocSplitHost@8af502830a

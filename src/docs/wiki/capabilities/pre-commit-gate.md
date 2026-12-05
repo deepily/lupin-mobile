@@ -6,7 +6,7 @@ pins:
   - lupin-mobile:tool.pre_commit_gate.swept_dirs@8c098db04f
   - lupin-mobile:tool.pre_commit_gate.left_out_dirs@b091e9985c
   - lupin-mobile:tool.pre_commit_gate.touched_dirs@c28ee6af44
-  - lupin-mobile:tool.pre_commit_gate.ref_list@be971a88d8
+  - lupin-mobile:tool.pre_commit_gate.ref_list@42a5d97ddb
   - lupin-mobile:tool.pre_commit_gate.effective_lists@c2e5b5ffbf
   - lupin-mobile:tool.pre_commit_gate.listed_but_missing@639b764407
   - lupin-mobile:tool.pre_commit_gate.merge_base@0649622f3b

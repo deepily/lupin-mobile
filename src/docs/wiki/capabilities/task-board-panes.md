@@ -2,7 +2,7 @@
 capability: task-board-panes
 pin_algorithm: py3.13.xd4331a/dart-analyzer-parseString/7.7.1
 pins:
-  - lupin-mobile:lib.features.task_list.domain.task_list_bloc.TaskListBloc@ba4a58ec16
+  - lupin-mobile:lib.features.task_list.domain.task_list_bloc.TaskListBloc@bb5948f4d4
   - lupin-mobile:lib.features.task_list.data.task_list_repository.TaskListRepository@c3f73e98be
   - lupin-mobile:lib.features.task_list.data.task_list_model.groupTasksByOwner@49cd5fd98e
   - lupin-mobile:lib.features.task_list.data.task_lookup.classifyTaskRef@394868e28f

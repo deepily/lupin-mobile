@@ -16,8 +16,6 @@ pins:
   - lupin-mobile:tool.check_doc_ignores.main@aae71497b6
   - lupin-mobile:tool.build_marker_baseline.measure@eea8426422
   - lupin-mobile:tool.build_marker_baseline.main@0e8c274b1a
-  - lupin-mobile:tool.test_check_doc_ignores.run@9c28d82d13
-  - lupin-mobile:tool.test_check_doc_ignores.CheckDocIgnoresTest@e986c8364f
 ---
 # Doc gates and their baselines
 

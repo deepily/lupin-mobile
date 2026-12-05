@@ -7,15 +7,15 @@ pins:
   - lupin-mobile:tool.git_util.git@289c945d5c
   - lupin-mobile:tool.merge_gate.resolve_range@67d12a8919
   - lupin-mobile:tool.merge_gate.changed_dart_files@aa3a812b65
-  - lupin-mobile:tool.merge_gate.show@f44cb789f6
+  - lupin-mobile:tool.git_util.show@4cd25f152a
   - lupin-mobile:tool.merge_gate.range_commits@9ac6e1b332
   - lupin-mobile:tool.merge_gate.untracked_inputs@ddb8b3a72e
   - lupin-mobile:tool.merge_gate.limited@e099748136
   - lupin-mobile:tool.merge_gate.count_ignore_lines@e02f46fd33
-  - lupin-mobile:tool.merge_gate.ignore_additions@e5c798e462
-  - lupin-mobile:tool.merge_gate.ignore_files_changed@c782b7210b
+  - lupin-mobile:tool.merge_gate.ignore_additions@2874a6e8af
+  - lupin-mobile:tool.merge_gate.ignore_files_changed@b387e420c5
   - lupin-mobile:tool.merge_gate.check_exclude_shape@49bf694563
-  - lupin-mobile:tool.merge_gate.excluded_dart_files@3ea1ea40ce
+  - lupin-mobile:tool.merge_gate.excluded_dart_files@41e26be4f2
   - lupin-mobile:tool.merge_gate.dart_roots@c677a84afb
   - lupin-mobile:tool.merge_gate.dart_roots_at@6dc72a25f9
   - lupin-mobile:tool.merge_gate.analyzer_config_files@a02a7a6e05
