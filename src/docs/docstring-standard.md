@@ -29,7 +29,7 @@ Status: approved by Rick. The ruling is recorded in `src/docs/decisions/README.m
 2. **Say only what the signature does not.** Don't restate the name or the types. Effective Dart: don't write a comment that repeats what the code already says.
 3. **One idea per sentence**, under 25 words.
 4. **No typographic emphasis.** No all-caps words. No emoji or symbols, such as a warning sign or an arrow. No bold or italics for emphasis. Acronyms and code identifiers are fine.
-5. **No rhetoric.** No aphorisms, no "not X but Y" setups, and none of the stock phrases in `tool/doc_lint/rule_lists.py`. State the constraint and its consequence.
+5. **No rhetoric.** No aphorisms, no "not X but Y" setups, and none of the stock phrases in Lupin's `src/cosa/repo/doc_lint/rule_lists.py` (loaded through its `code_health` package). State the constraint and its consequence.
 6. **Every reference resolves.** Use a file path or a `[Symbol]`. A section number, row id, ruling label or acceptance-criterion id is not cited without a path that explains it.
    When the code cannot show why it is written this way, state the reason in the comment. If the reason is long, cite the short sha of one commit that explains it.
 7. **Current state only.** No dates, no "used to", no quoted conversations. A ruling becomes a one-line record in `src/docs/decisions/`, and the code links to it. Other history goes to the `Design:` document, or else the commit message.

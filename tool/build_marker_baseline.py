@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-Capture the doc-marker baseline: findings of the vendored Dart doc linter per directory and rule.
+Capture the doc-marker baseline: findings of Lupin's Dart doc linter (code_health) per directory and rule.
 
 Run from the repo root: python3 tool/build_marker_baseline.py [--write]
 Without --write it prints the totals; with --write it replaces tool/data/doc_marker_baseline.json.
@@ -15,8 +15,9 @@ import sys
 TOOL = os.path.dirname( os.path.abspath( __file__ ) )
 sys.path.insert( 0, TOOL )
 
-from doc_lint.dartdoc_lint import main as lint_main
+import code_health_rules
 from git_util import bucket, git
+from lint_dart_docs import main as lint_main
 
 ROOT     = os.path.dirname( TOOL )
 BASELINE = os.path.join( TOOL, "data", "doc_marker_baseline.json" )
@@ -66,10 +67,11 @@ def main( argv ):
     Raises:
         - RuntimeError when git cannot name the current sha
     """
-    head = git( ROOT, "rev-parse", "--short", "HEAD" ).strip()
-    now = measure()
+    head  = git( ROOT, "rev-parse", "--short", "HEAD" ).strip()
+    lupin = git( code_health_rules.lupin_root(), "rev-parse", "--short", "HEAD" ).strip()
+    now   = measure()
     if "--write" in argv:
-        with open( BASELINE, "w" ) as handle: json.dump( { "_captured_at_sha": head, "tool": "doc_lint (lupin f4637ecee)", **now }, handle, indent=2 )
+        with open( BASELINE, "w" ) as handle: json.dump( { "_captured_at_sha": head, "tool": f"code_health.doc_lint (lupin {lupin})", **now }, handle, indent=2 )
         print( f"WROTE {BASELINE}" )
     print( json.dumps( now, indent=2 ) )
     return 0

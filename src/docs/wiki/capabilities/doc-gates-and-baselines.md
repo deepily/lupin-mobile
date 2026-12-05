@@ -15,7 +15,7 @@ pins:
   - lupin-mobile:tool.check_doc_ignores.dart_files@5a8a37e260
   - lupin-mobile:tool.check_doc_ignores.main@aae71497b6
   - lupin-mobile:tool.build_marker_baseline.measure@eea8426422
-  - lupin-mobile:tool.build_marker_baseline.main@0e8c274b1a
+  - lupin-mobile:tool.build_marker_baseline.main@a0417348c4
 ---
 # Doc gates and their baselines
 
@@ -26,7 +26,7 @@ Three scripts under `tool/` hold the doc-comment rules. Coverage and markers com
 - `parse_machine` keeps the hits, `bucket` and `tally` count them, and `compare` lists each bucket that grew. `sha` returns the short HEAD sha. Both scripts import `bucket` and `sha` from `tool/git_util.py`. Exit 0 means not above baseline, 1 a bucket grew, 2 no baseline or no analyzer.
 - `check_doc_ignores.py` refuses `ignore_for_file` of that rule anywhere, and refuses `ignore` of the rule without a reason after ` - `. `names_rule` decides whether a lint list names the rule. `reason_problem` judges the reason text, `scan_file` finds the ignores in one file and `dart_files` lists the files. Exit 0 is clean, 1 violations, 2 nothing to scan.
 - `test_check_doc_ignores.py` tests that gate: `run` runs it over a temporary repo, and `CheckDocIgnoresTest` holds the cases.
-- `build_marker_baseline.py` runs the vendored Dart doc linter over every tracked Dart file. `measure` tallies findings per directory and rule. `bucket` assigns the directory, and `main` prints the totals or, with `--write`, replaces `tool/data/doc_marker_baseline.json`.
+- `build_marker_baseline.py` runs Lupin's Dart doc linter, see [[doc-lint-package]], over every tracked Dart file. `measure` tallies findings per directory and rule. `bucket` assigns the directory, and `main` prints the totals or, with `--write`, replaces `tool/data/doc_marker_baseline.json`.
 
 ## Don't
 - Don't regenerate `doc_coverage_baseline.json` to tidy a stale bucket. The baseline is a frozen measurement, and `compare` reads only buckets in the current run.

@@ -101,9 +101,7 @@ Rick approved the names. Drafted from the symbol index of `lupin-mobile` at gene
 
 - [[doc-gates-and-baselines]] — the doc coverage, doc ignore and doc marker gates and their baselines. `tool`
 - [[test-failure-gates]] — the known-failures gate and the passing-test-set baseline. `tool`
-- [[doc-lint-package]] — the vendored Dart doc-comment linter, the shared command line and the changed-lines filter. `tool/doc_lint`
-  - [[doc-lint-text-rules]] — The prose rules both linters share and the word list. `tool/doc_lint`
-  - [[doc-lint-markdown]] — The markdown page linter, the link check and the marker counts. `tool/doc_lint`
+- [[doc-lint-package]] — the entry points that load Lupin's doc-comment and markdown rules from its code_health package. `tool`
 - [[markdown-gate]] — the blocking markdown gate, its page classes and waivers. `tool`
 - [[merge-gate]] — the manager's merge gate, its checks and its verdict. `tool`
   - [[merge-gate-range-and-ignores]] — How the gate reads the range and refuses hidden analyzer errors. `tool`

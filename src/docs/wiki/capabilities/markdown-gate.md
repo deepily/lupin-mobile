@@ -17,7 +17,7 @@ pins:
 ---
 # Markdown gate
 
-`tool/markdown_gate.py` refuses a markdown page that breaks the documentation standard. It runs the [[doc-lint-markdown]] linter and keeps the findings each page's class is held to.
+`tool/markdown_gate.py` refuses a markdown page that breaks the documentation standard. It runs Lupin's markdown rules, see [[doc-lint-package]], and keeps the findings each page's class is held to.
 
 ## What it does
 - `--staged` checks the staged pages for [[pre-commit-gate]]. `--base <ref>` checks every tracked page and the lines changed since the ref, for [[merge-gate]].

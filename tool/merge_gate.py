@@ -468,7 +468,7 @@ def analyzer_config_files( names ):
 
 
 GATE_FILES = ( "tool/merge_gate.py", "tool/pre_commit_gate.py", "tool/doc_coverage.py", "tool/lint_dart_docs.py",
-               "tool/markdown_gate.py", "tool/data/markdown_scope.txt",
+               "tool/code_health_rules.py", "tool/markdown_gate.py", "tool/data/markdown_scope.txt",
                "tool/conftest.py", "test/fixtures/ac_g2_passing_baseline.json", "flutter.sh", "dart_test.yaml", "pytest.ini",
                "pubspec.yaml", "pubspec.lock" )
 
@@ -481,7 +481,7 @@ def gate_input_files( names ):
         - names is a list of repo-relative paths
     Ensures:
         - returns sorted paths that decide what a check runs or accepts: this script, tool/check_*.py, tool/test_*.py,
-          pre_commit_gate.py, doc_coverage.py, lint_dart_docs.py, markdown_gate.py, tool/conftest.py, anything under tool/data/ or
+          pre_commit_gate.py, doc_coverage.py, lint_dart_docs.py, code_health_rules.py, markdown_gate.py, tool/conftest.py, anything under tool/data/ or
           .github/workflows/, the AC-G2 baseline, flutter.sh, dart_test.yaml, pytest.ini, pubspec.yaml, pubspec.lock
         - every other file is not listed
     """

@@ -2,32 +2,24 @@
 capability: doc-lint-package
 pin_algorithm: py3.13.xd4331a/dart-analyzer-parseString/7.7.1
 pins:
-  - lupin-mobile:tool.doc_lint.dartdoc_lint.doc_comment_lines@64cbf3718d
-  - lupin-mobile:tool.doc_lint.dartdoc_lint.doc_blocks@9e37dd2edf
-  - lupin-mobile:tool.doc_lint.dartdoc_lint.lint_source@0bc05491f8
-  - lupin-mobile:tool.doc_lint.dartdoc_lint.main@c78f7a09b8
-  - lupin-mobile:tool.doc_lint.cli.in_scope@2ace35ed53
-  - lupin-mobile:tool.doc_lint.cli.tracked_files@bc95e19325
-  - lupin-mobile:tool.doc_lint.cli.build_parser@99822c5036
-  - lupin-mobile:tool.doc_lint.cli.run_linter@190ca7db58
-  - lupin-mobile:tool.doc_lint.changed_ranges.parse_diff_ranges@52e5e25c73
-  - lupin-mobile:tool.doc_lint.changed_ranges.changed_line_ranges@12485e9958
-  - lupin-mobile:tool.doc_lint.changed_ranges.in_ranges@dc49804a58
-  - lupin-mobile:tool.doc_lint.changed_ranges.filter_findings@17cdee1728
+  - lupin-mobile:tool.code_health_rules.lupin_root@b37c251435
+  - lupin-mobile:tool.code_health_rules.load@4fb16e7b94
+  - lupin-mobile:tool.lint_dart_docs.main@5d1f46fa9a
+  - lupin-mobile:tool.lint_markdown.main@e95fd5079f
 ---
 # Doc lint package
 
-`tool/doc_lint/` is a vendored copy of lupin's Dart doc-comment and markdown linters. `tool/lint_dart_docs.py` and `tool/lint_markdown.py` are its entry points. Both gates call it: [[pre-commit-gate]] and [[merge-gate]]. Detail pages: [[doc-lint-text-rules]], [[doc-lint-markdown]].
+The Dart doc-comment and markdown rules are Lupin's, loaded from its `code_health` package. `tool/code_health_rules.py` loads them, and `tool/lint_dart_docs.py` and `tool/lint_markdown.py` are the entry points. Both gates call them: [[pre-commit-gate]] and [[merge-gate]]. [[markdown-gate]] uses the markdown rules directly.
 
 ## What it does
-- `dartdoc_lint.doc_comment_lines` finds `///` lines with a small lexer that skips string literals. `doc_blocks` groups them into blocks, and `lint_source` lints one file.
-- `cli.run_linter` gives every linter three modes: `--report`, `--changed` and `--strict`. `build_parser` is the shared parser.
-- `in_scope` says whether a path falls under the documentation standard, and `tracked_files` lists the tracked files with a suffix.
-- `changed_ranges.parse_diff_ranges` and `changed_line_ranges` read the touched lines from git. `filter_findings` keeps only findings on those lines, and `in_ranges` tests one line.
+- `code_health_rules.load` imports `code_health.doc_lint` from Lupin's checkout and points the word list at `$LUPIN_ROOT/src/conf/`.
+- `code_health_rules.lupin_root` reads `LUPIN_ROOT`.
+- `lint_dart_docs.main` and `lint_markdown.main` call Lupin's `cli.run_linter` with that word list, so the linted repo needs no copy of it.
 
 ## Don't
-- Don't edit the vendored modules here first. The source is lupin's linter, and `VENDORED.md` names the sha.
+- Don't copy Lupin's rule modules back into this repo. A rule change is made in Lupin, under `src/cosa/repo/doc_lint/`.
 - Don't pass a directory to `lint_dart_docs.py`. It reads no files from one, so callers pass the file list.
 
 ## Invariants
-- The package uses the standard library only. It needs no lupin checkout and no `LUPIN_ROOT`.
+- `LUPIN_ROOT` must be set, and `$LUPIN_ROOT/src` must be on `PYTHONPATH`. Without either, each entry point prints one line naming what to set and exits 2.
+- Exit 2 is never read as a pass: the merge gate needs the linter's summary line, and the commit hook refuses any non-zero exit.
