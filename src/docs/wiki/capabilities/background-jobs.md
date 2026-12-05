@@ -16,7 +16,7 @@ pins:
   - lupin-mobile:lib.features.background_jobs.domain.background_jobs_bloc.BackgroundJobsState@fcbdf0fefc
   - lupin-mobile:lib.features.background_jobs.domain.background_jobs_bloc.BackgroundJobsBloc@ec47c1da92
   - lupin-mobile:lib.features.background_jobs.presentation.background_jobs_pane.BackgroundJobsPane@f8da90ff97
-  - lupin-mobile:lib.features.background_jobs.presentation.job_tile.JobTile@861554b674
+  - lupin-mobile:lib.features.background_jobs.presentation.job_tile.JobTile@15743bba38
   - lupin-mobile:lib.features.background_jobs.presentation.job_tile.stripColor@ed95a6f06a
 ---
 # Background jobs

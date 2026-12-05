@@ -158,6 +158,18 @@ void main() {
     await reveal( t, link );
     expect( t.widget<InkWell>( link ).onTap, isNotNull );
     expect( byKey( TestKeys.backgroundJobsLinkPrefix, "$linked.${ row[ "id" ] }" ), findsNothing );
+    await close( t );
+  } );
+
+  testWidgets( "a task href the shared opener ignores stays plain text", ( t ) async {
+    const linked = "duplicate-check-lupin";
+    final job = ( summary[ "jobs" ] as List ).cast<Map<String, dynamic>>().firstWhere( ( j ) => j[ "job" ] == linked );
+    final row = ( job[ "rows" ] as List ).cast<Map<String, dynamic>>().first;
+    row[ "href" ] = "/app/tasks/view?row=${ row[ "id" ] }";
+    await open( t );
+    await expand( t, linked );
+    expect( byKey( TestKeys.backgroundJobsLinkPrefix, "$linked.${ row[ "id" ] }" ), findsNothing );
+    expect( find.descendant( of: detailOf( linked ), matching: find.text( row[ "title" ] as String ) ), findsOneWidget );
     expect( find.descendant( of: detailOf( linked ), matching: find.text( row[ "title" ] as String ) ), findsOneWidget );
     await close( t );
   } );

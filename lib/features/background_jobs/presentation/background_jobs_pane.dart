@@ -43,13 +43,17 @@ class _BackgroundJobsPaneState extends State<BackgroundJobsPane>
   final GlobalKey           _focusKey     = GlobalKey();
   String?                   _focusJobKey;
 
-  // Finds the job the alert names in [shot], opens it, and scrolls it into view next frame.
+  // Finds the job the alert names in [shot], or the job holding the named target, opens
+  // it, and scrolls it into view next frame.
   void _applyFocus( BackgroundJobsSnapshot shot ) {
     if ( !_focusPending || shot.jobs.isEmpty ) return;
     _focusPending = false;
-    final matches = shot.jobs.where( widget.focus!.matches );
-    if ( matches.isEmpty ) return;
-    _focusJobKey = matches.first.key;
+    // A target is shown inside its job's tile, so an alert naming one opens that job.
+    final alert = widget.focus!;
+    final hit   = shot.jobs.where( alert.matches ).firstOrNull
+        ?? shot.jobs.where( ( j ) => j.targets.any( alert.matches ) ).firstOrNull;
+    if ( hit == null ) return;
+    _focusJobKey = hit.key;
     _open.add( _focusJobKey! );
     WidgetsBinding.instance.addPostFrameCallback( ( _ ) {
       final target = _focusKey.currentContext;

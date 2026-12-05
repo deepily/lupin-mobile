@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../../../core/di/service_locator.dart';
 import '../../../core/testing/test_keys.dart';
+import '../../docs/data/doc_link.dart';
 import '../../docs/data/doc_repository.dart';
 import '../../docs/presentation/doc_link_tap.dart';
 import '../data/cron_job_models.dart';
@@ -214,11 +215,15 @@ class JobTile extends StatelessWidget {
     );
   }
 
-  // A link line opens its href the way other panes' links do; with no href it is plain text.
+  // A link line opens its href the way other panes' links do. With no href, or one the
+  // shared opener would ignore, it is plain text, so nothing looks tappable that is not.
   Widget _link( BuildContext context, JobLink link, String text ) {
     final theme = Theme.of( context );
     final href  = link.href;
-    if ( href == null ) return Text( text, style: theme.textTheme.bodySmall );
+    final kind  = href == null ? null : classifyDocHref( href );
+    if ( href == null || kind == null || !( kind.isFetchable || kind.kind == DocLinkKind.external ) ) {
+      return Text( text, style: theme.textTheme.bodySmall );
+    }
     return InkWell(
       key   : Key( "${ TestKeys.backgroundJobsLinkPrefix }${ job.key }.${ link.detail }" ),
       onTap : () => openMarkdownHref(

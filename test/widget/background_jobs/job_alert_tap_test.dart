@@ -164,6 +164,18 @@ void main() {
     await settle( t );
   } );
 
+  testWidgets( "an alert naming a target opens the job that holds it, expanded", ( t ) async {
+    // The capture has no targets, so one is added to a captured job, as the fixture README says.
+    final job = ( summary[ "jobs" ] as List ).cast<Map<String, dynamic>>().firstWhere( ( j ) => j[ "job" ] == _job );
+    job[ "targets" ] = [ { ...job, "target": "lupin-mobile", "targets": <Object?>[] } ];
+    await mountFocus( t, await focusBloc( "alert", "Background job ${ job[ "title" ] } (lupin-mobile) is BEHIND: late" ) );
+    await t.tap( find.byKey( const Key( "${ TestKeys.focusBubblePrefix }a1" ) ) );
+    await settle( t );
+    expectOpenedOnJob( t );
+    await t.pumpWidget( const SizedBox() );
+    await settle( t );
+  } );
+
   testWidgets( "an alert naming no known job opens the pane at the top, nothing expanded", ( t ) async {
     await mountFocus( t, await focusBloc( "alert", "Background job No such job is FAILING: gone" ) );
     await t.tap( find.byKey( const Key( "${ TestKeys.focusBubblePrefix }a1" ) ) );
