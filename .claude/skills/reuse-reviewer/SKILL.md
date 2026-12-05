@@ -32,7 +32,7 @@ Ported from lupin's `.claude/skills/reuse-reviewer/SKILL.md`. Advisory: the gati
 
    An error whose name starts with `EXCLUDED_` means the tool may not send that definition (`EXCLUDED_SENSITIVE_CONTENT`: the signature or first doc line holds an address, path or token; `EXCLUDED_PREFIX`: an excluded id prefix). There is no receipt: read the definition and its neighbours yourself and write `excluded` as the receipt token.
 
-   Dart classes come in families (the `*ApiException` classes, the `Holding Area` and `Task List` bloc events). A shortlist holds 10 entries and a class and its constructor each take one. For a family of more than four look-alikes, expect twins to fall off the end: ask once more with the distinguishing clause, or read the siblings in the same file.
+   Dart classes come in families (the `*ApiException` classes, the `Holding Area` and `Task List` bloc events). A shortlist holds 10 entries and a class and its constructor each take one. For a family of more than four look-alikes, expect twins to fall off the end. Ask once more with the distinguishing clause, or read the siblings in the same file.
 
 3. **Read the wiki pages** the shortlist points to (`read_capability`). The page names the capability's canonical entry point and its "don't" rules.
 
