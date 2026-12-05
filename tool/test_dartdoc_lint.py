@@ -45,7 +45,9 @@ def test_rules_and_word_list_come_from_the_lupin_checkout():
     """The rule module is Lupin's, and the word list is read from under LUPIN_ROOT."""
     assert DOC_LINT.__name__ == "code_health.doc_lint"
     assert "never" in DOC_LINT.word_list.default_words()
-    assert not os.path.exists( os.path.join( TOOL, "doc_lint" ) )
+    # A checkout that ran the old copy may keep an ignored __pycache__ there; only source files count.
+    copy = os.path.join( TOOL, "doc_lint" )
+    assert not [ f for _, _, files in os.walk( copy ) for f in files if f.endswith( ".py" ) ]
 
 
 def test_positive_control_names_caps_finding():
