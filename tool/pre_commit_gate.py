@@ -84,8 +84,21 @@ def swept_dirs( root=ROOT ):
         - returns the listed paths in file order, blank and comment lines skipped
     """
     with open( os.path.join( root, GATED_LIST ), encoding="utf-8" ) as f:
-        lines = [ l.strip() for l in f ]
-    return [ l for l in lines if l and not l.startswith( "#" ) ]
+        return list_entries( f.read() )
+
+
+def list_entries( text ):
+    """
+    Parse a list file's text into its directory names, for both the disk and ref readers.
+
+    Requires:
+        - text is the content of a list file: one entry per line, `#` lines are comments
+
+    Ensures:
+        - returns the first word of each non-blank, non-comment line, in file order
+        - a note after the directory (`lib/x  # why`) is dropped, so a line reads the same on disk and at a ref
+    """
+    return [ l.split()[0] for l in ( x.strip() for x in text.splitlines() ) if l and not l.startswith( "#" ) ]
 
 
 def left_out_dirs( root=ROOT ):
@@ -134,7 +147,7 @@ def ref_list( rel, root=ROOT, ref="HEAD" ):
     """
     text = show( root, ref, rel, missing=None )
     if text is None: return None
-    return [ l.split()[0] for l in ( x.strip() for x in text.splitlines() ) if l and not l.startswith( "#" ) ]
+    return list_entries( text )
 
 
 def effective_lists( root=ROOT, ref="HEAD" ):
