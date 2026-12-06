@@ -1,6 +1,25 @@
 # TODO
 
-## Resume here: 2026-12-04 close (Tiffany)
+## Resume here: 2026-12-05 close (Tiffany)
+
+The working branch is `wip-v0.2.3-2026.11.04-tracking-lupin` at `755ad23` plus the close's tracking commit. Owed work is in the store; the only open row is the P0.
+
+- [ ] P0 `e1778814` (mobile on the full code-health stack): Cheech's old-lint removal landed (`0d73551b1`). It waits only on Lupin row `0e41bfde`'s seven green days, which Cheech closes about 7 to 8 Dec; then close the P0.
+- [ ] Rick has APK build 3 at `755ad23` ready to deploy.
+- [ ] Emulator tests: add a test whenever a pane change needs an on-screen check; `src/scripts/run-emulator-tests.sh` in the main checkout, then rebuild the phone APK.
+- [ ] Optional tidy-up from Rachel: `job_tile.dart` `_link` could use `kind.isTappable`.
+
+### Decisions Log — 2026-12-05 (session `37b0ca27`, Tiffany)
+
+- Rick: start the P1 (Background Jobs pane) and the rest of the board (voice).
+- Rick: install an emulator only if it can drive real end-to-end tests, not just screenshots. Then: "Yes, set it up"; added to the kvm group; fleet cap raised by one.
+- Tiffany: the phone keeps getting debug builds, so the debug banner in María's screenshot is expected.
+- Tiffany: the Background Jobs header follows the desktop formula (listed jobs, schedules off). Reporting-off moved to a closing line.
+- Cheech: Clayton's pinned snapshot was kept as evidence until his stack landed (`fd22ab701`), then released.
+- Rick: ask to unpark with an approve link, because the unpark cards were lost (Lupin bug `cfb44e86`).
+- Rick: end of session with a push and a backup (voice).
+
+## Earlier: 2026-12-04 close (Tiffany)
 
 The working branch is `wip-v0.2.3-2026.11.04-tracking-lupin` at `464287f` plus the close's tracking commit. Owed work is in the store.
 

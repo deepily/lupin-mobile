@@ -15,6 +15,27 @@ Most recent entries (2026-10-09 onward) are retained below.
 
 ---
 
+## 2026.12.05 | Session `37b0ca27` (Tiffany): Background Jobs pane, emulator end-to-end tests, doc lint moved to Lupin
+
+Seats spawned: Rachel (review), Rio and John (duplicate checks), Pocholo (doc lint); all reaped with mementos. 12 commits on mobile, pushed at the close on Rick's word.
+
+- **Background Jobs pane replaces Scheduled Jobs** (row `32783f63`, P1; María signed off):
+  - Health, switch and Run now per job (`6a1aee6`).
+  - Tapping a job alert opens the pane on that job, and an alert naming a target opens its parent job (`b7bb573`, `ce5019d`).
+  - Header counts every listed job as the desktop does, with reporting-off as a closing line (`79625de`). A phone-beside-desktop screenshot showed 23 against 32 and caught it.
+  - Duplicate-check folds from Rio (`86941cc`). Full suite at `755ad23`: 3609 passed, 2 skipped.
+- **Emulator end-to-end tests** (row `2883e984`): headless Android 35 device `lupin-35` on the server with KVM.
+  - `integration_test/` plus `flutter drive` against :7999, run by `src/scripts/run-emulator-tests.sh` (`1ecd642`, `9b2dc34`).
+  - First test signs in, opens Background Jobs, expands a job and saves a screenshot.
+  - It builds before it boots, because Gradle and the emulator overflow the 8 GiB session cap together.
+  - It moves the test APK out of the phone-deploy path.
+- **Doc lint**: the vendored copy is retired for Lupin's shared code-health package (`8407ba4`, `755ad23`, row `a60a9a8e`, Pocholo). The marker baseline went from 11712 to 3637.
+- **Other merges**: pre-commit gate shares one list parser (`755fc76`, John); unused `toJson` deleted on three requests (`fb1332a`, Rachel); wiki lint back to zero (`2f84cf4`).
+- **Store**: two duplicate-check rows ruled (13 then 5 functions, 2 folds). Cap reset `323a8d3e` closed on Lupin `d197c9e7d`.
+  - Unpark cards were lost all day, so Rick's two yeses never reached the row. Lupin bug `cfb44e86` was handed to Cheech, and Clayton is on it.
+- **APK**: debug build 3 at `755ad23` (FCM).
+- **Memento sweep** (20 trashed, Tiffany's kept): workers commit detached because the main checkout holds the tracking branch, and the manager cherry-picks. One optional note from a worker: in `TaskListBloc._onField`, `model: before` on failure does nothing.
+
 ## 2026.12.04 | Session `ab0ce2ad` (Tiffany): 17-row board dispatched, standard git hooks, doc-lint gate green
 
 Seats spawned: Rachel, Rio, Clayton, John, Maya; all reaped with mementos. 8 commits on mobile, pushed at the Last Call close (Rick broadcast `78abed3c`).
