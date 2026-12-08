@@ -34,6 +34,16 @@ void main() {
       expect( silence[ 'status' ], 200 );
       expect( ( silence[ 'transcript' ] as String ).isNotEmpty, isTrue );
 
+      // Row f487ad9a: since 1 Dec 2026 an empty transcript is a 422, and the 500 detail is
+      // fixed text that carries no exception.
+      final errors   = contract[ 'error_replies' ] as Map<String, dynamic>;
+      final noSpeech = errors[ 'no_speech' ] as Map<String, dynamic>;
+      final failure  = errors[ 'failure' ] as Map<String, dynamic>;
+      expect( noSpeech[ 'status' ], 422 );
+      expect( noSpeech[ 'detail' ], 'No speech was recognised in the WAV file.' );
+      expect( failure[ 'status' ], 500 );
+      expect( failure[ 'detail' ], 'WAV transcription failed. Please try again.' );
+
       expect( ( contract[ 'prefix_param' ] as Map )[ 'usage' ],
           contains( 'UNSET for chat replies' ) );
       expect( contract[ '_capture' ], isNotNull, reason: 'provenance block present' );

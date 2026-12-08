@@ -2,10 +2,13 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../../core/testing/test_keys.dart';
+import '../../fleet/presentation/pane_visibility_binding.dart';
 import '../data/finished_tasks_models.dart';
 import '../domain/finished_tasks_bloc.dart';
 import '../domain/finished_tasks_event.dart';
 import '../domain/finished_tasks_state.dart';
+import "../../../shared/widgets/error_notice_banner.dart";
+import "../../../shared/widgets/error_retry_view.dart";
 
 /// The Finished Tasks pane: what just got done, by whom, and why it closed.
 ///
@@ -22,34 +25,17 @@ class FinishedTasksScreen extends StatefulWidget {
   State<FinishedTasksScreen> createState() => _FinishedTasksScreenState();
 }
 
-class _FinishedTasksScreenState extends State<FinishedTasksScreen> {
-  /// The bloc, held rather than looked up in `dispose()`.
-  ///
-  /// By the time `dispose` runs, the element is being torn down and `context.read` can
-  /// throw, which would skip the rest of dispose.
-  /// The timer would then outlive the pane, polling a screen nobody is looking at.
-  late final FinishedTasksBloc _bloc;
-
+class _FinishedTasksScreenState extends State<FinishedTasksScreen>
+    with PaneVisibilityBinding<FinishedTasksScreen, FinishedTasksBloc> {
+  // `onPaneVisible()`, called by the binding on the first frame, is the first load, and
+  // no second trigger sits beside it. The mixin refreshes immediately when a pane
+  // appears, so a `FinishedTasksRequested` here as well would issue two window fetches,
+  // six HTTP calls, and `finished_tasks_first_load_test.dart` asserts exactly one.
+  // `FinishedTasksInitial` renders the spinner until the answer lands, and a failed first
+  // load paints the error view, because the poll path stays silent only once there are
+  // rows to keep. See `FinishedTasksBloc._onPolled`.
   @override
-  void initState() {
-    super.initState();
-    _bloc = context.read<FinishedTasksBloc>()..startPolling();
-    // `onPaneVisible()` is the first load, and no second trigger sits beside it.
-    // The mixin refreshes immediately when a pane appears, so a `FinishedTasksRequested`
-    // here as well would issue two window fetches, six HTTP calls, and
-    // `finished_tasks_first_load_test.dart` asserts exactly one.
-    // The pane still asks for its own data on mount: `FinishedTasksInitial` renders the
-    // spinner until the answer lands, and a failed first load paints the error view,
-    // because the poll path stays silent only once there are rows to keep.
-    // See `FinishedTasksBloc._onPolled`.
-    _bloc.onPaneVisible();
-  }
-
-  @override
-  void dispose() {
-    _bloc.onPaneHidden();
-    super.dispose();
-  }
+  void startPaneBloc( FinishedTasksBloc bloc ) => bloc.startPolling();
 
   @override
   Widget build( BuildContext context ) {
@@ -76,7 +62,8 @@ class _FinishedTasksScreenState extends State<FinishedTasksScreen> {
             return const Center( child: CircularProgressIndicator() );
           }
           if ( state is FinishedTasksError ) {
-            return _ErrorView(
+            return ErrorRetryView(
+              key     : const Key( TestKeys.finishedErrorView ),
               message : state.message,
               onRetry : () => context
                   .read<FinishedTasksBloc>()
@@ -196,15 +183,12 @@ class _PartialBanner extends StatelessWidget {
     final missing = ( result.failures as Map ).keys
         .map( ( s ) => kFinishedStatusFaces[ s ]?.label ?? s )
         .join( ", " );
-    return Container(
-      key     : const Key( TestKeys.finishedPartialBanner ),
-      width   : double.infinity,
-      color   : Theme.of( context ).colorScheme.errorContainer,
-      padding : const EdgeInsets.symmetric( horizontal: 12, vertical: 8 ),
-      child   : Text(
-        "Could not load $missing — those rows are missing from this list, not absent.",
-        style: TextStyle( color: Theme.of( context ).colorScheme.onErrorContainer ),
-      ),
+    return ErrorNoticeBanner(
+      key             : const Key( TestKeys.finishedPartialBanner ),
+      width           : double.infinity,
+      padding         : const EdgeInsets.symmetric( horizontal: 12, vertical: 8 ),
+      onContainerText : true,
+      message         : "Could not load $missing — those rows are missing from this list, not absent.",
     );
   }
 }
@@ -350,31 +334,6 @@ class FinishedTaskRow extends StatelessWidget {
                 overflow : TextOverflow.ellipsis,
               ),
             ),
-          ],
-        ),
-      ),
-    );
-  }
-}
-
-/// The full-pane error with a Retry button.
-class _ErrorView extends StatelessWidget {
-  final String        message;
-  final VoidCallback  onRetry;
-  const _ErrorView( { required this.message, required this.onRetry } );
-
-  @override
-  Widget build( BuildContext context ) {
-    return Center(
-      key: const Key( TestKeys.finishedErrorView ),
-      child: Padding(
-        padding: const EdgeInsets.all( 24 ),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Text( message, textAlign: TextAlign.center ),
-            const SizedBox( height: 12 ),
-            FilledButton( onPressed: onRetry, child: const Text( "Retry" ) ),
           ],
         ),
       ),

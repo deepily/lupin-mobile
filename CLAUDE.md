@@ -85,6 +85,13 @@ src/scripts/build-apk-on-server.sh         # push wake-ups (FCM) are compiled IN
 # From the laptop: build on the server over ssh, then install to the phone (row f681440d)
 src/scripts/deploy-apk-to-device.sh --build
 
+# Emulator end-to-end tests (row 2883e984): integration_test/*_emulator_test.dart on the
+#   headless virtual device lupin-35 (Android 35, KVM), against the dev server on :7999 with the
+#   LUPIN_TEST_INTERACTIVE_MOCK_JOBS_* account. Main checkout only. It builds before it boots,
+#   because Gradle and the emulator do not fit together in a session's 8 GiB.
+#   Screenshots land in build/emulator-screenshots/.
+src/scripts/run-emulator-tests.sh [integration_test/<name>_emulator_test.dart]
+
 # Manager's merge gate (analyzer vs base, docs gate, ignores, coverage, tool tests, strict doc lint over all of lib/, full suite, AC-G2).
 #   Run in the real checkout whose HEAD ends the range, with a clean tree and no untracked files.
 #   Verdicts: PASS, PASS-WITH-WARNING (exit 0; read the warning line), FAIL, QUICK (--skip-suite), CANNOT RUN.

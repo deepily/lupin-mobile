@@ -1,6 +1,7 @@
 import 'package:dio/dio.dart';
 import 'package:equatable/equatable.dart';
 
+import '../data/task_verbs.dart';
 import '../data/task_write_repository.dart';
 
 /// One write the operator made that never reached the server.
@@ -37,6 +38,21 @@ class UnsentWrite extends Equatable {
     this.priority,
     this.ownerPersona,
   } );
+
+  /// The record of a status transition, labelled with the verb's own label.
+  factory UnsentWrite.forVerb( String taskId, TaskVerb verb ) => UnsentWrite(
+    taskId : taskId,
+    label  : verbLabel( verb.name ),
+    verb   : verb,
+  );
+
+  /// The record of a field edit, labelled 'Priority' when it sets one, else 'Owner'.
+  factory UnsentWrite.forField( String taskId, { String? priority, String? ownerPersona } ) => UnsentWrite(
+    taskId       : taskId,
+    label        : priority != null ? 'Priority' : 'Owner',
+    priority     : priority,
+    ownerPersona : ownerPersona,
+  );
 
   @override
   List<Object?> get props => [ taskId, label, verb?.name, priority, ownerPersona ];
@@ -148,3 +164,48 @@ Future<RetryOutcome> retryUnsentWrites(
 
   return RetryOutcome( remaining: remaining, refusals: refusals );
 }
+
+/// Sends one remembered write back through the door it came from.
+///
+/// The door follows what the write changes, as for a fresh write.
+/// A PATCH carrying a status is refused with a 422, and so is a transition carrying a priority.
+///
+/// Requires:
+///   - write is a record this pane made
+///
+/// Ensures:
+///   - a write with a verb goes through `transition`, any other through `patchFields`
+///   - throws as [TaskWriteRepository] does
+Future<void> resendUnsentWrite( TaskWriteRepository writes, UnsentWrite write ) {
+  final verb = write.verb;
+  if ( verb != null ) {
+    return writes.transition( id: write.taskId, verb: verb );
+  }
+  return writes.patchFields(
+    id           : write.taskId,
+    priority     : write.priority,
+    ownerPersona : write.ownerPersona,
+  );
+}
+
+/// Returns a copy of [unsent] with [write] recorded under its task id.
+///
+/// A second write on the same row replaces the first.
+Map<String, UnsentWrite> withUnsentWrite( Map<String, UnsentWrite> unsent, UnsentWrite write ) =>
+    <String, UnsentWrite>{ ...unsent, write.taskId : write };
+
+/// Returns [unsent] with [write] added when [error] is a transport failure.
+///
+/// Any other error returns [unsent] itself. A refusal from the server has its own words and would never clear, so it is not kept.
+Map<String, UnsentWrite> withUnsentWriteIfTransport(
+  Map<String, UnsentWrite> unsent,
+  Object                   error,
+  UnsentWrite              write,
+) => isTransportFailure( error ) ? withUnsentWrite( unsent, write ) : unsent;
+
+/// Returns a copy of [unsent] without any write recorded for [taskId].
+Map<String, UnsentWrite> withoutUnsentWrite( Map<String, UnsentWrite> unsent, String taskId ) =>
+    <String, UnsentWrite>{ ...unsent }..remove( taskId );
+
+/// What the operator did to [taskId] that has not landed, or null.
+String? unsentLabelOf( Map<String, UnsentWrite> unsent, String taskId ) => unsent[ taskId ]?.label;

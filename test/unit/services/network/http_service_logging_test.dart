@@ -3,7 +3,6 @@
 
 import 'dart:async';
 import 'dart:convert';
-import 'dart:io';
 
 import 'package:dio/dio.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -39,7 +38,7 @@ void main() {
 
     final adapter = StubAdapter( {
       for ( final key in [
-        "GET /api/get-session-id", "POST /api/get-speech", "POST /api/upload-and-transcribe-mp3",
+        "GET /api/get-session-id",
         "GET /health", "GET /x", "POST /x", "PUT /x", "DELETE /x",
       ] )
         key: ( _ ) => throw Exception( "backend said Authorization: Bearer $_jwt" ),
@@ -55,10 +54,6 @@ void main() {
 
   final failures = <String, ( String, Future<Object?> Function( HttpService ), Matcher )>{
     "Session ID request failed"      : ( "/api/get-session-id", ( s ) => s.getSessionId(), isA<DioException>() ),
-    "ElevenLabs TTS request failed"  : ( "/api/get-speech-elevenlabs", ( s ) => s.requestElevenLabsTTS( sessionId: "s", text: "t" ), isA<DioException>() ),
-    "OpenAI TTS request failed"      : ( "/api/get-speech", ( s ) => s.requestOpenAITTS( sessionId: "s", text: "t" ), isA<DioException>() ),
-    // ignore: deprecated_member_use_from_same_package - the deprecated method still logs its failure
-    "Audio upload failed"            : ( "/api/upload-and-transcribe-mp3", ( s ) => s.uploadAndTranscribe( filePath: "/nonexistent/a.wav", sessionId: "s" ), isA<FileSystemException>() ),
     "GET request failed"             : ( "/x", ( s ) => s.get<dynamic>( "/x" ), isA<DioException>() ),
     "POST request failed"            : ( "/x", ( s ) => s.post<dynamic>( "/x" ), isA<DioException>() ),
     "PUT request failed"             : ( "/x", ( s ) => s.put<dynamic>( "/x" ), isA<DioException>() ),
@@ -92,16 +87,5 @@ void main() {
     final entry = capture.entries.singleWhere( ( e ) => e.tag == "HTTP" && e.level == LogLevel.error );
     expect( entry.context!.metadata![ "path" ], "/x" );
     expect( jsonEncode( entry.context!.toJson() ), isNot( contains( "query-secret" ) ) );
-  } );
-
-  test( "Health check failed: error entry, tag HTTP, returns false, no token", () async {
-    final ok = await quiet( () => service.checkHealth() );
-
-    expect( ok, isFalse );
-    final entry = capture.entries.singleWhere( ( e ) => e.tag == "HTTP" && e.level == LogLevel.error );
-    expect( entry.message, "Health check failed" );
-    expect( entry.context!.metadata![ "path" ], "/health" );
-    expect( entry.stackTrace, isNotNull );
-    expect( jsonEncode( entry.toJson() ), isNot( contains( _jwt ) ) );
   } );
 }

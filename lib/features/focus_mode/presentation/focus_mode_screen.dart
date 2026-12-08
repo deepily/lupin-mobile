@@ -19,13 +19,13 @@ import '../../broadcast/domain/broadcast_bloc.dart';
 import '../../broadcast/presentation/broadcast_pane.dart';
 import '../../claude_code/domain/claude_code_bloc.dart';
 import '../../claude_code/presentation/session_list_screen.dart';
-import '../../decision_proxy/presentation/trust_dashboard_screen.dart';
 import '../../finished_tasks/domain/finished_tasks_bloc.dart';
 import '../../finished_tasks/presentation/finished_tasks_screen.dart';
 import '../../fleet/presentation/pane_host_screen.dart';
 import '../../fleet_status/presentation/fleet_status_screen.dart';
 import '../../holding_area/domain/holding_area_bloc.dart';
 import '../../holding_area/presentation/holding_area_pane.dart';
+import '../../background_jobs/presentation/background_jobs_route.dart';
 import '../../task_list/domain/task_list_bloc.dart';
 import '../../task_list/presentation/task_list_pane.dart';
 import '../../docs/data/doc_repository.dart';
@@ -56,8 +56,7 @@ import 'voice_reply_field.dart';
 /// The Home grid's destinations, in the grid's own top-to-bottom order.
 ///
 /// The Focus view is not in this list: the drawer gives it a fixed entry of its own under
-/// Quick Ask. Notifications, Job Queue and Trust Dashboard are left out of the surfaces
-/// drawer.
+/// Quick Ask. Notifications and Job Queue are left out of the surfaces drawer.
 ///
 /// The route wiring mirrors `home_screen.dart` bloc for bloc.
 /// The four polling panes build their bloc inside the route, because an app-root bloc would
@@ -104,6 +103,7 @@ List<FocusDrawerSurface> focusDrawerSurfaces( BuildContext context ) {
       pane        : const HoldingAreaPane(),
       blocFactory : ( _ ) => ServiceLocator.buildHoldingAreaBloc(),
     ) ),
+    FocusDrawerSurface( Icons.schedule_outlined, 'Background Jobs', ( _ ) => backgroundJobsScreen() ),
     FocusDrawerSurface( Icons.podcasts, 'Podcasts', ( _ ) => PodcastListScreen(
       catalog: ServiceLocator.get<PodcastCatalog>(),
     ) ),
@@ -128,15 +128,11 @@ Future<List<MutableSender>> Function()? muteRosterLoader( BuildContext context )
 
 /// The server push-pause client, or null when none is registered (hides the section).
 PushPauseRepository? pushPauseRepository() =>
-    ServiceLocator.isRegistered<PushPauseRepository>()
-        ? ServiceLocator.get<PushPauseRepository>()
-        : null;
+    ServiceLocator.maybeGet<PushPauseRepository>();
 
 /// The stop poke client, or null when none is registered (hides the section).
 HeartbeatPokeRepository? heartbeatPokeRepository() =>
-    ServiceLocator.isRegistered<HeartbeatPokeRepository>()
-        ? ServiceLocator.get<HeartbeatPokeRepository>()
-        : null;
+    ServiceLocator.maybeGet<HeartbeatPokeRepository>();
 
 /// The drawer's settings block, listed after the Home-grid surfaces under their own divider.
 ///
@@ -148,9 +144,7 @@ List<FocusDrawerSurface> focusDrawerTools( BuildContext context ) {
     FocusDrawerSurface( Icons.notifications_outlined, 'Notifications', ( _ ) =>
       NotificationManagementScreen(
         prefs       : ServiceLocator.get<NotificationPreferences>(),
-        stopList    : ServiceLocator.isRegistered<NotificationStopList>()
-            ? ServiceLocator.get<NotificationStopList>()
-            : null,
+        stopList    : ServiceLocator.maybeGet<NotificationStopList>(),
         loadSenders : muteRosterLoader( context ),
         pushPause   : pushPauseRepository(),
         heartbeatPoke : heartbeatPokeRepository(),
@@ -169,9 +163,9 @@ List<FocusDrawerSurface> focusDrawerTools( BuildContext context ) {
 /// Whether the Focus drawer runs the surfaces experiment by default.
 ///
 /// It is true. With it true the drawer lists the Home grid's destinations top to bottom.
-/// Inbox, Queue Dashboard and Trust Dashboard are left out, hidden and not deleted.
+/// Inbox and Queue Dashboard are left out, hidden and not deleted.
 ///
-/// It is a default, not a `const bool` flag like `_kShowTrustDashboard` in `home_screen.dart`.
+/// It is a default, not a `const bool` flag like `_kShowNotificationsInbox` in `home_screen.dart`.
 /// A const cannot be flipped from a test.
 /// [FocusModeScreen.surfacesExperiment] is the one switch that overrides it.
 /// `_legacyDrawer` still compiles and is still exercised when the switch is false.
@@ -303,9 +297,7 @@ class _FocusModeScreenState extends State<FocusModeScreen> {
             child: DocSplitHost(
               key       : _splitKey,
               repository: () => ServiceLocator.instance<DocRepository>(),
-              prefs     : ServiceLocator.isRegistered<NotificationPreferences>()
-                  ? ServiceLocator.get<NotificationPreferences>()
-                  : null,
+              prefs     : ServiceLocator.maybeGet<NotificationPreferences>(),
               child: Row(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
@@ -446,8 +438,8 @@ class _FocusModeScreenState extends State<FocusModeScreen> {
   /// [kShowHomeGridInSurfacesDrawer].
   /// Every Home-grid destination follows top to bottom, then Settings and the stop-list,
   /// then Log out.
-  /// Inbox, Queue Dashboard and Trust Dashboard are absent here and present in
-  /// [_legacyDrawer], hidden behind the switch and not deleted.
+  /// Inbox and Queue Dashboard are absent here and present in [_legacyDrawer],
+  /// hidden behind the switch and not deleted.
   Drawer _surfacesDrawer( BuildContext context ) {
     return Drawer(
       child: _withBuildFooter( ListView(
@@ -571,18 +563,11 @@ class _FocusModeScreenState extends State<FocusModeScreen> {
             onTap   : () => push( const QueueDashboardScreen() ),
           ),
           ListTile(
-            leading : const Icon( Icons.verified_user ),
-            title   : const Text( 'Trust Dashboard' ),
-            onTap   : () => push( TrustDashboardScreen( userEmail: email ) ),
-          ),
-          ListTile(
             leading : const Icon( Icons.notifications_outlined ),
             title   : const Text( 'Notifications' ),
             onTap   : () => push( NotificationManagementScreen(
               prefs       : ServiceLocator.get<NotificationPreferences>(),
-              stopList    : ServiceLocator.isRegistered<NotificationStopList>()
-                  ? ServiceLocator.get<NotificationStopList>()
-                  : null,
+              stopList    : ServiceLocator.maybeGet<NotificationStopList>(),
               loadSenders : muteRosterLoader( context ),
               pushPause   : pushPauseRepository(),
               heartbeatPoke : heartbeatPokeRepository(),

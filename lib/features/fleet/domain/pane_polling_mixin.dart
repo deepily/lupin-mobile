@@ -11,8 +11,8 @@ import 'pane_visibility_mixin.dart';
 /// This is the timer half. The visibility machine (flags, lifecycle subscription, the
 /// single in-flight request slot and its teardown) is in [PaneVisibilityMixin], which the
 /// Live Console uses without a timer. What is left here is the periodic timer, the
-/// metered interval and [pollOnce]. Order matters: declare it last, so [close] stops the
-/// timer and then reaches the visibility teardown through `super.close()`.
+/// metered interval and [pollOnce]. Order matters: declare it after [PaneVisibilityMixin],
+/// so [close] stops the timer and then reaches the visibility teardown through `super.close()`.
 ///
 /// ```dart
 /// class XBloc extends Bloc<E, S> with PaneVisibilityMixin<E, S>, PanePollingMixin<E, S>
@@ -94,7 +94,7 @@ mixin PanePollingMixin<E, S> on PaneVisibilityMixin<E, S> {
     _timer = null;
     // Cancelling the timer does not cancel an outstanding HTTP request; the response would
     // still arrive and wake a backgrounded app. `PaneVisibilityMixin.close()` cancels the
-    // request, and `super.close()` reaches it because this mixin is the most-derived.
+    // request, and `super.close()` reaches it because this mixin is declared after that one.
     return super.close();
   }
 }

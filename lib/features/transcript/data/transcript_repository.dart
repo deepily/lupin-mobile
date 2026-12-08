@@ -1,5 +1,6 @@
 import 'package:dio/dio.dart';
 
+import '../../../core/utils/json_fields.dart';
 import 'transcript_models.dart';
 
 /// The four REST reads the Live Console needs, over one endpoint.
@@ -144,10 +145,8 @@ class TranscriptRepository {
   }
 
   static String? _detailFrom( Object? body ) {
-    if ( body is Map ) {
-      final detail = body[ "detail" ];
-      if ( detail is String && detail.isNotEmpty ) return detail;
-    }
+    final detail = fastApiDetail( body );
+    if ( detail is String && detail.isNotEmpty ) return detail;
     return null;
   }
 }

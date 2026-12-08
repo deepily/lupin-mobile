@@ -1,6 +1,6 @@
 ---
 capability: mobile-auth
-pin_algorithm: py3.13.xebd695/dart-analyzer-parseString/7.7.1
+pin_algorithm: py3.13.xd4331a/dart-analyzer-parseString/7.7.1
 pins:
   - lupin-mobile:lib.features.auth.domain.auth_bloc.AuthBloc@c314acc263
   - lupin-mobile:lib.features.auth.domain.auth_event.AuthEvent@eea7c6f5c7
@@ -14,20 +14,20 @@ pins:
   - lupin-mobile:lib.services.auth.auth_repository.AuthTokens@f6bf68fafa
   - lupin-mobile:lib.services.auth.auth_repository.AuthUser@ce21825053
   - lupin-mobile:lib.services.auth.auth_repository.AuthException@ae767b5f91
-  - lupin-mobile:lib.services.auth.auth_repository.AuthRepository@e0de6ac91c
+  - lupin-mobile:lib.services.auth.auth_repository.AuthRepository@3803c81d72
   - lupin-mobile:lib.services.auth.auth_token_provider.setAccessToken@779b5d3bb3
   - lupin-mobile:lib.services.auth.auth_token_provider.clearAccessToken@d9768429a6
   - lupin-mobile:lib.services.auth.session_persistence.SessionPersistence@70f73f9afa
   - lupin-mobile:lib.shared.models.user.User@ca46c0fa11
+  - lupin-mobile:lib.services.auth.auth_repository.refreshRacingOtherWriter@197be73b96
 ---
 # Mobile auth
 
 `AuthBloc` runs login, logout, biometric unlock, session checks and server switching over `AuthRepository`. `AuthGate` shows the login screen, the biometric prompt or the app from the bloc's state. See [[biometric-and-credential-store]], [[server-context]] and [[http-client]]. The bloc's events and quiet states are on [[mobile-auth-events-and-states]].
 
 ## What it does
-- `AuthRepository` is the only client of `/auth/login`, `/auth/refresh`, `/auth/logout` and `/auth/me`. It returns `AuthTokens` and `AuthUser`, and throws `AuthException` with the HTTP status.
-- The access token lives in memory. `setAccessToken`, `clearAccessToken` and `readAccessToken` are top-level functions, so transport code needs no import of the auth feature.
-- The refresh token, last email and WebSocket session id are kept per server context. `SessionPersistence` fronts the session id.
+- `AuthRepository` is the only client of `/auth/login`, `/auth/refresh`, `/auth/logout` and `/auth/me`. It returns `AuthTokens` and `AuthUser`, and throws `AuthException` with the HTTP status. `refreshRacingOtherWriter` refreshes for both the interceptor and the push wake-up. On a 401 it retries once, only when the stored refresh token changed, which means the other writer rotated it first.
+- The access token lives in memory. `setAccessToken`, `clearAccessToken` and `readAccessToken` are top-level functions, so transport code needs no import of the auth feature. The refresh token, last email and WebSocket session id are kept per server context. `SessionPersistence` fronts the session id.
 - `AuthStarted` picks the first state. A stored refresh token plus a biometric gives `AuthBiometricRequired`. Anything else gives `AuthUnauthenticated`.
 - Login stores both tokens and the email, calls `/auth/me`, and emits `AuthAuthenticated( userId, email, accessToken )`.
 - Logout runs the `onBeforeSignOut` hook first, then the server logout with the refresh token, then clears local state. Neither failure stops the sign-out.

@@ -5,6 +5,7 @@ import 'package:lupin_mobile/features/task_list/data/task_list_repository.dart';
 import 'package:lupin_mobile/features/task_list/domain/task_list_bloc.dart';
 
 import '../_helpers/stub_dio.dart';
+import '../_helpers/drain_event_loop.dart';
 
 void main() {
   late StubAdapter adapter;
@@ -36,7 +37,7 @@ void main() {
       };
 
       bloc.add(const TaskListRefreshRequested());
-      await Future<void>.delayed(const Duration(milliseconds: 50));
+      await drainEventLoop();
 
       expect(bloc.state.error, isNull,
           reason: "leaving a pane must not look like the server falling over");
@@ -48,7 +49,7 @@ void main() {
           (_) => jsonBody({"detail": "boom"}, status: 500);
 
       bloc.add(const TaskListRefreshRequested());
-      await Future<void>.delayed(const Duration(milliseconds: 50));
+      await drainEventLoop();
 
       expect(bloc.state.error, isNotNull,
           reason: "swallowing cancellations must not swallow genuine failures too");
@@ -85,7 +86,7 @@ void main() {
       bloc.add(const TaskListGroupToggled("sam"));
       await Future<void>.delayed(Duration.zero);
       bloc.add(const TaskListRefreshRequested());
-      await Future<void>.delayed(const Duration(milliseconds: 50));
+      await drainEventLoop();
 
       expect(bloc.state.collapsed, contains("sam"));
     });
@@ -97,7 +98,7 @@ void main() {
           (_) => jsonBodyFromFixtureLike(hasMore: true, total: 16);
 
       bloc.add(const TaskListRefreshRequested());
-      await Future<void>.delayed(const Duration(milliseconds: 50));
+      await drainEventLoop();
 
       expect(bloc.state.incomplete, isTrue);
       expect(bloc.state.total, 16);
@@ -108,13 +109,14 @@ void main() {
           (_) => jsonBodyFromFixtureLike(hasMore: false, total: 0);
 
       bloc.add(const TaskListRefreshRequested());
-      await Future<void>.delayed(const Duration(milliseconds: 50));
+      await drainEventLoop();
 
       expect(bloc.state.incomplete, isFalse);
     });
   });
 
   _writeDoorTests(() => adapter, () => bloc);
+  _unsentClearTests(() => adapter, () => bloc);
 }
 
 void _writeDoorTests(
@@ -133,7 +135,7 @@ void _writeDoorTests(
           (_) => jsonBodyFromFixtureLike(hasMore: false, total: 0);
 
       blocOf().add(TaskListVerbPressed(taskId: "t1", verb: TaskVerb.approve()));
-      await Future<void>.delayed(const Duration(milliseconds: 60));
+      await drainEventLoop();
 
       expect(seen, ["queued"], reason: "approve is a STATUS change, not a field edit");
     });
@@ -148,7 +150,7 @@ void _writeDoorTests(
           (_) => jsonBodyFromFixtureLike(hasMore: false, total: 0);
 
       blocOf().add(const TaskListFieldChanged(taskId: "t1", priority: "P0"));
-      await Future<void>.delayed(const Duration(milliseconds: 60));
+      await drainEventLoop();
 
       expect(seen.single["priority"], "P0");
       expect(seen.single.containsKey("status"), isFalse);
@@ -170,11 +172,11 @@ void _writeDoorTests(
       );
 
       blocOf().add(const TaskListRefreshRequested());
-      await Future<void>.delayed(const Duration(milliseconds: 60));
+      await drainEventLoop();
       expect(blocOf().state.model!.groups.single.tasks.length, 1);
 
       blocOf().add(TaskListVerbPressed(taskId: "t1", verb: TaskVerb.approve()));
-      await Future<void>.delayed(const Duration(milliseconds: 60));
+      await drainEventLoop();
 
       expect(blocOf().state.model!.groups.single.tasks.length, 1,
           reason: "the row must come BACK — a 202 did not approve it");
@@ -194,12 +196,82 @@ void _writeDoorTests(
           (_) => jsonBody({"detail": "nope"}, status: 500);
 
       blocOf().add(const TaskListRefreshRequested());
-      await Future<void>.delayed(const Duration(milliseconds: 60));
+      await drainEventLoop();
       blocOf().add(TaskListVerbPressed(taskId: "t1", verb: TaskVerb.approve()));
-      await Future<void>.delayed(const Duration(milliseconds: 60));
+      await drainEventLoop();
 
       expect(blocOf().state.model!.groups.single.tasks.length, 1);
       expect(blocOf().state.error, isNotNull);
+    });
+  });
+
+}
+
+void _unsentClearTests(
+  StubAdapter Function() adapterOf,
+  TaskListBloc Function() blocOf,
+) {
+  group("a write that lands clears the row's unsent mark (row 2fb22081)", () {
+    // Fail on transport, press again with the link back, it lands. Without the clear,
+    // the mark stays and the next restored connection resends the old write, which the
+    // server refuses or which overwrites a newer field.
+    const id = "t-1";
+    const transitionPath = "/api/tasks/t-1/transition";
+    const patchPath = "/api/tasks/t-1";
+
+    late bool linkDown;
+    late int writes;
+
+    ResponseBody answer(RequestOptions o) {
+      writes++;
+      if (linkDown) {
+        throw DioException.connectionError(
+            requestOptions: o, reason: "link down");
+      }
+      return jsonBody({"ok": true});
+    }
+
+    setUp(() {
+      linkDown = true;
+      writes   = 0;
+      adapterOf().handlers["GET ${TaskListRepository.path}"] =
+          (_) => jsonBodyFromFixtureLike(hasMore: false, total: 0);
+      adapterOf().handlers["POST $transitionPath"] = answer;
+      adapterOf().handlers["PATCH $patchPath"]     = answer;
+    });
+
+    test("a verb: fail, then succeed, then restore sends nothing", () async {
+      blocOf().add(TaskListVerbPressed(taskId: id, verb: TaskVerb.approve()));
+      await drainEventLoop();
+      expect(blocOf().state.unsent, contains(id), reason: "the transport failure is kept");
+
+      linkDown = false;
+      blocOf().add(TaskListVerbPressed(taskId: id, verb: TaskVerb.approve()));
+      await drainEventLoop();
+      expect(blocOf().state.unsent, isNot(contains(id)),
+          reason: "the write landed, so nothing on this row is unsent");
+
+      final before = writes;
+      blocOf().add(const TaskListUnsentRetryRequested());
+      await drainEventLoop();
+      expect(writes, before, reason: "a restored link must not resend the old write");
+    });
+
+    test("a field: fail, then succeed, then restore sends nothing", () async {
+      blocOf().add(const TaskListFieldChanged(taskId: id, priority: "P1"));
+      await drainEventLoop();
+      expect(blocOf().state.unsent, contains(id), reason: "the transport failure is kept");
+
+      linkDown = false;
+      blocOf().add(const TaskListFieldChanged(taskId: id, priority: "P1"));
+      await drainEventLoop();
+      expect(blocOf().state.unsent, isNot(contains(id)),
+          reason: "the write landed, so nothing on this row is unsent");
+
+      final before = writes;
+      blocOf().add(const TaskListUnsentRetryRequested());
+      await drainEventLoop();
+      expect(writes, before, reason: "a restored link must not resend the old write");
     });
   });
 }

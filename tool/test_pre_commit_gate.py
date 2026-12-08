@@ -30,6 +30,15 @@ class PreCommitGateTest( unittest.TestCase ):
         self.assertEqual( gate.swept_dirs( root ), [ "lib/features/auth" ] )
         self.assertEqual( gate.left_out_dirs( root ), { "lib/core": 374 } )
 
+    def test_gated_line_with_a_note_reads_the_same_on_disk_and_at_head( self ):
+        root = make_repo( { "tool/data/gated_dirs.txt": "# header\nlib/features/auth  # gated since row 1234abcd\nlib/core\n" } )
+        subprocess.run( [ "git", "add", "-A" ], cwd=root, check=True )
+        subprocess.run( [ "git", "-c", "user.name=t", "-c", "user.email=t@t", "commit", "-qm", "base" ], cwd=root, check=True )
+        on_disk = gate.swept_dirs( root )
+        at_head = gate.ref_list( gate.GATED_LIST, root, "HEAD" )
+        self.assertEqual( on_disk, [ "lib/features/auth", "lib/core" ] )
+        self.assertEqual( on_disk, at_head )
+
     def test_every_swept_dir_in_this_repo_is_gated( self ):
         self.assertEqual( set( gate.all_swept_dirs() ) - set( gate.swept_dirs() ), set() )
         self.assertEqual( gate.left_out_dirs(), {} )

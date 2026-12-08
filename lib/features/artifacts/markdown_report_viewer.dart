@@ -1,9 +1,9 @@
-import 'dart:io';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_markdown_plus/flutter_markdown_plus.dart';
-import 'package:path_provider/path_provider.dart';
-import 'package:share_plus/share_plus.dart';
+
+import '../../services/artifacts/io_file_service.dart';
+import '../../shared/widgets/error_snack_bar.dart';
 
 /// Shows a markdown report with a share action.
 class MarkdownReportViewer extends StatelessWidget {
@@ -21,16 +21,9 @@ class MarkdownReportViewer extends StatelessWidget {
 
   Future<void> _share( BuildContext context ) async {
     try {
-      final cacheDir = await getTemporaryDirectory();
-      final file     = File( '${cacheDir.path}/$jobId-report.md' );
-      await file.writeAsString( markdownText );
-      await Share.shareXFiles( [ XFile( file.path ) ] );
+      await IoFileService.shareText( markdownText, '$jobId-report.md' );
     } catch ( e ) {
-      if ( context.mounted ) {
-        ScaffoldMessenger.of( context ).showSnackBar(
-          SnackBar( content: Text( 'Share failed: $e' ), backgroundColor: Colors.red ),
-        );
-      }
+      if ( context.mounted ) showErrorSnackBar( context, 'Share failed: $e' );
     }
   }
 

@@ -1,12 +1,12 @@
 ---
 capability: broadcast-pane
-pin_algorithm: py3.13.xebd695/dart-analyzer-parseString/7.7.1
+pin_algorithm: py3.13.xd4331a/dart-analyzer-parseString/7.7.1
 pins:
   - lupin-mobile:lib.features.broadcast.data.broadcast_repository.BroadcastRepository@b9eae2854e
   - lupin-mobile:lib.features.broadcast.data.broadcast_repository.BroadcastException@8cf3a599b1
   - lupin-mobile:lib.features.broadcast.data.broadcast_repository.BroadcastRateLimited@a7c4715009
   - lupin-mobile:lib.features.broadcast.domain.broadcast_bloc.BroadcastBloc@611ce7185c
-  - lupin-mobile:lib.features.broadcast.data.broadcast_models.BroadcastAck@e3d5ba4247
+  - lupin-mobile:lib.features.broadcast.data.broadcast_models.BroadcastAck@0ffcc37ba1
   - lupin-mobile:lib.features.broadcast.data.broadcast_models.AckAggregate@63626b654a
   - lupin-mobile:lib.features.broadcast.data.broadcast_models.AckConfidence@a175f04209
   - lupin-mobile:lib.features.broadcast.data.broadcast_models.AckOutcome@2c99a15f58

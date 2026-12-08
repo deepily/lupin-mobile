@@ -9,6 +9,7 @@ import 'package:mocktail/mocktail.dart';
 import 'package:get_it/get_it.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import 'package:lupin_mobile/features/background_jobs/domain/background_jobs_bloc.dart';
 import 'package:lupin_mobile/core/build_info.dart';
 import 'package:lupin_mobile/core/testing/test_keys.dart';
 import 'package:lupin_mobile/features/agentic/domain/agentic_submission_bloc.dart';
@@ -703,7 +704,7 @@ void main() {
     /// The row's stated sequence, item 2, verbatim.
     const surfaceOrder = <String>[
       'Agentic Jobs', 'Claude Code', 'Broadcast', 'Fleet Status',
-      'Finished Tasks', 'Task List', 'Holding Area', 'Podcasts',
+      'Finished Tasks', 'Task List', 'Holding Area', 'Background Jobs', 'Podcasts',
     ];
 
     testWidgets( 'the header is the one string, and Quick Ask + Lupin AF Focus head the drawer', ( tester ) async {
@@ -865,6 +866,7 @@ void main() {
       expect( ( built[ 'Finished Tasks' ]! as BlocProvider ).child, isA<FinishedTasksScreen>() );
       expect( built[ 'Task List' ], isA<PaneHostScreen<TaskListBloc>>() );
       expect( built[ 'Holding Area' ], isA<PaneHostScreen<HoldingAreaBloc>>() );
+      expect( built[ 'Background Jobs' ], isA<PaneHostScreen<BackgroundJobsBloc>>() );
       expect( built[ 'Podcasts' ], isA<PodcastListScreen>() );
       expect( built[ 'Settings' ], isA<NotificationAudioSettingsScreen>() );
       expect( built[ 'Notification stop-list' ], isA<NotificationFilterSettingsScreen>() );
@@ -912,10 +914,11 @@ void main() {
       expect( find.text( 'Legacy surfaces' ), findsOneWidget );
       expect( find.text( kFocusDrawerHeader ), findsNothing );
       for ( final back in <String>[ 'Quick Ask', 'Home grid', 'Inbox', 'Queue Dashboard',
-                                    'Trust Dashboard', 'Settings', 'Notification stop-list',
-                                    'Log out' ] ) {
+                                    'Settings', 'Notification stop-list', 'Log out' ] ) {
         expect( find.text( back ), findsOneWidget, reason: '$back belongs to the old drawer' );
       }
+      // Row f53ee491: the trust system is retired, so neither drawer offers it.
+      expect( find.text( 'Trust Dashboard' ), findsNothing );
       // …and the experiment's additions are gone with it.
       // 🔴 `find.text`, NOT the key finder (Clayton, 2026-09-28): the legacy
       // drawer's tiles carry NO keys, so a key-based absence check passes even

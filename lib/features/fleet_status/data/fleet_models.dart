@@ -9,6 +9,8 @@
 /// the caller falls back to the device zone. `app_timezone` is display-only and must never block the table.
 library;
 
+import '../../../core/utils/json_fields.dart';
+
 /// The raw liveness ages plus the arbiter's verdict, per session.
 ///
 /// Every age is nullable because the detail text shows "n/a" for a missing one. A visible
@@ -139,10 +141,10 @@ class FleetSession {
   }
 
   /// The "Role" cell, defaulting to "worker".
-  String get roleLabel => ( role != null && role!.isNotEmpty ) ? role! : "worker";
+  String get roleLabel => nonEmptyString( role ) ?? "worker";
 
   /// The "State" cell, defaulting to "unknown".
-  String get stateLabel => ( state != null && state!.isNotEmpty ) ? state! : "unknown";
+  String get stateLabel => nonEmptyString( state ) ?? "unknown";
 
   /// The "Holding on" cell; the literal "none" and an empty value both show an em dash.
   String get holdingLabel {

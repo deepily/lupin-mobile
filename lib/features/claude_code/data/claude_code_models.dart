@@ -96,21 +96,12 @@ class ClaudeCodeSubmitResponse {
   ///   - [ClaudeCodeApiException] when the body carries no job id, or a status
   ///     other than `waiting` or `done`; the message is the server's own words
   factory ClaudeCodeSubmitResponse.fromAsk( Map<String, dynamic> j ) {
-    final ask   = AskResponse.fromJson( j );
-    final jobId = ask.jobId;
-    if ( jobId != null && jobId.isNotEmpty && ( ask.status == "waiting" || ask.status == "done" ) ) {
-      return ClaudeCodeSubmitResponse(
-        status        : ask.status,
-        jobId         : jobId,
-        queuePosition : ( j[ "queue_position" ] as int? ) ?? 0,
-        message       : ask.answer ?? "",
-      );
-    }
-    if ( ask.status == "needs_input" ) {
-      throw ClaudeCodeApiException( "Missing: ${ask.argsMissing.join( ", " )}" );
-    }
-    throw ClaudeCodeApiException(
-      ask.error ?? ask.answer ?? "No job was created (${ask.path}/${ask.status}: ${ask.routeReason})",
+    final ask = AskResponse.fromJson( j );
+    return ClaudeCodeSubmitResponse(
+      status        : ask.status,
+      jobId         : ask.requireJob( ClaudeCodeApiException.new ),
+      queuePosition : ( j[ "queue_position" ] as int? ) ?? 0,
+      message       : ask.answer ?? "",
     );
   }
 }

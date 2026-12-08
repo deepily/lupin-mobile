@@ -19,6 +19,8 @@ import 'package:lupin_mobile/services/auth/auth_token_provider.dart';
 import 'package:lupin_mobile/services/websocket/websocket_service.dart';
 import 'package:lupin_mobile/services/websocket/ws_resume_store.dart';
 
+import '../../_helpers/drain_event_loop.dart';
+
 /// Hands out one session id per request, in order; the last one repeats.
 class _SessionAdapter implements HttpClientAdapter {
   final List<String> ids;
@@ -78,7 +80,31 @@ class _FakeChannel extends StreamChannelMixin<dynamic> implements WebSocketChann
   }
 }
 
-Future<void> _settle() => Future<void>.delayed( const Duration( milliseconds: 30 ) );
+/// Lets already-queued events (a late done, an error followed by its done) reach the service.
+///
+/// Turns, not time: it gives pending stream events their turn however slow the machine is.
+/// Every check that follows reads state those events would change (connected flag, pending
+/// retry, attempt count, channel count), so it fails if they misbehave.
+/// Nothing here relies on a timer having had time to fire.
+/// Never use it to wait for something a timer produces: use [_until].
+Future<void> _settle() => drainEventLoop();
+
+/// Waits until [condition] holds, giving the event loop a turn between looks.
+///
+/// Requires:
+///   - condition has no side effects
+///
+/// Ensures:
+///   - returns as soon as condition is true, however slow the machine is
+///   - fails the test with [what] if it is still false after 10 seconds, a bound that only a
+///     real hang can reach (a fixed wait of a few tens of milliseconds is not enough under load)
+Future<void> _until( bool Function() condition, String what ) async {
+  final deadline = DateTime.now().add( const Duration( seconds: 10 ) );
+  while ( !condition() ) {
+    if ( DateTime.now().isAfter( deadline ) ) fail( "timed out waiting for: $what" );
+    await Future<void>.delayed( const Duration( milliseconds: 2 ) );
+  }
+}
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
@@ -94,6 +120,8 @@ void main() {
       Dio()..httpClientAdapter = sessions,
       store              : WsResumeStore(),
       reconnectBaseDelay : delay,
+      // The tests complete the handshake themselves; the 15 s production bound would fire during a long stall.
+      connectTimeout     : const Duration( minutes: 10 ),
       channelFactory     : ( Uri _ ) {
         if ( !serverUp ) throw Exception( "server down" );
         final c = _FakeChannel();
@@ -120,7 +148,7 @@ void main() {
   /// Connects and completes the handshake of the channel the attempt just opened.
   Future<_FakeChannel> connectFirst() async {
     final pending = ws.connect( userId: "u1" );
-    await _settle();
+    await _until( () => channels.isNotEmpty, "the first attempt to open a channel" );
     channels.last.handshake();
     await pending;
     return channels.last;
@@ -129,12 +157,10 @@ void main() {
   /// Waits for the channel the next retry opens, then completes its handshake.
   Future<_FakeChannel> admitNext() async {
     final before = channels.length;
-    for ( var i = 0; i < 100 && channels.length == before; i++ ) {
-      await Future<void>.delayed( const Duration( milliseconds: 5 ) );
-    }
+    await _until( () => channels.length > before, "a retry to open a channel" );
     expect( channels.length, before + 1, reason: "a retry should have opened a channel" );
     channels.last.handshake();
-    await _settle();
+    await _until( () => ws.isConnected, "the retried channel to report connected" );
     return channels.last;
   }
 
@@ -177,8 +203,8 @@ void main() {
       final first = await connectFirst();
 
       first.closeWith( kSuperseded );
+      await _until( () => !ws.wantsConnection, "the 4004 close to be recognised" );
       await _settle();
-      await Future<void>.delayed( const Duration( milliseconds: 40 ) );
 
       expect( ws.isConnected, isFalse );
       expect( ws.wantsConnection, isFalse, reason: "4004 is permanent: a newer socket holds the slot" );
@@ -202,7 +228,7 @@ void main() {
 
       serverUp = false;
       first.fail( Exception( "reset by peer" ) );
-      await Future<void>.delayed( const Duration( milliseconds: 60 ) );
+      await _until( () => sessions.requests >= 2, "the retry to request a second id" );
 
       expect( sessions.requests, greaterThanOrEqualTo( 2 ), reason: "a second id was requested" );
       expect( ws.isConnected, isFalse );
@@ -212,7 +238,7 @@ void main() {
     test( "a first attempt that fails leaves no id at all", () async {
       serverUp = false;
       await ws.connect( userId: "u1" );
-      await Future<void>.delayed( const Duration( milliseconds: 30 ) );
+      await _until( () => sessions.requests >= 1, "the failed attempt to request an id" );
 
       expect( sessions.requests, greaterThanOrEqualTo( 1 ) );
       expect( ws.sessionId, isNull );
@@ -226,12 +252,14 @@ void main() {
 
   group( "one failure, one reconnect", () {
     test( "an error followed by a done on the same channel counts once toward the cap", () async {
-      ws = build( delay: const Duration( milliseconds: 60 ) );
+      // A long delay keeps the retry pending for the whole check; a short one could fire first on a loaded machine.
+      ws = build( delay: const Duration( seconds: 30 ) );
       final first = await connectFirst();
       expect( ws.reconnectAttempts, 0 );
 
       first.fail( Exception( "reset by peer" ) );
       first.closeWith( 1006 );
+      await _until( () => ws.isRetryPending, "the failure to schedule a retry" );
       await _settle();
 
       expect( ws.reconnectAttempts, 1, reason: "the error and the done are one failure" );
@@ -243,10 +271,12 @@ void main() {
 
       first.fail( Exception( "reset by peer" ) );
       first.closeWith( 1006 );
-      await _settle();
+      await _until( () => channels.length >= 2, "the retry to open a channel" );
       await _settle();
 
       expect( channels.length, 2 );
+      // The second channel never completes its handshake, so a duplicate retry would show up as a second count.
+      expect( ws.reconnectAttempts, 1, reason: "the error and the done are one failure" );
     } );
   } );
 }

@@ -1,6 +1,6 @@
 ---
 capability: task-list-bloc-and-widgets
-pin_algorithm: py3.13.xebd695/dart-analyzer-parseString/7.7.1
+pin_algorithm: py3.13.xd4331a/dart-analyzer-parseString/7.7.1
 pins:
   - lupin-mobile:lib.features.task_list.domain.task_list_bloc.TaskListEvent@eb84b1c276
   - lupin-mobile:lib.features.task_list.domain.task_list_bloc.TaskListRefreshRequested@7ce0b077c4
@@ -9,10 +9,10 @@ pins:
   - lupin-mobile:lib.features.task_list.domain.task_list_bloc.TaskListUnsentRetryRequested@c3d4aa5365
   - lupin-mobile:lib.features.task_list.domain.task_list_bloc.TaskListRosterRequested@46ebe24bfe
   - lupin-mobile:lib.features.task_list.domain.task_list_bloc.TaskListFieldChanged@f97e6cd653
-  - lupin-mobile:lib.features.task_list.domain.task_list_bloc.TaskListState@be934beaf9
+  - lupin-mobile:lib.features.task_list.domain.task_list_bloc.TaskListState@e8250448f3
   - lupin-mobile:lib.features.task_list.presentation.new_ticket_sheet.showNewTicketSheet@9159f42fd6
   - lupin-mobile:lib.features.task_list.presentation.new_ticket_sheet.NewTicketSheet@07cfe47fcb
-  - lupin-mobile:lib.features.task_list.presentation.task_group_header.TaskGroupHeader@11ea036cf4
+  - lupin-mobile:lib.features.task_list.presentation.task_group_header.TaskGroupHeader@400b7043c1
   - lupin-mobile:lib.features.task_list.presentation.task_list_header.TaskListHeader@842eb0d084
   - lupin-mobile:lib.features.task_list.presentation.task_list_header.lookupStatusSentence@c968a0dab1
   - lupin-mobile:lib.features.task_list.presentation.task_list_pane.TaskListPane@dfde0f3079

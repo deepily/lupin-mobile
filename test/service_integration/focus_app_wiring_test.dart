@@ -27,6 +27,7 @@ import 'package:lupin_mobile/features/transcript/domain/transcript_frame_router.
 import 'package:lupin_mobile/services/notification_audio/notification_audio_service.dart';
 import 'package:lupin_mobile/services/tts/tts_orchestrator.dart';
 import 'package:lupin_mobile/services/websocket/websocket_service.dart';
+import '../unit/_helpers/drain_event_loop.dart';
 
 class _MockRepo  extends Mock implements NotificationRepository {}
 class _MockAudio extends Mock implements NotificationAudioService {}
@@ -223,7 +224,7 @@ void main() {
       expect( focusBloc.state.pendingPromptFor( 'sender-1' )?.item.id, 'n-live' );
     } );
 
-    Future<void> pump() => Future<void>.delayed( const Duration( milliseconds: 20 ) );
+    Future<void> pump() => drainEventLoop();
 
     test( 'AC-S2.8 — one notification_queue_update frame → EXACTLY ONE orchestrator enqueue across BOTH blocs', () async {
       dispatcher.dispatch( 'notification_queue_update', _queueUpdateFrame( priority: 'high' ) );
@@ -255,6 +256,57 @@ void main() {
         notificationId : any( named: 'notificationId' ),
         senderId       : any( named: 'senderId' ),
       ) ).called( 1 );
+    } );
+
+    // Row 99550511: the server added `info` (news that asks nothing of the reader),
+    // and both type switches lacked it, so an info notice was silent and missing from
+    // the focus view. Every user-facing type is pinned here through the real dispatcher.
+    for ( final type in const [ 'task', 'progress', 'alert', 'custom', 'info', 'session_topic' ] ) {
+      test( "user-facing type '$type' reaches the focus view, is spoken once and dings", () async {
+        dispatcher.dispatch( 'notification_queue_update', _queueUpdateFrame( type: type ) );
+        await pump();
+
+        expect( focusBloc.state.windows[ 'sender-1' ]?.map( ( m ) => m.item.id ), contains( 'n-1' ) );
+        verify( () => tts.enqueueAlways(
+          priority : 'high',
+          message  : 'frame message',
+          title    : any( named: 'title' ),
+          voiceId  : any( named: 'voiceId' ),
+          sender   : any( named: 'sender' ),
+          senderKey: any( named: 'senderKey' ),
+        ) ).called( 1 );
+        verify( () => audio.handleIncoming(
+          priority     : any( named: 'priority' ),
+          message      : any( named: 'message' ),
+          title        : any( named: 'title' ),
+          suppressDing : any( named: 'suppressDing' ),
+          notificationId : any( named: 'notificationId' ),
+          senderId       : any( named: 'senderId' ),
+        ) ).called( 1 );
+      } );
+    }
+
+    test( 'an unknown inner type stays out of the focus view and makes no sound', () async {
+      dispatcher.dispatch( 'notification_queue_update', _queueUpdateFrame( type: 'not_a_type' ) );
+      await pump();
+
+      expect( focusBloc.state.windows[ 'sender-1' ], isNull );
+      verifyNever( () => tts.enqueueAlways(
+        priority : any( named: 'priority' ),
+        message  : any( named: 'message' ),
+        title    : any( named: 'title' ),
+        voiceId  : any( named: 'voiceId' ),
+        sender   : any( named: 'sender' ),
+        senderKey: any( named: 'senderKey' ),
+      ) );
+      verifyNever( () => audio.handleIncoming(
+        priority     : any( named: 'priority' ),
+        message      : any( named: 'message' ),
+        title        : any( named: 'title' ),
+        suppressDing : any( named: 'suppressDing' ),
+        notificationId : any( named: 'notificationId' ),
+        senderId       : any( named: 'senderId' ),
+      ) );
     } );
 
     test( 'AC-S2.10 (app half) — auth_success frame re-dispatches FocusColdStartRequested with the authenticated email', () async {

@@ -1,5 +1,6 @@
 import 'package:dio/dio.dart';
 
+import '../../../core/utils/json_fields.dart';
 import 'notification_models.dart';
 
 /// Failure of a notifications API call, carrying the server's message.
@@ -15,10 +16,6 @@ class NotificationApiException implements Exception {
   @override
   String toString() => "NotificationApiException($statusCode): $message";
 }
-
-// Percent-encodes one path segment so `/`, `@`, `+` and spaces do not split it
-// into extra path parameters. "a/b" becomes "a%2Fb".
-String _enc( String s ) => Uri.encodeComponent( s );
 
 /// Typed wrapper over the Lupin notifications API.
 ///
@@ -56,6 +53,21 @@ class NotificationRepository {
     }
   }
 
+  /// Tells the server the answer forecast of [notificationId] was drawn, or opened.
+  ///
+  /// The body is `{"fold_opened": true}` when [opened] is true, else `{"rendered": true}`.
+  /// The server stamps the time and keeps the first report of each.
+  Future<void> reportPredictionSeen( String notificationId, { required bool opened } ) async {
+    try {
+      await _dio.post<dynamic>(
+        "/api/notify/prediction-seen/${Uri.encodeComponent( notificationId )}",
+        data: opened ? { "fold_opened": true } : { "rendered": true },
+      );
+    } on DioException catch ( e ) {
+      throw _err( e, "Prediction seen report failed" );
+    }
+  }
+
   /// Lists a user's notifications, optionally including ones already played.
   Future<NotificationListResponse> list(
     String userId, {
@@ -64,7 +76,7 @@ class NotificationRepository {
   } ) async {
     try {
       final res = await _dio.get<Map<String, dynamic>>(
-        "/api/notifications/${_enc( userId )}",
+        "/api/notifications/${Uri.encodeComponent( userId )}",
         queryParameters: {
           "include_played": includePlayed,
           if ( limit != null ) "limit": limit,
@@ -80,7 +92,7 @@ class NotificationRepository {
   Future<NextNotificationResponse> next( String userId ) async {
     try {
       final res = await _dio.get<Map<String, dynamic>>(
-        "/api/notifications/${_enc( userId )}/next",
+        "/api/notifications/${Uri.encodeComponent( userId )}/next",
       );
       return NextNotificationResponse.fromJson( res.data! );
     } on DioException catch ( e ) {
@@ -120,7 +132,7 @@ class NotificationRepository {
   } ) async {
     try {
       final res = await _dio.delete<Map<String, dynamic>>(
-        "/api/notifications/bulk/${_enc( userEmail )}",
+        "/api/notifications/bulk/${Uri.encodeComponent( userEmail )}",
         queryParameters: {
           if ( hours != null ) "hours": hours,
           "exclude_own_jobs": excludeOwnJobs,
@@ -139,7 +151,7 @@ class NotificationRepository {
   } ) async {
     try {
       final res = await _dio.get<List<dynamic>>(
-        "/api/notifications/senders/${_enc( userEmail )}",
+        "/api/notifications/senders/${Uri.encodeComponent( userEmail )}",
         queryParameters: { if ( hours != null ) "hours": hours },
       );
       return ( res.data ?? const [] )
@@ -160,7 +172,7 @@ class NotificationRepository {
   } ) async {
     try {
       final res = await _dio.get<List<dynamic>>(
-        "/api/notifications/senders-visible/${_enc( userEmail )}",
+        "/api/notifications/senders-visible/${Uri.encodeComponent( userEmail )}",
         queryParameters: {
           if ( hours != null ) "hours": hours,
           "include_hidden"  : includeHidden,
@@ -185,7 +197,7 @@ class NotificationRepository {
   } ) async {
     try {
       final res = await _dio.get<List<dynamic>>(
-        "/api/notifications/conversation/${_enc( senderId )}/${_enc( userEmail )}",
+        "/api/notifications/conversation/${Uri.encodeComponent( senderId )}/${Uri.encodeComponent( userEmail )}",
         queryParameters: {
           if ( hours  != null ) "hours" : hours,
           if ( anchor != null ) "anchor": anchor,
@@ -207,7 +219,7 @@ class NotificationRepository {
   ) async {
     try {
       final res = await _dio.delete<Map<String, dynamic>>(
-        "/api/notifications/conversation/${_enc( senderId )}/${_enc( userEmail )}",
+        "/api/notifications/conversation/${Uri.encodeComponent( senderId )}/${Uri.encodeComponent( userEmail )}",
       );
       return ConversationDeleteResponse.fromJson( res.data! );
     } on DioException catch ( e ) {
@@ -225,7 +237,7 @@ class NotificationRepository {
   } ) async {
     try {
       final res = await _dio.get<Map<String, dynamic>>(
-        "/api/notifications/conversation-by-date/${_enc( senderId )}/${_enc( userEmail )}",
+        "/api/notifications/conversation-by-date/${Uri.encodeComponent( senderId )}/${Uri.encodeComponent( userEmail )}",
         queryParameters: {
           if ( hours  != null ) "hours" : hours,
           if ( anchor != null ) "anchor": anchor,
@@ -256,7 +268,7 @@ class NotificationRepository {
   ) async {
     try {
       final res = await _dio.delete<Map<String, dynamic>>(
-        "/api/notifications/date/${_enc( senderId )}/${_enc( userEmail )}/${_enc( dateString )}",
+        "/api/notifications/date/${Uri.encodeComponent( senderId )}/${Uri.encodeComponent( userEmail )}/${Uri.encodeComponent( dateString )}",
       );
       return DateDeleteResponse.fromJson( res.data! );
     } on DioException catch ( e ) {
@@ -272,7 +284,7 @@ class NotificationRepository {
   } ) async {
     try {
       final res = await _dio.get<List<dynamic>>(
-        "/api/notifications/sender-dates/${_enc( senderId )}/${_enc( userEmail )}",
+        "/api/notifications/sender-dates/${Uri.encodeComponent( senderId )}/${Uri.encodeComponent( userEmail )}",
         queryParameters: { "include_hidden": includeHidden },
       );
       return ( res.data ?? const [] )
@@ -288,7 +300,7 @@ class NotificationRepository {
   Future<ActiveConversationResponse> activeConversation( String userEmail ) async {
     try {
       final res = await _dio.get<Map<String, dynamic>>(
-        "/api/notifications/active-conversation/${_enc( userEmail )}",
+        "/api/notifications/active-conversation/${Uri.encodeComponent( userEmail )}",
       );
       return ActiveConversationResponse.fromJson( res.data! );
     } on DioException catch ( e ) {
@@ -303,7 +315,7 @@ class NotificationRepository {
   ) async {
     try {
       final res = await _dio.get<List<dynamic>>(
-        "/api/notifications/project-sessions/${_enc( project )}/${_enc( userEmail )}",
+        "/api/notifications/project-sessions/${Uri.encodeComponent( project )}/${Uri.encodeComponent( userEmail )}",
       );
       return ( res.data ?? const [] )
           .whereType<Map>()
@@ -334,11 +346,8 @@ class NotificationRepository {
   Future<List<ActiveSession>> activeSessions() async {
     try {
       final res  = await _dio.get<Map<String, dynamic>>( "/api/commons/active-sessions" );
-      final list = res.data?["sessions"];
-      if ( list is! List ) return const [];
-      return list
-          .whereType<Map>()
-          .map( ( m ) => ActiveSession.fromJson( Map<String, dynamic>.from( m ) ) )
+      return ActiveSessionRoster.fromJson( res.data ?? const {} )
+          .sessions
           .where( ( s ) => s.sessionId.isNotEmpty )
           .toList();
     } on DioException catch ( e ) {
@@ -350,7 +359,7 @@ class NotificationRepository {
   NotificationApiException _err( DioException e, String fallback ) {
     final sc  = e.response?.statusCode;
     final msg = e.response?.data is Map<String, dynamic>
-        ? ( ( e.response!.data as Map )["detail"]?.toString() ?? fallback )
+        ? ( fastApiDetail( e.response!.data )?.toString() ?? fallback )
         : ( e.message ?? fallback );
     return NotificationApiException( msg, statusCode: sc );
   }

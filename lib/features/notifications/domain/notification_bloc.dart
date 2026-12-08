@@ -220,6 +220,7 @@ class NotificationBloc extends Bloc<NotificationEvent, NotificationState> {
         case "progress":
         case "alert":
         case "custom":
+        case "info":
         case "user_initiated_message":
         case "session_topic":
           // Ordinary user-facing notification: ding through

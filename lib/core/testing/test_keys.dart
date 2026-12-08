@@ -27,6 +27,12 @@ class TestKeys {
   // Inbox — suffixed with senderId at use-site, e.g. '${inboxSenderTilePrefix}s-1'
   /// Key prefix of inbox sender tile.
   static const inboxSenderTilePrefix = 'inbox.sender.';
+  /// Key of the clear-all confirm sheet.
+  static const inboxClearSheet       = 'inbox.clearSheet';
+  /// Key of the cancel button on the clear-all confirm sheet.
+  static const inboxClearNo          = 'inbox.clearNo';
+  /// Key of the confirm button on the clear-all confirm sheet.
+  static const inboxClearYes         = 'inbox.clearYes';
 
   // Conversation / InteractivePromptSheet
   /// Key prefix of conv respond button. The suffix is messageId.
@@ -72,22 +78,6 @@ class TestKeys {
   static const convByDateItemPrefix           = 'convByDate.item.';
   /// Key prefix of conv by date respond. The suffix is notificationId.
   static const convByDateRespondPrefix        = 'convByDate.respond.';
-
-  // Trust Dashboard — per-decision actions
-  /// Key prefix of trust decision card. The suffix is decisionId.
-  static const trustDecisionCardPrefix = 'trust.decision.';
-  /// Key prefix of trust decision approve. The suffix is decisionId.
-  static const trustDecisionApprovePrefix = 'trust.decision.approve.';
-  /// Key prefix of trust decision reject. The suffix is decisionId.
-  static const trustDecisionRejectPrefix  = 'trust.decision.reject.';
-
-  // Trust State drilldown (per-domain trust details)
-  /// Key of the trust view details button.
-  static const trustViewDetailsButton          = 'trust.viewDetails';
-  /// Key prefix of trust state row. The suffix is '<domain>:<category>'.
-  static const trustStateRowPrefix             = 'trust.state.row.';
-  /// Key prefix of trust state domain header. The suffix is domain.
-  static const trustStateDomainHeaderPrefix    = 'trust.state.domain.';
 
   // Abstract rendering + doc-link viewer
   /// Key of the abstract body.
@@ -301,6 +291,11 @@ class TestKeys {
   static const focusBatchFallbackPrefix = 'focus.batchFallback.';
   /// Key prefix of focus bubble. The suffix is notificationId.
   static const focusBubblePrefix        = 'focus.bubble.';
+  // Answer forecast on a card that needs an answer
+  /// Key prefix of the forecast's show and hide button. The suffix is notificationId.
+  static const forecastTogglePrefix     = 'forecast.toggle.';
+  /// Key prefix of the opened forecast's text. The suffix is notificationId.
+  static const forecastBodyPrefix       = 'forecast.body.';
   // Long-press mute shortcut
   /// Key of the sender mute action.
   static const senderMuteAction         = 'sender.mute.action';
@@ -981,4 +976,50 @@ class TestKeys {
   static const homeFinishedTasksCard = 'home.finishedTasks';
   /// Key of the home broadcast card.
   static const homeBroadcastCard     = 'home.broadcast';
+
+  // ── Background jobs: GET /api/jobs/summary joined with GET /api/cron-jobs ──
+  /// Key of the home background jobs card.
+  static const homeBackgroundJobsCard         = 'home.backgroundJobs';
+  /// Key of the background jobs list.
+  static const backgroundJobsList             = 'backgroundJobs.list';
+  /// Key of the header's job-count line.
+  static const backgroundJobsCount            = 'backgroundJobs.count';
+  /// Key of the header's per-state summary line.
+  static const backgroundJobsSummary          = 'backgroundJobs.summary';
+  /// Key of the closing line that says how many jobs have reporting switched off.
+  static const backgroundJobsReportingOff     = 'backgroundJobs.reportingOff';
+  /// Key of the sort menu button.
+  static const backgroundJobsSort             = 'backgroundJobs.sort';
+  /// Key of the whole-read failure line.
+  static const backgroundJobsError            = 'backgroundJobs.error';
+  /// Key prefix of a one-endpoint problem line. The suffix is its index.
+  static const backgroundJobsProblemPrefix    = 'backgroundJobs.problem.';
+  /// Key prefix of one job's tile. The suffix is the job key.
+  static const backgroundJobsTilePrefix       = 'backgroundJobs.tile.';
+  /// Key prefix of one job's status badge. The suffix is the job key.
+  static const backgroundJobsBadgePrefix      = 'backgroundJobs.badge.';
+  /// Key prefix of one job's second line. The suffix is the job key.
+  static const backgroundJobsLineTwoPrefix    = 'backgroundJobs.line2.';
+  /// Key prefix of one job's expanded detail. The suffix is the job key.
+  static const backgroundJobsDetailPrefix     = 'backgroundJobs.detail.';
+  /// Key prefix of one job's Run now button. The suffix is the job key.
+  static const backgroundJobsRunNowPrefix     = 'backgroundJobs.runNow.';
+  /// Key prefix of one job's Run now result. The suffix is the job key.
+  static const backgroundJobsRunStatusPrefix  = 'backgroundJobs.runStatus.';
+  /// Key prefix of one job's switch. The suffix is the job id.
+  static const backgroundJobsSwitchPrefix     = 'backgroundJobs.switch.';
+  /// Key prefix of one job's read-only caption. The suffix is the job id.
+  static const backgroundJobsReadOnlyPrefix   = 'backgroundJobs.readOnly.';
+  /// Key prefix of one job's switch refusal. The suffix is the job id.
+  static const backgroundJobsRefusalPrefix    = 'backgroundJobs.refusal.';
+  /// Key prefix of one job's not-reported block. The suffix is the job key.
+  static const backgroundJobsNotReportedPrefix = 'backgroundJobs.notReported.';
+  /// Prefix of a tappable evidence or task line: `<prefix><job key>.<path or id>`.
+  static const backgroundJobsLinkPrefix       = 'backgroundJobs.link.';
+  /// Key of the turn-off confirm sheet.
+  static const backgroundJobsConfirmSheet     = 'backgroundJobs.confirmSheet';
+  /// Key of the cancel button on the turn-off confirm sheet.
+  static const backgroundJobsConfirmNo        = 'backgroundJobs.confirmNo';
+  /// Key of the button confirming an alarm job's turn-off.
+  static const backgroundJobsConfirmOff       = 'backgroundJobs.confirmOff';
 }

@@ -33,7 +33,7 @@ class HttpService {
   
   /// Marker in the Dio's `options.extra` that makes a shared Dio configure only once.
   ///
-  /// The DI singleton is shared by `HttpService` and `CachedHttpService`. Without the marker each
+  /// More than one `HttpService` can wrap the DI singleton. Without the marker each
   /// constructor re-adds the logging interceptors. That doubles the log output per request and
   /// makes a reader think the request was sent twice.
   static const String _configuredMarker = '_lupin_http_configured';
@@ -119,137 +119,6 @@ class HttpService {
     } catch (e, st) {
       Logger.error( 'Session ID request failed', tag: 'HTTP', error: e, stackTrace: st, context: requestLogContext( '/api/get-session-id' ) );
       rethrow;
-    }
-  }
-  
-  /// Requests text-to-speech generation using ElevenLabs provider.
-  /// 
-  /// Requires:
-  ///   - sessionId must be a valid, non-empty session identifier
-  ///   - text must be non-empty and contain valid characters for TTS
-  ///   - voiceId must be a valid ElevenLabs voice identifier
-  ///   - stability must be between 0.0 and 1.0
-  ///   - similarityBoost must be between 0.0 and 1.0
-  /// 
-  /// Ensures:
-  ///   - Returns HTTP response containing audio data or stream information
-  ///   - Audio generation is initiated on the backend
-  ///   - Response includes necessary metadata for audio playback
-  /// 
-  /// Raises:
-  ///   - DioException if TTS request fails
-  ///   - ArgumentError if parameters are invalid
-  Future<Response> requestElevenLabsTTS({
-    required String sessionId,
-    required String text,
-    String voiceId = '21m00Tcm4TlvDq8ikWAM',
-    double stability = 0.5,
-    double similarityBoost = 0.8,
-  }) async {
-    try {
-      final response = await _dio.post(
-        '/api/get-speech-elevenlabs',
-        data: {
-          'session_id': sessionId,
-          'text': text,
-          'voice_id': voiceId,
-          'stability': stability,
-          'similarity_boost': similarityBoost,
-        },
-      );
-      return response;
-    } catch (e, st) {
-      Logger.error( 'ElevenLabs TTS request failed', tag: 'HTTP', error: e, stackTrace: st, context: requestLogContext( '/api/get-speech-elevenlabs' ) );
-      rethrow;
-    }
-  }
-  
-  /// Requests text-to-speech generation using OpenAI provider.
-  /// 
-  /// Requires:
-  ///   - sessionId must be a valid, non-empty session identifier
-  ///   - text must be non-empty and within OpenAI's character limits
-  /// 
-  /// Ensures:
-  ///   - Returns HTTP response containing audio data
-  ///   - Audio generation is completed on the backend
-  ///   - Response format is compatible with audio playback
-  /// 
-  /// Raises:
-  ///   - DioException if TTS request fails
-  ///   - ArgumentError if sessionId or text is invalid
-  Future<Response> requestOpenAITTS({
-    required String sessionId,
-    required String text,
-  }) async {
-    try {
-      final response = await _dio.post(
-        '/api/get-speech',
-        data: {
-          'session_id': sessionId,
-          'text': text,
-        },
-      );
-      return response;
-    } catch (e, st) {
-      Logger.error( 'OpenAI TTS request failed', tag: 'HTTP', error: e, stackTrace: st, context: requestLogContext( '/api/get-speech' ) );
-      rethrow;
-    }
-  }
-  
-  /// Uploads an audio file to `/api/upload-and-transcribe-mp3`; deprecated for chat replies.
-  ///
-  /// That endpoint queues a multimodal job on the parent and does not return a chat-reply transcript.
-  /// For voice-reply transcription use [AsrService] (`lib/services/asr/asr_service.dart`), which posts to the
-  /// synchronous `/api/upload-and-transcribe-wav` endpoint. This method is kept for the legacy voice stack.
-  ///
-  /// Requires:
-  ///   - filePath names a readable audio file in a supported format, within the backend's size limit
-  ///   - sessionId is a valid session identifier
-  ///
-  /// Raises:
-  ///   - DioException if the upload fails
-  ///   - FileSystemException if the file cannot be read
-  @Deprecated( 'Wrong tool for chat replies — queues a multimodal job. '
-      'Use AsrService (/api/upload-and-transcribe-wav) instead. F-S4-2.' )
-  Future<Map<String, dynamic>> uploadAndTranscribe({
-    required String filePath,
-    required String sessionId,
-  }) async {
-    try {
-      final formData = FormData.fromMap({
-        'file': await MultipartFile.fromFile(filePath),
-        'session_id': sessionId,
-      });
-      
-      final response = await _dio.post(
-        '/api/upload-and-transcribe-mp3',
-        data: formData,
-      );
-      
-      return response.data;
-    } catch (e, st) {
-      Logger.error( 'Audio upload failed', tag: 'HTTP', error: e, stackTrace: st, context: requestLogContext( '/api/upload-and-transcribe-mp3' ) );
-      rethrow;
-    }
-  }
-  
-  /// Performs a health check on the backend server.
-  ///
-  /// Requires:
-  ///   - network connectivity is available
-  ///
-  /// Ensures:
-  ///   - returns true if the server is healthy and responsive
-  ///   - returns false if the server is unreachable or unhealthy
-  ///   - nothing is raised for network failures; every error is caught and returns false
-  Future<bool> checkHealth() async {
-    try {
-      final response = await _dio.get('/health');
-      return response.statusCode == 200;
-    } catch (e, st) {
-      Logger.error( 'Health check failed', tag: 'HTTP', error: e, stackTrace: st, context: requestLogContext( '/health' ) );
-      return false;
     }
   }
   

@@ -1,8 +1,8 @@
 ---
 capability: voice-personas
-pin_algorithm: py3.13.xebd695/dart-analyzer-parseString/7.7.1
+pin_algorithm: py3.13.xd4331a/dart-analyzer-parseString/7.7.1
 pins:
-  - lupin-mobile:lib.features.notifications.data.voice_persona.VoicePersona@9c2345238e
+  - lupin-mobile:lib.features.notifications.data.voice_persona.VoicePersona@8a2774f856
   - lupin-mobile:lib.features.notifications.presentation.persona_badge.PersonaBadge@410907e6e4
   - lupin-mobile:lib.core.text.persona_label.personaLabel@165ad1cd4c
   - lupin-mobile:lib.core.text.persona_label.personaDisplayLabel@bdc9c20e5a

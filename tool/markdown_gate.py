@@ -12,14 +12,18 @@ whether the whole file or only the changed lines are checked. A page with no ent
 A line that carries `<!-- doc-lint: waive <rule> -- <reason> -->` drops that one rule on that line; the reason needs a word
 of three letters or more, and each honoured waiver is printed and counted.
 
-Exit 0 = nothing refused · 1 = at least one refused finding · 2 = the scope file is wrong.
+Exit 0 = nothing refused · 1 = at least one refused finding · 2 = the scope file is wrong, or Lupin's code_health
+package cannot be loaded (see tool/code_health_rules.py).
 """
 import argparse, os, re, subprocess, sys
 
 sys.path.insert( 0, os.path.dirname( os.path.abspath( __file__ ) ) )
-from doc_lint.changed_ranges import HUNK_HEADER, PAGE_LEVEL_RULES, in_ranges
-from doc_lint.md_lint import lint_source
-from doc_lint.text_rules import Finding
+import code_health_rules
+_doc_lint = code_health_rules.load()   # exits 2 with a plain message when code_health or LUPIN_ROOT is missing
+HUNK_HEADER, PAGE_LEVEL_RULES, in_ranges = _doc_lint.changed_ranges.HUNK_HEADER, _doc_lint.changed_ranges.PAGE_LEVEL_RULES, _doc_lint.changed_ranges.in_ranges
+lint_source = _doc_lint.md_lint.lint_source
+Finding     = _doc_lint.text_rules.Finding
+from git_util import git
 
 ROOT       = os.path.dirname( os.path.dirname( os.path.abspath( __file__ ) ) )
 SCOPE_PATH = "tool/data/markdown_scope.txt"
@@ -202,24 +206,6 @@ def waivers( source ):
         for m in WAIVER.finditer( text ):
             if REASON_WORD.search( m.group( "reason" ) ): found[ ( number, m.group( "rule" ) ) ] = m.group( "reason" )
     return found
-
-
-def git( root, *args ):
-    """
-    Run one git command in the working tree and return its output.
-
-    Requires:
-        - root is a git working tree
-
-    Ensures:
-        - returns stdout as text
-
-    Raises:
-        - RuntimeError naming the command and git's error when git exits non-zero
-    """
-    res = subprocess.run( [ "git", "-C", root, *args ], capture_output=True, text=True, encoding="utf-8", errors="replace" )
-    if res.returncode != 0: raise RuntimeError( f"git {' '.join( args )} failed: {res.stderr.strip()}" )
-    return res.stdout
 
 
 def changed_pages( root, staged, base ):

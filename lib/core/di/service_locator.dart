@@ -5,11 +5,9 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 // Core
 import '../storage/storage_manager.dart';
-import '../cache/cache_exports.dart';
 
 // Services
 import '../../services/network/http_service.dart';
-import '../../services/network/cached_http_service.dart';
 import '../../services/websocket/websocket_service.dart';
 import '../../services/auth/auth_interceptor.dart';
 import '../../services/auth/auth_repository.dart';
@@ -25,13 +23,12 @@ import '../../features/auth/domain/auth_bloc.dart';
 // Tier 2 data layer
 import '../../features/docs/data/doc_repository.dart';
 import '../../features/notifications/data/notification_repository.dart';
+import '../../features/notifications/domain/prediction_seen_tracker.dart';
 import '../../features/settings/data/heartbeat_poke_repository.dart';
 import '../../features/settings/data/push_pause_repository.dart';
-import '../../features/decision_proxy/data/decision_proxy_repository.dart';
 
 // Tier 2 BLoCs
 import '../../features/notifications/domain/notification_bloc.dart';
-import '../../features/decision_proxy/domain/decision_proxy_bloc.dart';
 
 // Focus-mode surface (focus-mode-voice-chat milestone, S2)
 import '../../features/focus_mode/domain/focus_chat_bloc.dart';
@@ -52,6 +49,10 @@ import '../../features/agentic/data/agentic_repository.dart';
 // [buildFleetStatusBloc]).
 import '../../features/fleet_status/data/fleet_repository.dart';
 import '../../features/fleet_status/domain/fleet_status_bloc.dart';
+
+// Background jobs: the repository is a singleton, the bloc is route-scoped.
+import '../../features/background_jobs/data/background_jobs_repository.dart';
+import '../../features/background_jobs/domain/background_jobs_bloc.dart';
 
 // Live Console (console-tee plan §5). The REPOSITORY and the FRAME ROUTER are app-root
 // singletons; the BLOC is route-scoped, like the four pane blocs and for a sharper reason —
@@ -93,6 +94,7 @@ import '../../features/agentic/domain/agentic_submission_bloc.dart';
 
 // Notification audio (ding + TTS on high/urgent)
 import '../../services/notification_audio/notification_audio_service.dart';
+import '../../services/diagnostics/earbud_trace_uploader.dart';
 import '../../services/push/fcm_bootstrap.dart' show fcmOnLoggedOut;
 import '../../services/push/notification_tap_binding.dart';
 import '../../services/push/notification_tap_router.dart';
@@ -115,10 +117,6 @@ import '../../features/quick_ask/domain/quick_ask_bloc.dart';
 // repository, use-case and enhanced-service files are deleted from lib/.
 // Voice reply uses the ASR and streaming TTS services registered in this file.
 // If voice or TTS needs more than they offer, add new code and register it here.
-
-// Settings
-import '../settings/settings_manager.dart';
-import '../settings/settings_service.dart';
 
 /// Centralized service locator providing dependency injection and lifecycle management.
 /// 
@@ -231,6 +229,18 @@ class ServiceLocator {
   static FleetStatusBloc buildFleetStatusBloc() =>
       FleetStatusBloc( _getIt<FleetRepository>() );
 
+  /// Builds a new [BackgroundJobsBloc] on every call, like [buildFleetStatusBloc].
+  ///
+  /// Requires:
+  ///   - BackgroundJobsRepository and WebSocketService are registered
+  ///
+  /// Ensures:
+  ///   - returns a fresh bloc listening to the live socket; the caller closes it
+  static BackgroundJobsBloc buildBackgroundJobsBloc() => BackgroundJobsBloc(
+    _getIt<BackgroundJobsRepository>(),
+    frames : _getIt<WebSocketService>().stream,
+  );
+
   /// Builds a new Live Console bloc for one seat on every call.
   ///
   /// It is route-scoped because it holds a server-side watch, not just a poller. An
@@ -312,26 +322,6 @@ class ServiceLocator {
     final storageManager = await StorageManager.getInstance();
     _getIt.registerSingleton<StorageManager>(storageManager);
 
-    // Offline Manager
-    final offlineManager = await OfflineManager.getInstance();
-    _getIt.registerSingleton<OfflineManager>(offlineManager);
-
-    // Audio Cache
-    final audioCache = await AudioCache.getInstance();
-    _getIt.registerSingleton<AudioCache>(audioCache);
-
-    // Network Cache
-    final networkCache = await NetworkCache.getInstance();
-    _getIt.registerSingleton<NetworkCache>(networkCache);
-
-    // Settings Manager
-    final settingsManager = await SettingsManager.getInstance();
-    _getIt.registerSingleton<SettingsManager>(settingsManager);
-
-    // Settings Service
-    final settingsService = await SettingsService.getInstance();
-    _getIt.registerSingleton<SettingsService>(settingsService);
-
     // Server context (Dev ↔ Test) — loaded from bundled asset,
     // updates AppConstants.apiBaseUrl / wsBaseUrl before Dio is configured.
     final serverContext = await ServerContextService.load(sharedPreferences);
@@ -374,7 +364,13 @@ class ServiceLocator {
   static Dio registerSharedDio(ServerContextService serverContext) {
     final dio = Dio();
     dio.options.baseUrl = serverContext.baseUrl;
-    serverContext.addListener((config) => dio.options.baseUrl = config.baseUrl);
+    // Earbud trace lines go to the server's access log; the phone has no adb to read them.
+    // The uploader has its own Dio, so a 401 on /health cannot reach the auth interceptor.
+    final trace = EarbudTraceUploader.install( baseUrl: serverContext.baseUrl );
+    serverContext.addListener( (config) {
+      dio.options.baseUrl = config.baseUrl;
+      trace.baseUrl       = config.baseUrl;
+    } );
     _getIt.registerSingleton<Dio>(dio);
     return dio;
   }
@@ -408,11 +404,6 @@ class ServiceLocator {
       HttpService(_getIt<Dio>()),
     );
 
-    // Cached HTTP Service
-    _getIt.registerSingleton<CachedHttpService>(
-      CachedHttpService(_getIt<Dio>()),
-    );
-
     // WebSocket Service
     _getIt.registerSingleton<WebSocketService>(
       WebSocketService(_getIt<Dio>()),
@@ -427,6 +418,10 @@ class ServiceLocator {
     _getIt.registerSingleton<NotificationRepository>(
       NotificationRepository(_getIt<Dio>()),
     );
+    // Which answer forecasts were opened, and their one seen report each.
+    _getIt.registerSingleton<PredictionSeenTracker>( PredictionSeenTracker(
+      ( id, opened ) => _getIt<NotificationRepository>().reportPredictionSeen( id, opened: opened ),
+    ) );
 
     _getIt.registerSingleton<PushPauseRepository>(
       PushPauseRepository(_getIt<Dio>()),
@@ -440,9 +435,6 @@ class ServiceLocator {
     // Dio, so the auth interceptor supplies the Bearer token.
     _getIt.registerSingleton<DocRepository>(
       DocRepository(_getIt<Dio>()),
-    );
-    _getIt.registerSingleton<DecisionProxyRepository>(
-      DecisionProxyRepository(_getIt<Dio>()),
     );
 
     // Tier 3 data layer — queue + claude code repos over the same shared Dio.
@@ -466,6 +458,11 @@ class ServiceLocator {
     // Dio, so a singleton is right here; the BLOC is route-scoped instead.
     _getIt.registerSingleton<FleetRepository>(
       FleetRepository(_getIt<Dio>()),
+    );
+
+    // Background jobs: the job reports and their switches, over the shared Dio.
+    _getIt.registerSingleton<BackgroundJobsRepository>(
+      BackgroundJobsRepository(_getIt<Dio>()),
     );
 
     // Live Console — the Claude Code transcript stream. Stateless over the shared Dio,
@@ -689,9 +686,6 @@ class ServiceLocator {
         onCapturingChanged : _dispatchCaptureHold,
       ),
     );
-    _getIt.registerLazySingleton<DecisionProxyBloc>(
-      () => DecisionProxyBloc(_getIt<DecisionProxyRepository>()),
-    );
 
     // Tier 3 BLoCs — lazy singletons.
     _getIt.registerLazySingleton<QueueBloc>(
@@ -754,6 +748,19 @@ class ServiceLocator {
   ///   - has no side effects and never throws for unregistered types
   static bool isRegistered<T extends Object>() => _getIt.isRegistered<T>();
 
+  /// Returns the registered service of type T, or null when none is registered.
+  ///
+  /// For the optional services a screen degrades without, where the alternative is
+  /// `isRegistered` followed by `get`.
+  ///
+  /// Requires:
+  ///   - Type T is a valid object type
+  ///
+  /// Ensures:
+  ///   - returns the same instance [get] would return when T is registered
+  ///   - returns null, and never throws, when T is not registered
+  static T? maybeGet<T extends Object>() => _getIt.isRegistered<T>() ? _getIt<T>() : null;
+
   /// Resets all registered dependencies for testing or reinitialization.
   /// 
   /// Requires:
@@ -786,14 +793,10 @@ class ServiceLocator {
     // Core services
     services['SharedPreferences'] = _getIt.isRegistered<SharedPreferences>() ? 'Registered' : 'Not registered';
     services['StorageManager'] = _getIt.isRegistered<StorageManager>() ? 'Registered' : 'Not registered';
-    services['OfflineManager'] = _getIt.isRegistered<OfflineManager>() ? 'Registered' : 'Not registered';
-    services['AudioCache'] = _getIt.isRegistered<AudioCache>() ? 'Registered' : 'Not registered';
-    services['NetworkCache'] = _getIt.isRegistered<NetworkCache>() ? 'Registered' : 'Not registered';
     services['Dio'] = _getIt.isRegistered<Dio>() ? 'Registered' : 'Not registered';
     
     // Network services
     services['HttpService'] = _getIt.isRegistered<HttpService>() ? 'Registered' : 'Not registered';
-    services['CachedHttpService'] = _getIt.isRegistered<CachedHttpService>() ? 'Registered' : 'Not registered';
     services['WebSocketService'] = _getIt.isRegistered<WebSocketService>() ? 'Registered' : 'Not registered';
 
     return services;
@@ -804,18 +807,6 @@ class ServiceLocator {
 extension ServiceLocatorExtensions on ServiceLocator {
   /// Get StorageManager
   static StorageManager get storageManager => ServiceLocator.get<StorageManager>();
-  
-  /// Get OfflineManager
-  static OfflineManager get offlineManager => ServiceLocator.get<OfflineManager>();
-  
-  /// Get AudioCache
-  static AudioCache get audioCache => ServiceLocator.get<AudioCache>();
-  
-  /// Get NetworkCache
-  static NetworkCache get networkCache => ServiceLocator.get<NetworkCache>();
-  
-  /// Get HTTP Service
-  static CachedHttpService get httpService => ServiceLocator.get<CachedHttpService>();
   
   /// Get WebSocket Service
   static WebSocketService get webSocketService => ServiceLocator.get<WebSocketService>();

@@ -4,13 +4,12 @@ import 'package:dio/dio.dart';
 import 'package:equatable/equatable.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
+import '../../../services/network/connectivity_refresh.dart';
 import '../../../services/network/network_connectivity_service.dart';
 import '../../fleet/data/task_write_repository.dart';
-import '../../fleet_status/data/fleet_models.dart';
 import '../../fleet_status/data/fleet_repository.dart';
 import '../../fleet/domain/pane_polling_mixin.dart';
 import '../../fleet/domain/pane_visibility_mixin.dart';
-import '../../fleet/data/task_verbs.dart';
 import '../../fleet/domain/unsent_write.dart';
 import '../data/holding_area_models.dart';
 import '../data/holding_area_repository.dart';
@@ -234,7 +233,7 @@ class HoldingAreaState extends Equatable {
   String reasonFor( String filer ) => reasons[ filer ] ?? '';
 
   /// What the operator did to this row that has not landed, if anything.
-  String? unsentLabelFor( String taskId ) => unsent[ taskId ]?.label;
+  String? unsentLabelFor( String taskId ) => unsentLabelOf( unsent, taskId );
 
   /// Whether one persona's rows are on screen. Folded unless the operator said otherwise.
   bool isExpanded( String filer ) => expanded.contains( filer );
@@ -253,7 +252,8 @@ class HoldingAreaState extends Equatable {
 /// its poll timer then runs against whichever screen is showing. See [PanePollingMixin].
 class HoldingAreaBloc extends Bloc<HoldingAreaEvent, HoldingAreaState>
     with PaneVisibilityMixin<HoldingAreaEvent, HoldingAreaState>,
-        PanePollingMixin<HoldingAreaEvent, HoldingAreaState> {
+        PanePollingMixin<HoldingAreaEvent, HoldingAreaState>,
+        ConnectivityRefresh<HoldingAreaState> {
   final HoldingAreaRepository _repo;
   final TaskWriteRepository   _writes;
   final NetworkConnectivityService _network;
@@ -261,13 +261,6 @@ class HoldingAreaBloc extends Bloc<HoldingAreaEvent, HoldingAreaState>
   // Optional and used only for the reassignment roster, so the pane still shows held work
   // when the arbiter is unreachable or a test does not need the owner control.
   final FleetRepository? _fleet;
-
-  StreamSubscription<NetworkState>? _connectivitySub;
-
-  /// The network state before the latest edge.
-  ///
-  /// It is seeded from the service when [startConnectivityRefresh] first runs.
-  NetworkState _previousNetworkState = NetworkState.unknown;
 
   /// Creates the bloc; [network] and [fleet] are optional.
   HoldingAreaBloc(
@@ -309,7 +302,7 @@ class HoldingAreaBloc extends Bloc<HoldingAreaEvent, HoldingAreaState>
   ) async {
     if ( state.unsent.isEmpty ) return;
 
-    final outcome = await retryUnsentWrites( state.unsent, _send );
+    final outcome = await retryUnsentWrites( state.unsent, ( w ) => resendUnsentWrite( _writes, w ) );
 
     emit( state.copyWith(
       unsent           : outcome.remaining,
@@ -318,41 +311,17 @@ class HoldingAreaBloc extends Bloc<HoldingAreaEvent, HoldingAreaState>
     ) );
   }
 
-  // Sends one remembered write through the door it came from. The door follows what the
-  // write changes: a PATCH carrying a status is refused with a 422.
-  Future<void> _send( UnsentWrite write ) {
-    final verb = write.verb;
-    if ( verb != null ) {
-      return _writes.transition( id: write.taskId, verb: verb );
-    }
-    return _writes.patchFields(
-      id           : write.taskId,
-      priority     : write.priority,
-      ownerPersona : write.ownerPersona,
-    );
-  }
+  @override
+  NetworkConnectivityService get connectivity => _network;
 
-  Map<String, UnsentWrite> _withUnsent( UnsentWrite write ) =>
-      <String, UnsentWrite>{ ...state.unsent, write.taskId : write };
-
-  /// Refreshes on the connectivity-restored edge only, after retrying unsent writes.
+  /// Retries unsent writes, then refetches, on each edge to a usable network.
   ///
-  /// Restored means `connected` or `limited`.
-  ///
-  /// Firing on every state change would also refetch on the way down, into a connection
-  /// that just failed.
-  void startConnectivityRefresh() {
-    // A pane opens after the service has settled, so its first edge is judged against the state it opened in.
-    if ( _connectivitySub == null ) _previousNetworkState = _network.currentState;
-    _connectivitySub ??= _network.networkStateStream.listen( ( state ) {
-      final previous        = _previousNetworkState;
-      _previousNetworkState = state;
-      // The same rule as the task list; see `shouldRetryOnNetworkEdge`.
-      if ( !shouldRetryOnNetworkEdge( previous, state ) ) return;
-      // The retry goes first; see `_onRetryUnsent`.
-      add( const HoldingAreaUnsentRetryRequested() );
-      add( const HoldingAreaRefreshRequested() );
-    } );
+  /// The retry goes first, as in the task list.
+  /// A refetch first would repaint the row without the operator's write, then change it again.
+  @override
+  void onNetworkRestored() {
+    add( const HoldingAreaUnsentRetryRequested() );
+    add( const HoldingAreaRefreshRequested() );
   }
 
   Future<void> _onRefresh(
@@ -369,12 +338,7 @@ class HoldingAreaBloc extends Bloc<HoldingAreaEvent, HoldingAreaState>
         total      : page.total,
       ) );
     } on DioException catch ( e ) {
-      // A cancelled poll is the lifecycle rule working, not an error to show.
-      if ( CancelToken.isCancel( e ) ) {
-        emit( state.copyWith( loading: false ) );
-        return;
-      }
-      emit( state.copyWith( loading: false, error: e.message ?? 'request failed' ) );
+      emit( state.copyWith( loading: false, error: fetchErrorLine( e ) ) );
     } on HoldingAreaFetchException catch ( e ) {
       emit( state.copyWith( loading: false, error: e.message ) );
     }
@@ -391,19 +355,14 @@ class HoldingAreaBloc extends Bloc<HoldingAreaEvent, HoldingAreaState>
       // failure is kept: a refusal from the server has its own words and would never clear.
       emit( state.copyWith(
         batchNotice : _writeError( e ),
-        unsent      : isTransportFailure( e )
-            ? _withUnsent( UnsentWrite(
-                taskId : event.id,
-                label  : verbLabel( event.verb.name ),
-                verb   : event.verb,
-              ) )
-            : state.unsent,
+        unsent      : withUnsentWriteIfTransport(
+          state.unsent, e, UnsentWrite.forVerb( event.id, event.verb ) ),
       ) );
       return;
     }
     // The write landed, so whatever this row was carrying is no longer unsent.
     if ( state.unsent.containsKey( event.id ) ) {
-      emit( state.copyWith( unsent: { ...state.unsent }..remove( event.id ) ) );
+      emit( state.copyWith( unsent: withoutUnsentWrite( state.unsent, event.id ) ) );
     }
     // Refetch rather than drop the row locally: an approved row leaves this pane, and the
     // server may have only queued it (a 202). The fetch proves the row left.
@@ -481,11 +440,7 @@ class HoldingAreaBloc extends Bloc<HoldingAreaEvent, HoldingAreaState>
       } on Object catch ( e ) {
         firstFailure ??= e;
         if ( isTransportFailure( e ) ) {
-          marks[ id ] = UnsentWrite(
-            taskId : id,
-            label  : verbLabel( verb( id ).name ),
-            verb   : verb( id ),
-          );
+          marks[ id ] = UnsentWrite.forVerb( id, verb( id ) );
         }
       }
     }
@@ -528,19 +483,13 @@ class HoldingAreaBloc extends Bloc<HoldingAreaEvent, HoldingAreaState>
       // dropped connection is remembered in `unsent` like a verb.
       emit( state.copyWith(
         batchNotice : _writeError( e ),
-        unsent      : isTransportFailure( e )
-            ? _withUnsent( UnsentWrite(
-                taskId       : event.id,
-                label        : event.priority != null ? 'Priority' : 'Owner',
-                priority     : event.priority,
-                ownerPersona : event.ownerPersona,
-              ) )
-            : state.unsent,
+        unsent      : withUnsentWriteIfTransport( state.unsent, e, UnsentWrite.forField(
+          event.id, priority: event.priority, ownerPersona: event.ownerPersona ) ),
       ) );
       return;
     }
     if ( state.unsent.containsKey( event.id ) ) {
-      emit( state.copyWith( unsent: { ...state.unsent }..remove( event.id ) ) );
+      emit( state.copyWith( unsent: withoutUnsentWrite( state.unsent, event.id ) ) );
     }
     add( const HoldingAreaRefreshRequested() );
   }
@@ -552,17 +501,8 @@ class HoldingAreaBloc extends Bloc<HoldingAreaEvent, HoldingAreaState>
     HoldingAreaRosterRequested event,
     Emitter<HoldingAreaState> emit,
   ) async {
-    final fleet = _fleet;
-    if ( fleet == null ) return;
-
-    try {
-      final composite = await fleet.fetchState();
-      emit( state.copyWith( reassignTargets: activeReassignTargets( composite ) ) );
-    } on FleetApiException {
-      // The phone cannot see the fleet. The held set is fine; the roster is empty.
-    } on DioException {
-      // Includes the cancelled case, which is the lifecycle rule working.
-    }
+    final targets = await readReassignTargets( _fleet );
+    if ( targets != null ) emit( state.copyWith( reassignTargets: targets ) );
   }
 
   // Folds or unfolds one persona's rows. Opening one group does not close the others, so
@@ -592,12 +532,5 @@ class HoldingAreaBloc extends Bloc<HoldingAreaEvent, HoldingAreaState>
     if ( e is TaskWriteException ) return e.message;
     if ( e is DioException ) return e.message ?? 'write failed';
     return e.toString();
-  }
-
-  @override
-  Future<void> close() {
-    _connectivitySub?.cancel();
-    _connectivitySub = null;
-    return super.close();
   }
 }

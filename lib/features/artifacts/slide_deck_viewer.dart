@@ -1,7 +1,10 @@
+import 'dart:io';
+
 import 'package:flutter/material.dart';
 
 import '../../core/di/service_locator.dart';
 import '../../services/artifacts/io_file_service.dart';
+import '../../shared/widgets/error_snack_bar.dart';
 
 /// Metadata card + open-in-external-app for PPTX/PDF slide decks.
 class SlideDeckViewer extends StatefulWidget {
@@ -24,35 +27,23 @@ class SlideDeckViewer extends StatefulWidget {
 class _SlideDeckViewerState extends State<SlideDeckViewer> {
   bool _loading = false;
 
-  Future<void> _open() async {
-    setState( () => _loading = true );
-    try {
-      final svc  = ServiceLocator.instance<IoFileService>();
-      final file = await svc.downloadToCache( widget.deckPath, '${widget.jobId}.pptx' );
-      await svc.openExternalApp( file );
-    } catch ( e ) {
-      if ( mounted ) {
-        ScaffoldMessenger.of( context ).showSnackBar(
-          SnackBar( content: Text( 'Open failed: $e' ), backgroundColor: Colors.red ),
-        );
-      }
-    } finally {
-      if ( mounted ) setState( () => _loading = false );
-    }
-  }
+  Future<void> _open()  => _withDeck( ( svc, file ) => svc.openExternalApp( file ),  'Open' );
 
-  Future<void> _share() async {
+  Future<void> _share() => _withDeck( ( svc, file ) => svc.shareToExternalApp( file ), 'Share' );
+
+  /// Downloads the deck to the cache, then runs [action] on the file.
+  ///
+  /// Ensures:
+  ///   - the buttons are disabled while it runs
+  ///   - a failure shows "[verbLabel] failed: …" in a red snack bar
+  Future<void> _withDeck( Future<void> Function( IoFileService svc, File file ) action, String verbLabel ) async {
     setState( () => _loading = true );
     try {
       final svc  = ServiceLocator.instance<IoFileService>();
       final file = await svc.downloadToCache( widget.deckPath, '${widget.jobId}.pptx' );
-      await svc.shareToExternalApp( file );
+      await action( svc, file );
     } catch ( e ) {
-      if ( mounted ) {
-        ScaffoldMessenger.of( context ).showSnackBar(
-          SnackBar( content: Text( 'Share failed: $e' ), backgroundColor: Colors.red ),
-        );
-      }
+      if ( mounted ) showErrorSnackBar( context, '$verbLabel failed: $e' );
     } finally {
       if ( mounted ) setState( () => _loading = false );
     }

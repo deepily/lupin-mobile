@@ -5,10 +5,7 @@
 /// Design: `src/rnd/v0.1.7/2026.05.06-mobile-port-plans/voice-persona/`
 library;
 
-DateTime? _parseDt( dynamic v ) =>
-    v == null ? null : DateTime.tryParse( v.toString() );
-
-String? _asStr( dynamic v ) => v is String ? v : null;
+import '../../../core/utils/json_fields.dart';
 
 /// Per-session voice and persona allocation.
 ///
@@ -59,14 +56,14 @@ class VoicePersona {
   /// The UI styles `overflow` and `borrowed` badges differently.
   factory VoicePersona.fromJson( Map<String, dynamic> json ) {
     return VoicePersona(
-      name        : _asStr( json["name"] ),
-      voiceId     : _asStr( json["voice_id"] ),
-      icon        : _asStr( json["icon"] ),
-      color       : _asStr( json["color"] ),
+      name        : asOrNull<String>( json["name"] ),
+      voiceId     : asOrNull<String>( json["voice_id"] ),
+      icon        : asOrNull<String>( json["icon"] ),
+      color       : asOrNull<String>( json["color"] ),
       borrowed    : json["borrowed"] == true,
       overflow    : json["overflow"] == true,
-      assignedAt  : _parseDt( json["assigned_at"] ),
-      displayName : _asStr( json["display_name"] ),
+      assignedAt  : parseDateTime( json["assigned_at"]?.toString() ),
+      displayName : asOrNull<String>( json["display_name"] ),
     );
   }
 

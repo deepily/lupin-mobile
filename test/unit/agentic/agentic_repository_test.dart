@@ -194,6 +194,51 @@ void main() {
       expect( plain.containsKey( 'monopolize' ),   isFalse, reason: 'unset → omitted (server default false)' );
     } );
 
+    // Row 0e8edfd7: these keys were pinned by each request's toJson before it was deleted.
+    test( 'swe team, BFE and test suite send their queue directives top-level', () async {
+      final bodies = <Map<String, dynamic>>[];
+      adapter.handlers[ 'POST /api/v2/submit' ] = ( opts ) {
+        bodies.add( opts.data as Map<String, dynamic> );
+        return jsonBody( _submitResp( 'x-1' ) );
+      };
+      await repo.submitSweTeam( const SweTeamRequest( task: 't', websocketId: 'ws', scheduledAt: 'at', monopolize: true ) );
+      await repo.submitBugFixExpediter( const BugFixExpediterRequest( deadJobId: 'd', websocketId: 'ws', scheduledAt: 'at', monopolize: true ) );
+      await repo.submitTestSuite( const TestSuiteRequest( websocketId: 'ws', scheduledAt: 'at' ) );
+
+      final want = [
+        { 'websocket_id': 'ws', 'scheduled_at': 'at', 'monopolize': true },
+        { 'websocket_id': 'ws', 'scheduled_at': 'at', 'monopolize': true },
+        { 'websocket_id': 'ws', 'scheduled_at': 'at' },
+      ];
+      for ( var i = 0; i < want.length; i++ ) {
+        want[ i ].forEach( ( k, v ) => expect( bodies[ i ][ k ], v, reason: 'body $i: $k' ) );
+        for ( final k in [ 'websocket_id', 'scheduled_at', 'monopolize' ] ) {
+          expect( ( bodies[ i ][ 'args' ] as Map ).containsKey( k ), isFalse, reason: 'body $i: $k is not an agent arg' );
+        }
+      }
+      expect( bodies[ 2 ].containsKey( 'monopolize' ), isFalse, reason: 'test suite has no monopolize' );
+    } );
+
+    // Row 5809bcdd: podcast and presentation pinned these keys in their toJson before it was deleted.
+    test( 'podcast and presentation send scheduled_at and monopolize top-level', () async {
+      final bodies = <Map<String, dynamic>>[];
+      adapter.handlers[ 'POST /api/v2/submit' ] = ( opts ) {
+        bodies.add( opts.data as Map<String, dynamic> );
+        return jsonBody( _submitResp( 'x-2' ) );
+      };
+      await repo.submitPodcast( const PodcastGeneratorRequest( researchSource: 'r', scheduledAt: 'at', monopolize: true ) );
+      await repo.submitPresentation( const PresentationGeneratorRequest( sourcePath: 's', scheduledAt: 'at', monopolize: true ) );
+
+      for ( var i = 0; i < bodies.length; i++ ) {
+        expect( bodies[ i ][ 'scheduled_at' ], 'at', reason: 'body $i' );
+        expect( bodies[ i ][ 'monopolize' ], isTrue, reason: 'body $i' );
+        for ( final k in [ 'scheduled_at', 'monopolize' ] ) {
+          expect( ( bodies[ i ][ 'args' ] as Map ).containsKey( k ), isFalse, reason: 'body $i: $k is not an agent arg' );
+        }
+      }
+      expect( bodies, hasLength( 2 ) );
+    } );
+
     test( 'needs_input from /api/v2/submit surfaces as AgenticApiException naming the missing args', () async {
       adapter.handlers[ 'POST /api/v2/submit' ] = ( _ ) => jsonBody( {
         'path': 'needs_input', 'status': 'needs_input', 'route_reason': 'args_incomplete_no_park',

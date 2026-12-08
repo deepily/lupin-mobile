@@ -624,7 +624,7 @@ class TranscriptStreamBloc extends Bloc<TranscriptEvent, TranscriptViewState>
         : [ ...state.blocks, ...b.blocks ];
 
     emit( state.copyWith(
-      blocks         : _evict( blocks ),
+      blocks         : _evictOldestFirst( blocks ),
       fileEpoch      : b.fileEpoch ?? state.fileEpoch,
       lastNextOffset : b.nextOffset ?? state.lastNextOffset,
       oldestOffset   : e.replace
@@ -685,7 +685,7 @@ class TranscriptStreamBloc extends Bloc<TranscriptEvent, TranscriptViewState>
     }
 
     emit( state.copyWith(
-      blocks         : _evict( [ ...state.blocks, ...f.blocks ] ),
+      blocks         : _evictOldestFirst( [ ...state.blocks, ...f.blocks ] ),
       fileEpoch      : incoming ?? state.fileEpoch,
       lastNextOffset : f.nextOffset ?? state.lastNextOffset,
       oldestOffset   : state.oldestOffset ?? f.offset,
@@ -756,9 +756,6 @@ class TranscriptStreamBloc extends Bloc<TranscriptEvent, TranscriptViewState>
   // on the server. One block larger than the whole ring is kept, not dropped, because
   // evicting it would leave an empty console while the server had sent something. It is the
   // one case where the buffer can exceed [ringBytes].
-  List<TranscriptBlock> _evict( List<TranscriptBlock> blocks ) =>
-      _evictOldestFirst( blocks );
-
   List<TranscriptBlock> _evictOldestFirst( List<TranscriptBlock> blocks ) {
     if ( blocks.isEmpty ) return blocks;
 

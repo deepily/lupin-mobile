@@ -1,9 +1,8 @@
 /// The Notifications inbox is hidden from the home screen — Rick, 2026-09-23: the inbox is
 /// superfluous, it has been replaced by the Lupin Focus tab. Hide it, don't delete it.
 ///
-/// ⚠️ PAIRED WITH `_kShowNotificationsInbox` IN `home_screen.dart`, DELIBERATELY — same
-/// shape as `trust_dashboard_hidden_test.dart`. Flipping the flag back to `true` turns
-/// this file red; flip both on purpose.
+/// This file is paired with `_kShowNotificationsInbox` in `home_screen.dart`.
+/// Setting that flag back to `true` turns this file red, so change both together.
 ///
 /// **Two doors, both asserted**: the grid card and the app-bar Inbox icon. Absences are
 /// asserted by text and tooltip, never by `Icons.inbox_outlined` — the Holding Area card
@@ -15,9 +14,9 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:lupin_mobile/features/home/home_screen.dart';
 
 void main() {
-  /// Tall enough to lay the whole lazy list out at once — see the trap documented in
-  /// `trust_dashboard_hidden_test.dart`: a card below the fold is never built, so an
-  /// absence against a short viewport proves nothing.
+  /// Mounts the home screen tall enough to build the whole lazy list.
+  ///
+  /// A card below the fold is never built, so an absence on a short screen proves nothing.
   Future<void> mountHome( WidgetTester tester ) async {
     tester.view.physicalSize     = const Size( 360, 4000 );
     tester.view.devicePixelRatio = 1.0;

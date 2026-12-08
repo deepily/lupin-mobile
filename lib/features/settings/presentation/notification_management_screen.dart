@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../../shared/widgets/settings_section_header.dart';
 import '../../../core/testing/test_keys.dart';
 import '../../../services/push/notification_sender_label.dart';
 import '../../notifications/data/notification_models.dart';
@@ -145,7 +146,7 @@ class _NotificationManagementScreenState
           ),
           const Divider(),
 
-          const _SectionHeader( 'More' ),
+          const SettingsSectionHeader( 'More' ),
           ListTile(
             key      : const Key( TestKeys.notifMgmtOpenSound ),
             leading  : const Icon( Icons.volume_up_outlined ),
@@ -251,24 +252,6 @@ class _SurfaceSection extends StatelessWidget {
     'urgent' => 'Urgent',
     _        => priority,
   };
-}
-
-class _SectionHeader extends StatelessWidget {
-  final String text;
-  const _SectionHeader( this.text );
-
-  @override
-  Widget build( BuildContext context ) {
-    return Padding(
-      padding: const EdgeInsets.fromLTRB( 16, 16, 16, 8 ),
-      child: Text(
-        text,
-        style: Theme.of( context ).textTheme.labelLarge?.copyWith(
-          color: Theme.of( context ).colorScheme.primary,
-        ),
-      ),
-    );
-  }
 }
 
 // ── Mute by sender and quiet hours ──
@@ -410,7 +393,7 @@ class _MutedSendersSection extends StatelessWidget {
             child: ListView(
               shrinkWrap: true,
               children: [
-                const _SectionHeader( 'Mute which sender?' ),
+                const SettingsSectionHeader( 'Mute which sender?' ),
                 for ( final s in available )
                   ListTile(
                     key   : Key( '${TestKeys.notifMgmtMutePickPrefix}${s.key}' ),

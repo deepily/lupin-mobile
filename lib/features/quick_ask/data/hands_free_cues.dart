@@ -1,8 +1,13 @@
+import 'dart:async';
+import 'dart:io';
 import 'dart:math' as math;
-import 'dart:typed_data';
 
-import 'package:audioplayers/audioplayers.dart';
+import 'package:flutter/foundation.dart';
+import 'package:just_audio/just_audio.dart';
+import 'package:path_provider/path_provider.dart';
 
+import '../../../core/logging/logger.dart';
+import '../../../services/audio/lupin_media_handler.dart';
 import '../domain/earbud_taps.dart';
 
 /// Plays the tone for each [HandsFreeCue].
@@ -11,34 +16,86 @@ abstract interface class HandsFreeCuePlayer {
   Future<void> play( HandsFreeCue cue );
 }
 
-/// The real player: short tones built in memory, played through the media stream.
+/// The real player: short tones built in memory, played through just_audio.
 ///
-/// The media stream reaches the earbuds. Playing it also keeps this app the one
-/// Android sends the next earbud press to.
+/// The media stream reaches the earbuds.
+/// Android sends an earbud press to the app whose player started last, so each tone also wins the next press.
+/// It must be just_audio, as the podcast uses: Android never logged the audioplayers tone players as started.
+/// The player takes no audio focus, so a tone pauses nothing.
 class ToneCuePlayer implements HandsFreeCuePlayer {
-  final AudioPlayer _player;
-  final Map<HandsFreeCue, Uint8List> _tones = {
-    for ( final cue in HandsFreeCue.values ) cue: CueTones.wav( cue ),
-  };
+  final AudioPlayer Function()                  _create;
+  final Future<String> Function( HandsFreeCue ) _toneFile;
+  AudioPlayer? _player;
 
-  /// Creates the player; [player] is a test seam, production passes nothing.
-  ToneCuePlayer( { AudioPlayer? player } ) : _player = player ?? AudioPlayer() {
-    _player.setAudioContext( const AudioContext(
-      android: AudioContextAndroid(
-        contentType : AndroidContentType.sonification,
-        usageType   : AndroidUsageType.media,
-        audioFocus  : AndroidAudioFocus.gainTransientMayDuck,
-      ),
-    ) );
-  }
+  /// Creates the player; [create] and [toneFile] are test seams, production passes nothing.
+  ///
+  /// The player is built on the first [play], after `AudioService.init` has run.
+  ToneCuePlayer( { AudioPlayer Function()? create, Future<String> Function( HandsFreeCue )? toneFile } )
+      : _create   = create ?? _newPlayer,
+        _toneFile = toneFile ?? CueToneFiles.path;
+
+  static AudioPlayer _newPlayer() => AudioPlayer( handleInterruptions: false, handleAudioSessionActivation: false );
 
   /// Plays [cue], cutting off one still playing.
   ///
-  /// Each `play` takes audio focus again and audioplayers releases only the latest request, so the stop keeps focus from leaking.
+  /// Ensures:
+  ///   - returns once the tone is loaded, without waiting for it to end
+  ///   - a tone that fails to play is logged, never thrown later
   @override
   Future<void> play( HandsFreeCue cue ) async {
-    await _player.stop();
-    await _player.play( BytesSource( _tones[ cue ]! ) );
+    try {
+      final player = _player ??= _create();
+      await player.stop();
+      await player.setFilePath( await _toneFile( cue ) );
+      // just_audio's play() completes only when playback stops, so it is not awaited.
+      unawaited( player.play().catchError( ( Object e, StackTrace s ) => _logFailure( cue, e, s ) ) );
+    } catch ( e, s ) {
+      // A later cue's stop() interrupts this one's load; that, or a missing file, must not escape.
+      _logFailure( cue, e, s );
+    }
+  }
+
+  void _logFailure( HandsFreeCue cue, Object e, StackTrace s ) =>
+      Logger.warning( 'cue: ${ cue.name } failed: $e', tag: LupinMediaHandler.logTag, error: e, stackTrace: s );
+}
+
+/// Each tone as a WAV file in the app's support folder, since just_audio plays files.
+///
+/// The support folder, not the cache: Android may clear the cache while the app runs.
+class CueToneFiles {
+  CueToneFiles._();
+
+  /// Where the files go; a test seam, production uses the app's support folder.
+  @visibleForTesting
+  static Future<Directory> Function() directory = getApplicationSupportDirectory;
+
+  static final Map<HandsFreeCue, Future<String>> _writing = {};
+
+  /// The path of [cue]'s tone file, writing the file when it is missing.
+  ///
+  /// Ensures:
+  ///   - the file at the returned path holds exactly [CueTones.wav] for [cue]
+  ///   - a file deleted since the last call is written again
+  ///   - calls that overlap share one write
+  static Future<String> path( HandsFreeCue cue ) async {
+    final file = File( '${ ( await directory() ).path }/hands-free-cue-${ cue.name }.wav' );
+    final writing = _writing[ cue ];
+    if ( writing != null ) return writing;
+    if ( await file.exists() ) {
+      final started = _writing[ cue ];
+      return started ?? Future<String>.value( file.path );
+    }
+    // A block body: an arrow would return the removed Future itself, and whenComplete would wait on it forever.
+    return _writing[ cue ] ??= _write( file, cue ).whenComplete( () { _writing.remove( cue ); } );
+  }
+
+  /// Writes beside the file, then renames it into place.
+  ///
+  /// So a crash mid-write never leaves a short file at [file].
+  static Future<String> _write( File file, HandsFreeCue cue ) async {
+    final part = File( '${ file.path }.part' );
+    await part.writeAsBytes( CueTones.wav( cue ), flush: true );
+    return ( await part.rename( file.path ) ).path;
   }
 }
 

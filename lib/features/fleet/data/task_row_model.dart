@@ -1,5 +1,7 @@
 import 'task_row_schema.dart';
 
+import '../../../core/utils/json_fields.dart';
+
 /// One task-store row, as the shared row widget consumes it.
 ///
 /// Maps the `/api/tasks` wire shape onto the twelve cells of [RowSchema].
@@ -77,7 +79,7 @@ class TaskRowModel {
       status             : ( json[ 'status' ] as String? ) ?? '',
       priority           : json[ 'priority' ] as String?,
       blockedBy          : _blockers( json[ 'blocked_by' ] ),
-      nextChaseTs        : _ts( json[ 'next_chase_ts' ] ),
+      nextChaseTs        : parseDateTime( json[ 'next_chase_ts' ] ),
       accountableManager : json[ 'accountable_manager' ] as String?,
       createdBy          : json[ 'created_by' ] as String?,
       project            : json[ 'project' ] as String?,
@@ -114,13 +116,6 @@ class TaskRowModel {
         .whereType<Map<String, dynamic>>()
         .map( TaskBlocker.fromJson )
         .toList( growable: false );
-  }
-
-  // A malformed timestamp parses to null instead of throwing. `next_chase_ts` is
-  // operator-set and can arrive malformed, and one bad date must not fail a 500-row pane.
-  static DateTime? _ts( dynamic raw ) {
-    if ( raw is! String || raw.isEmpty ) return null;
-    return DateTime.tryParse( raw );
   }
 }
 

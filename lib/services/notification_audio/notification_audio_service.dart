@@ -11,6 +11,13 @@ import '../../core/logging/logger.dart';
 import '../push/notification_tap_payload.dart';
 import 'notification_preferences.dart';
 
+/// How long speaking [text] may take before it is presumed stuck.
+///
+/// It is 30 s plus the text at a slow 8 characters a second.
+/// The on-device completion bound and the orchestrator's playback ceiling and outer net all derive from it,
+/// so the bounds cannot drift apart.
+Duration speechCompletionBound( String text ) => Duration( seconds: 30 + text.length ~/ 8 );
+
 /// Android notification channel ids.
 ///
 /// Each must match the `RawResourceAndroidNotificationSound` filename, without its extension, in
@@ -263,7 +270,7 @@ class NotificationAudioService {
   ///
   /// It is 30 s plus the text at a slow 8 characters a second, unless a bound was injected.
   Duration completionBoundFor( String text ) =>
-      _completionBound ?? Duration( seconds: 30 + text.length ~/ 8 );
+      _completionBound ?? speechCompletionBound( text );
 
   void _ensureHandlers() {
     if ( _handlersSet ) return;

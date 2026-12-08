@@ -6,6 +6,10 @@ import 'package:flutter/foundation.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:record/record.dart';
 
+import '../../core/logging/logger.dart';
+import '../audio/lupin_media_handler.dart';
+import 'peak_meter.dart';
+
 /// Typed failure for every ASR error path.
 ///
 /// The paths are a denied microphone permission, a recorder failure, an HTTP non-200, a network failure
@@ -26,14 +30,12 @@ class AsrException implements Exception {
 /// Push-to-talk record, upload and transcript for the focus-mode voice reply.
 ///
 /// Bundles the recorder lifecycle, temp-file cleanup and typed [AsrException] mapping around the
-/// multipart upload. That cohesion does not belong in the generic `HttpService` wrapper; the multipart
-/// mechanics follow the pattern in `http_service.dart`.
+/// multipart upload. That cohesion does not belong in the generic `HttpService` wrapper.
 ///
 /// Endpoint: `POST /api/v2/transcribe` (lupin `v2_ask.py`). It needs the bearer the injected [dio]
 /// already carries and answers `{ transcription, trace: { stt_ms, upload_bytes } }`. A 422 means an empty
 /// upload or no recognisable speech; a 503 carries Retry-After because the GPU is busy.
-/// The MP3 sibling endpoint queues a multimodal job, the wrong tool for chat replies; see the
-/// deprecation note on `HttpService.uploadAndTranscribe`.
+/// The MP3 sibling endpoint queues a multimodal job, the wrong tool for chat replies.
 /// Design: src/docs/decisions/README.md (R-ASR-v2-door)
 class AsrService {
   final Dio           _dio;
@@ -52,6 +54,9 @@ class AsrService {
 
   /// Path of the transcription endpoint.
   static const String endpointPath = '/api/v2/transcribe';
+
+  /// The silence message: an empty 200 and a 422 "no speech" both surface as this.
+  static const String emptyTranscriptMessage = 'Transcription came back empty';
 
   /// The capture format: Ogg/Opus, mono, 32 kbps.
   ///
@@ -99,6 +104,11 @@ class AsrService {
   /// The capture log compares the file size with how long the microphone was open. A capture held for
   /// 3.0 s that yields 2.6 s of audio has dropped 0.4 s, and no single number shows that; the pair does.
   DateTime? _captureStartedAt;
+
+  /// Reads the capture's level while the microphone is open.
+  ///
+  /// It feeds the earbud trace.
+  late final PeakMeter _meter = PeakMeter( read: () async => ( await _recorder.getAmplitude() ).current );
 
   /// True while a capture is in flight on this recorder.
   ///
@@ -495,6 +505,7 @@ class AsrService {
     }
     _setActivePath( path );
     _captureStartedAt = _clock();
+    _meter.start();
   }
 
   /// Recordings handed out by [stopToFile] and not yet discarded.
@@ -514,6 +525,7 @@ class AsrService {
   ///   - [AsrException] if the recorder fails to stop or produced no file
   Future<String> stopToFile() async {
     String? stopped;
+    _meter.stop();
     try {
       stopped = await _recorder.stop();
     } catch ( e ) {
@@ -532,10 +544,9 @@ class AsrService {
     _pendingUploadPaths.add( filePath );
     final startedAt = _captureStartedAt;
     _captureStartedAt = null;
-    _logCaptureSize(
-      filePath,
-      startedAt == null ? null : _clock().difference( startedAt ),
-    );
+    final heldFor = startedAt == null ? null : _clock().difference( startedAt );
+    _logCaptureSize( filePath, heldFor );
+    _traceCapture( filePath, heldFor );
     return filePath;
   }
 
@@ -615,7 +626,7 @@ class AsrService {
         'AsrService: transcript (${transcript.length} chars) from $seconds: [$transcript]',
       );
       if ( transcript.isEmpty ) {
-        throw const AsrException( 'Transcription came back empty' );
+        throw const AsrException( emptyTranscriptMessage );
       }
       return transcript;
     } on DioException catch ( e ) {
@@ -623,7 +634,7 @@ class AsrService {
       // The v2 endpoint says "nothing was heard" with a 422 rather than an empty 200, and "GPU busy, try
       // again" with a 503; both read better to a user than a raw transport message.
       if ( status == 422 ) {
-        throw const AsrException( 'Transcription came back empty', statusCode: 422 );
+        throw const AsrException( emptyTranscriptMessage, statusCode: 422 );
       }
       if ( status == 503 ) {
         throw const AsrException( 'The server is busy transcribing. Try again in a few seconds.', statusCode: 503 );
@@ -659,11 +670,29 @@ class AsrService {
   ///
   /// The recorder's own cancel() deletes it too; this is a second guard.
   Future<void> cancelRecording() async {
+    _meter.stop();
     final path = _activePath;
     _setActivePath( null );
     _captureStartedAt = null;
     await _recorder.cancel();
     if ( path != null ) _deleteQuietly( File( path ) );
+  }
+
+  /// Puts one capture line in the earbud trace.
+  ///
+  /// The line gives how long the microphone was open, the file size and the peak level.
+  ///
+  /// Ensures:
+  ///   - never throws, whatever the file system does
+  void _traceCapture( String path, Duration? heldFor ) {
+    int? bytes;
+    try {
+      bytes = File( path ).lengthSync();
+    } catch ( _ ) {
+      bytes = null;
+    }
+    final held = heldFor == null ? 'unknown' : ( heldFor.inMilliseconds / 1000.0 ).toStringAsFixed( 2 );
+    Logger.info( 'capture: held=${ held }s bytes=${ bytes ?? "unreadable" } ${ _meter.describe() }', tag: LupinMediaHandler.logTag );
   }
 
   void _deleteQuietly( File f ) {

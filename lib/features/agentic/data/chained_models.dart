@@ -41,15 +41,6 @@ class ResearchToPodcastRequest {
     if ( maxSegments != null           ) 'max_segments' : maxSegments,
     if ( dryRun                        ) 'dry_run'      : dryRun,
   };
-
-  /// Builds the JSON body of this job's own submit endpoint.
-  Map<String, dynamic> toJson() => {
-    'query'                                          : query,
-    if ( budget != null                ) 'budget'           : budget,
-    if ( targetLanguages.isNotEmpty    ) 'target_languages' : targetLanguages,
-    if ( maxSegments != null           ) 'max_segments'     : maxSegments,
-    if ( dryRun                        ) 'dry_run'          : dryRun,
-  };
 }
 
 // ─────────────────────────────────────────────
@@ -91,18 +82,6 @@ class ResearchToPresentationRequest {
   static const submitCommand = 'agent router go to research to presentation';
   /// Builds the `args` map of the `/api/v2/submit` body, without queue directives.
   Map<String, dynamic> toSubmitArgs() => {
-    'query'                                              : query,
-    if ( budget != null                  ) 'budget'                   : budget,
-    if ( targetDurationMinutes != null   ) 'target_duration_minutes'  : targetDurationMinutes,
-    if ( theme != null                   ) 'theme'                    : theme,
-    if ( audience != null                ) 'audience'                 : audience,
-    if ( audienceContext != null         ) 'audience_context'         : audienceContext,
-    if ( leadModel != null               ) 'lead_model'               : leadModel,
-    if ( dryRun                          ) 'dry_run'                  : dryRun,
-  };
-
-  /// Builds the JSON body of this job's own submit endpoint.
-  Map<String, dynamic> toJson() => {
     'query'                                              : query,
     if ( budget != null                  ) 'budget'                   : budget,
     if ( targetDurationMinutes != null   ) 'target_duration_minutes'  : targetDurationMinutes,

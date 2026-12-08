@@ -11,7 +11,6 @@ import '../auth/domain/auth_event.dart';
 import '../auth/domain/auth_state.dart';
 import '../claude_code/domain/claude_code_bloc.dart';
 import '../claude_code/presentation/session_list_screen.dart';
-import '../decision_proxy/presentation/trust_dashboard_screen.dart';
 import '../fleet_status/presentation/fleet_status_screen.dart';
 import '../focus_mode/presentation/focus_mode_screen.dart' show kLupinFocusTitle;
 import '../fleet/presentation/pane_host_screen.dart';
@@ -19,6 +18,7 @@ import '../task_list/domain/task_list_bloc.dart';
 import '../task_list/presentation/task_list_pane.dart';
 import '../holding_area/domain/holding_area_bloc.dart';
 import '../holding_area/presentation/holding_area_pane.dart';
+import '../background_jobs/presentation/background_jobs_route.dart';
 import '../finished_tasks/domain/finished_tasks_bloc.dart';
 import '../finished_tasks/presentation/finished_tasks_screen.dart';
 import '../broadcast/domain/broadcast_bloc.dart';
@@ -29,19 +29,7 @@ import '../../services/audio/podcast_catalog.dart';
 import '../queue/domain/queue_bloc.dart';
 import '../queue/presentation/queue_dashboard_screen.dart';
 import '../settings/presentation/notification_audio_settings_screen.dart';
-
-/// Whether the Trust Dashboard is offered anywhere on the home screen.
-///
-/// False: the dashboard is back-burnered, so both entry points are closed.
-/// The screen, its bloc, its repository and its tests are kept and still pass.
-/// Setting this to true brings both entry points back unchanged.
-///
-/// The flag exists because the dashboard has a known, unfixed defect, and
-/// hiding it keeps anyone from meeting the defect by accident.
-const bool _kShowTrustDashboard = false;
-// The defect: DecisionProxyState.props compares a length ( trust.trustStates.length )
-// instead of the values, so the screen stops updating when trust changes in place
-// at a constant count. The flag hides the screen; it does not fix that.
+import '../../shared/widgets/nav_card.dart';
 
 /// Whether the Notifications inbox is offered anywhere on the home screen.
 ///
@@ -77,22 +65,6 @@ class LupinHomeScreen extends StatelessWidget {
                 }
               },
             ),
-          // Hidden with the card below — see `_kShowTrustDashboard`. Both doors close
-          // together on purpose: leaving the app-bar shield behind would have made the
-          // feature "hidden" in exactly the way that still puts it one tap away.
-          if ( _kShowTrustDashboard )
-            IconButton(
-              tooltip  : 'Trust',
-              icon     : const Icon( Icons.shield_outlined ),
-              onPressed: () {
-                final s = context.read<AuthBloc>().state;
-                if ( s is AuthAuthenticated ) {
-                  Navigator.of( context ).push( MaterialPageRoute(
-                    builder: ( _ ) => TrustDashboardScreen( userEmail: s.email ),
-                  ) );
-                }
-              },
-            ),
           IconButton(
             key      : const Key( TestKeys.homeSettingsButton ),
             tooltip  : 'Settings',
@@ -120,7 +92,7 @@ class LupinHomeScreen extends StatelessWidget {
         //
         // ONE deliberate exception, Rick 2026-09-23: Lupin Focus goes FIRST — "it's
         // the one I use the most lately." The rest keep the web's order.
-        _NavCard(
+        NavCard(
           key        : const Key( TestKeys.homeLupinFocusCard ),
           icon       : Icons.center_focus_strong_outlined,
           title      : kLupinFocusTitle,
@@ -131,7 +103,7 @@ class LupinHomeScreen extends StatelessWidget {
           onTap      : () => Navigator.of( context ).popUntil( ( route ) => route.isFirst ),
         ),
         const SizedBox( height: 12 ),
-        _NavCard(
+        NavCard(
           icon       : Icons.smart_toy_outlined,
           title      : 'Agentic Jobs',
           subtitle   : 'Submit deep research, podcast, presentation and more',
@@ -143,7 +115,7 @@ class LupinHomeScreen extends StatelessWidget {
           ) ),
         ),
         const SizedBox( height: 12 ),
-        _NavCard(
+        NavCard(
           icon       : Icons.terminal_outlined,
           title      : 'Claude Code',
           subtitle   : 'Interactive Claude Code sessions',
@@ -154,11 +126,11 @@ class LupinHomeScreen extends StatelessWidget {
             ),
           ) ),
         ),
-        // Superseded by the Lupin Focus tab — see `_kShowNotificationsInbox`. Spacer
-        // inside the guard, same reason as the Trust Dashboard card below.
+        // Superseded by the Lupin Focus tab — see `_kShowNotificationsInbox`. The spacer is
+        // inside the guard, or hiding the card would leave a gap where it used to be.
         if ( _kShowNotificationsInbox ) ...[
           const SizedBox( height: 12 ),
-          _NavCard(
+          NavCard(
             icon       : Icons.inbox_outlined,
             title      : 'Notifications',
             subtitle   : 'View notification inbox',
@@ -173,7 +145,7 @@ class LupinHomeScreen extends StatelessWidget {
           ),
         ],
         const SizedBox( height: 12 ),
-        _NavCard(
+        NavCard(
           key        : const Key( TestKeys.homeBroadcastCard ),
           icon       : Icons.campaign_outlined,
           title      : 'Broadcast',
@@ -191,7 +163,7 @@ class LupinHomeScreen extends StatelessWidget {
           ) ),
         ),
         const SizedBox( height: 12 ),
-        _NavCard(
+        NavCard(
           key        : const Key( TestKeys.homeFleetStatusCard ),
           icon       : Icons.groups_outlined,
           title      : 'Fleet Status',
@@ -215,7 +187,7 @@ class LupinHomeScreen extends StatelessWidget {
           ) ),
         ),
         const SizedBox( height: 12 ),
-        _NavCard(
+        NavCard(
           key        : const Key( TestKeys.homeFinishedTasksCard ),
           icon       : Icons.task_alt_outlined,
           title      : 'Finished Tasks',
@@ -239,7 +211,7 @@ class LupinHomeScreen extends StatelessWidget {
         // arrive on a socket frame only `app.dart` can route and its tally has to
         // survive leaving the pane. That asymmetry is deliberate and is explained at
         // both registration sites.
-        _NavCard(
+        NavCard(
           key        : const Key( TestKeys.homeTaskListCard ),
           icon       : Icons.checklist_outlined,
           title      : 'Task List',
@@ -253,7 +225,7 @@ class LupinHomeScreen extends StatelessWidget {
           ) ),
         ),
         const SizedBox( height: 12 ),
-        _NavCard(
+        NavCard(
           key        : const Key( TestKeys.homeHoldingAreaCard ),
           icon       : Icons.inbox_outlined,
           title      : 'Holding Area',
@@ -267,7 +239,7 @@ class LupinHomeScreen extends StatelessWidget {
           ) ),
         ),
         const SizedBox( height: 12 ),
-        _NavCard(
+        NavCard(
           icon       : Icons.queue_outlined,
           title      : 'Job Queue',
           subtitle   : 'View and manage CJ Flow jobs',
@@ -279,7 +251,17 @@ class LupinHomeScreen extends StatelessWidget {
           ) ),
         ),
         const SizedBox( height: 12 ),
-        _NavCard(
+        NavCard(
+          key        : const Key( TestKeys.homeBackgroundJobsCard ),
+          icon       : Icons.schedule_outlined,
+          title      : 'Background Jobs',
+          subtitle   : 'Every background job: health, switches, run now',
+          onTap      : () => Navigator.of( context ).push( MaterialPageRoute(
+            builder: ( _ ) => backgroundJobsScreen(),
+          ) ),
+        ),
+        const SizedBox( height: 12 ),
+        NavCard(
           key        : const Key( TestKeys.homePodcastsCard ),
           icon       : Icons.podcasts,
           title      : 'Podcasts',
@@ -288,54 +270,7 @@ class LupinHomeScreen extends StatelessWidget {
             builder: ( _ ) => PodcastListScreen( catalog: ServiceLocator.get<PodcastCatalog>() ),
           ) ),
         ),
-        // Back-burnered and therefore hidden — see `_kShowTrustDashboard`. The spacer is
-        // inside the guard too, or hiding the card would leave a 24 dp gap in the list
-        // where it used to be, which reads as a rendering bug rather than an absence.
-        if ( _kShowTrustDashboard ) ...[
-          const SizedBox( height: 12 ),
-          _NavCard(
-            icon       : Icons.shield_outlined,
-            title      : 'Trust Dashboard',
-            subtitle   : 'Manage decision proxy approvals',
-            onTap      : () {
-              final s = context.read<AuthBloc>().state;
-              if ( s is AuthAuthenticated ) {
-                Navigator.of( context ).push( MaterialPageRoute(
-                  builder: ( _ ) => TrustDashboardScreen( userEmail: s.email ),
-                ) );
-              }
-            },
-          ),
-        ],
       ] ),
-    );
-  }
-}
-
-class _NavCard extends StatelessWidget {
-  final IconData icon;
-  final String   title;
-  final String   subtitle;
-  final VoidCallback onTap;
-
-  const _NavCard( {
-    super.key,
-    required this.icon,
-    required this.title,
-    required this.subtitle,
-    required this.onTap,
-  } );
-
-  @override
-  Widget build( BuildContext context ) {
-    return Card(
-      child: ListTile(
-        leading  : Icon( icon, size: 32 ),
-        title    : Text( title ),
-        subtitle : Text( subtitle ),
-        trailing : const Icon( Icons.chevron_right ),
-        onTap    : onTap,
-      ),
     );
   }
 }

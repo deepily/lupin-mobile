@@ -2,6 +2,7 @@ import 'dart:convert';
 
 import 'package:dio/dio.dart';
 
+import '../../../core/utils/json_fields.dart';
 import 'doc_link.dart';
 import 'doc_models.dart';
 import 'doc_podcast.dart';
@@ -60,7 +61,7 @@ class DocRepository {
       }
 
       final mediaType = ( res.headers.value( "content-type" ) ?? "" ).trim();
-      return _toContent( mediaType, bytes );
+      return toContent( mediaType, bytes );
     } on DioException catch ( e ) {
       throw DocApiException(
         e.message ?? "Could not reach the document server.",
@@ -72,10 +73,7 @@ class DocRepository {
   /// Maps a media type plus its bytes onto a renderable DocContent.
   ///
   /// It is public so tests can cover the dispatch without a live Dio.
-  static DocContent toContent( String mediaType, List<int> bytes ) =>
-      _toContent( mediaType, bytes );
-
-  static DocContent _toContent( String mediaType, List<int> bytes ) {
+  static DocContent toContent( String mediaType, List<int> bytes ) {
     final lower = mediaType.toLowerCase();
 
     if ( lower.startsWith( "image/" ) ) {
@@ -157,7 +155,7 @@ class DocRepository {
       if ( status == 201 || status == 200 ) {
         return DocUploadResult.fromJson( Map<String, dynamic>.from( data as Map ) );
       }
-      final detail = data is Map ? data[ "detail" ] : null;
+      final detail = fastApiDetail( data );
       if ( status == 409 ) {
         final d = detail is Map ? detail : const {};
         throw DocUploadConflict(
@@ -179,20 +177,20 @@ class DocRepository {
 
   /// Asks whether a podcast can be made of [scopePath].
   ///
-  /// It calls `GET /api/podcast-proxy/from-viewer/check`.
+  /// It calls `GET /api/approved-jobs/from-viewer/check`.
   ///
   /// Requires:
   ///   - [scopePath] is the document as `<scope>/<path within scope>`
   ///
   /// Ensures:
   ///   - 200 returns the file's name and size
-  ///   - a refusal (400 with the door's code, 403 for an API key) raises [DocApiException]
+  ///   - a refusal (400 with the door's code, including `bad_option`; 403 for an API key) raises [DocApiException]
   ///     carrying the server's own sentence and the status
   ///   - a transport failure raises [DocApiException] with no status
   Future<DocPodcastFacts> checkPodcast( String scopePath ) async {
     try {
       final res = await _dio.get<dynamic>(
-        "/api/podcast-proxy/from-viewer/check",
+        "/api/approved-jobs/from-viewer/check",
         queryParameters: { "path": scopePath },
         options        : Options( validateStatus: ( _ ) => true ),
       );
@@ -211,7 +209,7 @@ class DocRepository {
 
   /// Starts a podcast of [scopePath].
   ///
-  /// It calls `POST /api/podcast-proxy/from-viewer`.
+  /// It calls `POST /api/approved-jobs/from-viewer`.
   ///
   /// Requires:
   ///   - [scopePath] is the document as `<scope>/<path within scope>`
@@ -224,7 +222,7 @@ class DocRepository {
   Future<DocPodcastStarted> startPodcast( String scopePath ) async {
     try {
       final res = await _dio.post<dynamic>(
-        "/api/podcast-proxy/from-viewer",
+        "/api/approved-jobs/from-viewer",
         data   : { "path": scopePath },
         options: Options( validateStatus: ( _ ) => true ),
       );
@@ -233,7 +231,7 @@ class DocRepository {
       if ( status >= 200 && status < 300 && data is Map && data[ "job_id" ] is String ) {
         return DocPodcastStarted( jobId: data[ "job_id" ] as String );
       }
-      final detail = data is Map ? data[ "detail" ] : null;
+      final detail = fastApiDetail( data );
       if ( status == 409 && detail is Map && detail[ "job_id" ] is String ) {
         return DocPodcastStarted( jobId: detail[ "job_id" ] as String, alreadyStarted: true );
       }
@@ -261,7 +259,7 @@ class DocRepository {
       final status = res.statusCode ?? 0;
       final data   = res.data;
       if ( status < 200 || status >= 300 || data == null ) {
-        final detail = data?[ "detail" ]?.toString();
+        final detail = fastApiDetail( data )?.toString();
         throw DocApiException(
           detail ?? "The document server returned status $status.",
           statusCode: status,
@@ -315,9 +313,8 @@ class DocRepository {
   static String _detailFrom( List<int> bytes, int status ) {
     try {
       final decoded = jsonDecode( _decode( bytes ) );
-      if ( decoded is Map && decoded[ "detail" ] != null ) {
-        return decoded[ "detail" ].toString();
-      }
+      final detail = fastApiDetail( decoded );
+      if ( detail != null ) return detail.toString();
     } catch ( _ ) {
       // A non-JSON error body falls through to the generic message.
     }

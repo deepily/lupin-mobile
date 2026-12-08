@@ -20,6 +20,8 @@ plus one per features/<name>.
 """
 import json, os, re, shutil, subprocess, sys, tempfile
 
+from git_util import bucket, sha
+
 ROOT     = os.path.dirname( os.path.dirname( os.path.abspath( __file__ ) ) )
 BASELINE = os.path.join( ROOT, "tool", "data", "doc_coverage_baseline.json" )
 RULE     = "PUBLIC_MEMBER_API_DOCS"
@@ -42,16 +44,6 @@ def parse_machine( text ):
         f = re.split( r"(?<!\\)\|", line )
         if len( f ) >= 8 and f[ 2 ] == RULE: hits.append( f[ 3 ].replace( "\\|", "|" ) )
     return hits
-
-
-def bucket( path ):
-    """Return ( top, feature_or_None ) for a path containing a lib/ segment."""
-    path  = path.replace( "\\", "/" )
-    path  = path[ 4: ] if path.startswith( "lib/" ) else path.split( "/lib/", 1 )[ -1 ]
-    rel   = path.split( "/" )
-    top   = rel[ 0 ] if len( rel ) > 1 else "(lib root)"
-    feat  = f"features/{rel[ 1 ]}" if top == "features" and len( rel ) > 2 else None
-    return top, feat
 
 
 def tally( hits ):
@@ -78,10 +70,6 @@ def run_analyzer():
         return r.stdout.replace( d + "/", "" )   # non-zero exit just means infos exist; the output is the verdict
 
 
-def sha():
-    return subprocess.run( [ "git", "rev-parse", "--short", "HEAD" ], cwd=ROOT, capture_output=True, text=True ).stdout.strip()
-
-
 def compare( now, base ):
     """Return list of 'bucket: base -> now' strings for every bucket that grew."""
     grew = []
@@ -101,8 +89,8 @@ def main( argv ):
     if now[ "total" ] == 0 and "|" not in text: print( "ANALYZER OUTPUT EMPTY OR UNPARSEABLE" ); return 2
     if write:
         os.makedirs( os.path.dirname( BASELINE ), exist_ok=True )
-        json.dump( { "_captured_at_sha": sha(), "rule": "public_member_api_docs", **now }, open( BASELINE, "w" ), indent=2 )
-        print( f"WROTE {BASELINE} — total {now[ 'total' ]} at {sha()}" ); return 0
+        json.dump( { "_captured_at_sha": sha( ROOT ), "rule": "public_member_api_docs", **now }, open( BASELINE, "w" ), indent=2 )
+        print( f"WROTE {BASELINE} — total {now[ 'total' ]} at {sha( ROOT )}" ); return 0
     if not os.path.exists( BASELINE ): print( f"BASELINE MISSING — {BASELINE}. Run with --write." ); return 2
     base = json.load( open( BASELINE ) )
     grew = compare( now, base )

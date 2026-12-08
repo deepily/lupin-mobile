@@ -1,10 +1,12 @@
 /// Earbud presses become a tap or a double tap, each doing what its on-screen button does.
 library;
 
+import 'dart:async';
+import 'dart:io';
 import 'dart:typed_data';
 
 import 'package:audio_service/audio_service.dart';
-import 'package:audioplayers/audioplayers.dart';
+import 'package:just_audio/just_audio.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:fake_async/fake_async.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -53,6 +55,28 @@ void main() {
     test( 'a "next track" press is a double tap at once', () => fakeAsync( ( clock ) {
       reader.press( MediaButton.next );
       expect( seen, [ EarbudGesture.double ] );
+    } ) );
+
+    test( 'a play press just after "next track" is its echo and reports nothing', () => fakeAsync( ( clock ) {
+      reader.press( MediaButton.next );
+      clock.elapse( const Duration( milliseconds: 299 ) );
+      reader.press( MediaButton.media );
+      clock.elapse( const Duration( seconds: 1 ) );
+      expect( seen, [ EarbudGesture.double ] );
+    } ) );
+
+    test( 'dispose cancels the echo window, so no timer outlives the reader', () => fakeAsync( ( clock ) {
+      reader.press( MediaButton.next );
+      reader.dispose();
+      expect( clock.pendingTimers, isEmpty );
+    } ) );
+
+    test( 'a play press once the echo window has passed is a single tap again', () => fakeAsync( ( clock ) {
+      reader.press( MediaButton.next );
+      clock.elapse( EarbudTapReader.defaultEchoWindow );
+      reader.press( MediaButton.media );
+      clock.elapse( EarbudTapReader.defaultWindow );
+      expect( seen, [ EarbudGesture.double, EarbudGesture.single ] );
     } ) );
 
     test( 'a "next track" press drops a press still waiting', () => fakeAsync( ( clock ) {
@@ -118,22 +142,113 @@ void main() {
   } );
 
   group( 'ToneCuePlayer', () {
-    test( 'a cue stops the one still playing first, so audio focus is not left held', () async {
-      registerFallbackValue( BytesSource( Uint8List( 0 ) ) );
-      registerFallbackValue( const AudioContext() );
-      final player = _MockAudioPlayer();
-      when( () => player.setAudioContext( any() ) ).thenAnswer( ( _ ) async {} );
-      when( () => player.stop() ).thenAnswer( ( _ ) async {} );
-      when( () => player.play( any() ) ).thenAnswer( ( _ ) async {} );
-      final cues = ToneCuePlayer( player: player );
+    late _MockAudioPlayer   player;
+    late int                built;
+    late List<HandsFreeCue> asked;
+    late ToneCuePlayer      cues;
+    late Completer<void>    playing;
 
+    setUp( () {
+      player  = _MockAudioPlayer();
+      built   = 0;
+      asked   = [];
+      playing = Completer<void>();
+      when( () => player.stop() ).thenAnswer( ( _ ) async {} );
+      when( () => player.setFilePath( any() ) ).thenAnswer( ( _ ) async => const Duration( milliseconds: 60 ) );
+      // A real just_audio play() completes only when playback stops.
+      when( () => player.play() ).thenAnswer( ( _ ) => playing.future );
+      cues = ToneCuePlayer(
+        create   : () { built++; return player; },
+        toneFile : ( cue ) async { asked.add( cue ); return '/tmp/${ cue.name }.wav'; },
+      );
+    } );
+
+    test( 'no player is built until the first cue', () {
+      expect( built, 0 );
+    } );
+
+    test( 'a cue stops the one still playing, loads its own file and plays it', () async {
       await cues.play( HandsFreeCue.started );
       await cues.play( HandsFreeCue.stopped );
-
       verifyInOrder( [
-        () => player.stop(), () => player.play( any() ),
-        () => player.stop(), () => player.play( any() ),
+        () => player.stop(), () => player.setFilePath( '/tmp/started.wav' ), () => player.play(),
+        () => player.stop(), () => player.setFilePath( '/tmp/stopped.wav' ), () => player.play(),
       ] );
+      expect( asked, [ HandsFreeCue.started, HandsFreeCue.stopped ] );
+      expect( built, 1 );
+    } );
+
+    test( 'play returns without waiting for the tone to end', () async {
+      await cues.play( HandsFreeCue.ready ).timeout( const Duration( seconds: 1 ) );
+      expect( playing.isCompleted, isFalse );
+    } );
+
+    test( 'a tone whose load fails is logged, not thrown, and the next cue still plays', () async {
+      var fail = true;
+      when( () => player.setFilePath( any() ) ).thenAnswer( ( _ ) async {
+        if ( fail ) throw StateError( 'interrupted' );
+        return const Duration( milliseconds: 60 );
+      } );
+      await cues.play( HandsFreeCue.ready );
+      verifyNever( () => player.play() );
+      fail = false;
+      await cues.play( HandsFreeCue.started );
+      verify( () => player.play() ).called( 1 );
+    } );
+
+    test( 'a tone file that cannot be found is logged, not thrown', () async {
+      final missing = ToneCuePlayer( create: () => player, toneFile: ( _ ) async => throw const FileSystemException( 'gone' ) );
+      await missing.play( HandsFreeCue.ready );
+      verifyNever( () => player.play() );
+    } );
+
+    test( 'a tone that fails while playing is not thrown into the next cue', () async {
+      await cues.play( HandsFreeCue.ready );
+      playing.completeError( StateError( 'no audio' ) );
+      await pumpEventQueue();
+      playing = Completer<void>();
+      await cues.play( HandsFreeCue.started );
+      verify( () => player.play() ).called( 2 );
+    } );
+  } );
+
+  group( 'CueToneFiles', () {
+    late Directory dir;
+    late Future<Directory> Function() original;
+
+    setUp( () {
+      dir      = Directory.systemTemp.createTempSync( 'cue-tone-files' );
+      original = CueToneFiles.directory;
+      CueToneFiles.directory = () async => dir;
+    } );
+
+    tearDown( () {
+      CueToneFiles.directory = original;
+      dir.deleteSync( recursive: true );
+    } );
+
+    test( 'the first call writes the tone, and the file holds exactly its bytes', () async {
+      final path = await CueToneFiles.path( HandsFreeCue.started );
+      expect( File( path ).readAsBytesSync(), CueTones.wav( HandsFreeCue.started ) );
+      expect( File( '$path.part' ).existsSync(), isFalse );
+    } );
+
+    test( 'a file deleted since the last call is written again', () async {
+      final path = await CueToneFiles.path( HandsFreeCue.sent );
+      File( path ).deleteSync();
+      expect( await CueToneFiles.path( HandsFreeCue.sent ), path );
+      expect( File( path ).readAsBytesSync(), CueTones.wav( HandsFreeCue.sent ) );
+    } );
+
+    test( 'overlapping first calls share one path and leave a whole file', () async {
+      final paths = await Future.wait( [ for ( var i = 0; i < 5; i++ ) CueToneFiles.path( HandsFreeCue.ready ) ] );
+      expect( paths.toSet(), hasLength( 1 ) );
+      expect( File( paths.first ).readAsBytesSync(), CueTones.wav( HandsFreeCue.ready ) );
+    } );
+
+    test( 'each cue has its own file', () async {
+      final paths = { for ( final cue in HandsFreeCue.values ) await CueToneFiles.path( cue ) };
+      expect( paths, hasLength( HandsFreeCue.values.length ) );
     } );
   } );
 

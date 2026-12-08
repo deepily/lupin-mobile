@@ -1,6 +1,6 @@
 ---
 capability: logging-and-redaction
-pin_algorithm: py3.13.xebd695/dart-analyzer-parseString/7.7.1
+pin_algorithm: py3.13.xd4331a/dart-analyzer-parseString/7.7.1
 pins:
   - lupin-mobile:lib.core.logging.error_summary.describeFailure@b31c9f692d
   - lupin-mobile:lib.core.logging.log_file_store.LogFileStore@f19760f1d0
@@ -10,10 +10,11 @@ pins:
   - lupin-mobile:lib.core.logging.logger.LogEntry@69fbad1c8d
   - lupin-mobile:lib.core.logging.logger.LogDestination@d7e205477e
   - lupin-mobile:lib.core.logging.logger.ConsoleLogDestination@a3d6987277
-  - lupin-mobile:lib.core.logging.logger.FileLogDestination@a150fff58d
+  - lupin-mobile:lib.core.logging.logger.FileLogDestination@a5d7eff3fb
   - lupin-mobile:lib.core.logging.logger.RemoteLogDestination@1136787a56
-  - lupin-mobile:lib.core.logging.logger.Logger@ad8ac5179d
+  - lupin-mobile:lib.core.logging.logger.Logger@b17362e7b8
   - lupin-mobile:lib.core.logging.logger.TaggedLogger@cca31c8816
+  - lupin-mobile:lib.core.utils.coalescing_runner.CoalescingRunner@59c2e13605
 ---
 # Logging and redaction
 
@@ -24,7 +25,8 @@ pins:
 - Levels are `verbose`, `debug`, `info`, `warning`, `error` and `critical`. The console shows everything in debug builds and warnings and above in release.
 - `Logger.setGlobalContext( LogContext )` stamps user id, session id and feature on later entries.
 - `FileLogDestination` buffers 100 entries and flushes at once on `error` and above. At 10 MB it rotates and keeps 5 files. The buffer holds at most 1000 entries and the oldest drop first.
-- The file destination writes through `LogFileStore`, which `StorageManager` implements. The interface keeps `logger.dart` free of storage imports.
+- `Logger.removeDestination` drops one destination, so a replaced uploader leaves the logger before its successor joins.
+- The file destination writes through `LogFileStore`, which `StorageManager` implements. The interface keeps `logger.dart` free of storage imports. Writes go through a `CoalescingRunner`: one pass at a time, and a burst of `run` calls earns one follow-up pass.
 - `redactSecrets( line )` masks JWTs, `Authorization` values and values of fields named like `token`, `password`, `secret` or `api_key`. Count fields such as `max_tokens` keep their numbers.
 - `describeFailure( error )` returns the type, plus the offset for a `FormatException`, and never the message.
 

@@ -8,6 +8,7 @@ import 'package:lupin_mobile/features/agentic/data/presentation_models.dart';
 import 'package:lupin_mobile/features/agentic/data/swe_team_models.dart';
 import 'package:lupin_mobile/features/agentic/data/test_fix_expediter_models.dart';
 import 'package:lupin_mobile/features/agentic/data/test_suite_models.dart';
+import 'package:lupin_mobile/features/queue/data/queue_models.dart';
 
 void main() {
   // ─────────────────────────────────────────────
@@ -41,7 +42,7 @@ void main() {
   // ─────────────────────────────────────────────
   group( 'TfeResumeResponse', () {
     test( 'fromJson parses all fields', () {
-      final r = TfeResumeResponse.fromJson( {
+      final r = ResumeCheckpointResponse.fromJson( {
         'status'          : 'queued',
         'resumed_job_id'  : 'tfe-001',
         'original_job_id' : 'tfe-000',
@@ -56,26 +57,41 @@ void main() {
       expect( r.phaseName,        'fix_apply' );
       expect( r.resumeCount,      1           );
     } );
+
+    test( 'a missing status takes the word the resume-from call supplies', () {
+      final r = ResumeCheckpointResponse.fromJson(
+        { 'resumed_job_id': 'a', 'original_job_id': 'b' },
+        statusIfMissing: 'resumed',
+      );
+      expect( r.status, 'resumed' );
+    } );
+
+    test( 'a missing status is an error for the checkpoint resume', () {
+      expect(
+        () => ResumeCheckpointResponse.fromJson( { 'resumed_job_id': 'a', 'original_job_id': 'b' } ),
+        throwsA( isA<TypeError>() ),
+      );
+    } );
   } );
 
   // ─────────────────────────────────────────────
   // DeepResearchRequest
   // ─────────────────────────────────────────────
   group( 'DeepResearchRequest', () {
-    test( 'toJson includes required query only when optionals absent', () {
-      final j = const DeepResearchRequest( query: 'AI trends' ).toJson();
+    test( 'toSubmitArgs includes required query only when optionals absent', () {
+      final j = const DeepResearchRequest( query: 'AI trends' ).toSubmitArgs();
       expect( j[ 'query'    ], 'AI trends' );
       expect( j.containsKey( 'budget'   ), isFalse );
       expect( j.containsKey( 'dry_run'  ), isFalse );
     } );
 
-    test( 'toJson includes optionals when set', () {
+    test( 'toSubmitArgs includes optionals when set', () {
       final j = const DeepResearchRequest(
         query   : 'test',
         budget  : 5.0,
         dryRun  : true,
         audience: 'expert',
-      ).toJson();
+      ).toSubmitArgs();
       expect( j[ 'budget'   ], 5.0     );
       expect( j[ 'dry_run'  ], true    );
       expect( j[ 'audience' ], 'expert' );
@@ -107,18 +123,18 @@ void main() {
   // PodcastGeneratorRequest
   // ─────────────────────────────────────────────
   group( 'PodcastGeneratorRequest', () {
-    test( 'toJson serialises researchSource', () {
-      final j = const PodcastGeneratorRequest( researchSource: '/reports/dr-1.md' ).toJson();
-      expect( j[ 'research_source' ], '/reports/dr-1.md' );
-      expect( j.containsKey( 'target_languages' ), isFalse );
+    test( 'toSubmitArgs serialises researchSource as research', () {
+      final j = const PodcastGeneratorRequest( researchSource: '/reports/dr-1.md' ).toSubmitArgs();
+      expect( j[ 'research' ], '/reports/dr-1.md' );
+      expect( j.containsKey( 'languages' ), isFalse );
     } );
 
-    test( 'toJson includes target_languages when non-empty', () {
+    test( 'toSubmitArgs includes languages when non-empty', () {
       final j = const PodcastGeneratorRequest(
         researchSource : 'src',
         targetLanguages: [ 'en', 'es' ],
-      ).toJson();
-      expect( j[ 'target_languages' ], [ 'en', 'es' ] );
+      ).toSubmitArgs();
+      expect( j[ 'languages' ], [ 'en', 'es' ] );
     } );
   } );
 
@@ -126,19 +142,19 @@ void main() {
   // PresentationGeneratorRequest
   // ─────────────────────────────────────────────
   group( 'PresentationGeneratorRequest', () {
-    test( 'toJson serialises sourcePath', () {
-      final j = const PresentationGeneratorRequest( sourcePath: '/reports/dr-1.md' ).toJson();
-      expect( j[ 'source_path' ], '/reports/dr-1.md' );
+    test( 'toSubmitArgs serialises sourcePath as source', () {
+      final j = const PresentationGeneratorRequest( sourcePath: '/reports/dr-1.md' ).toSubmitArgs();
+      expect( j[ 'source' ], '/reports/dr-1.md' );
       expect( j.containsKey( 'theme'       ), isFalse );
       expect( j.containsKey( 'render_only' ), isFalse );
     } );
 
-    test( 'toJson includes render_only when true', () {
+    test( 'toSubmitArgs includes render_only when true', () {
       final j = const PresentationGeneratorRequest(
         sourcePath : 'src',
         renderOnly : true,
         theme      : 'dark',
-      ).toJson();
+      ).toSubmitArgs();
       expect( j[ 'render_only' ], true   );
       expect( j[ 'theme'       ], 'dark' );
     } );
@@ -148,15 +164,15 @@ void main() {
   // SweTeamRequest
   // ─────────────────────────────────────────────
   group( 'SweTeamRequest', () {
-    test( 'toJson serialises task', () {
-      final j = const SweTeamRequest( task: 'fix the bug' ).toJson();
+    test( 'toSubmitArgs serialises task', () {
+      final j = const SweTeamRequest( task: 'fix the bug' ).toSubmitArgs();
       expect( j[ 'task' ], 'fix the bug' );
-      expect( j.containsKey( 'trust_mode' ), isFalse );
     } );
 
-    test( 'toJson includes trust_mode when set', () {
-      final j = const SweTeamRequest( task: 't', trustMode: 'active' ).toJson();
-      expect( j[ 'trust_mode' ], 'active' );
+    // Row f53ee491: the server retired the trust system in v0.2.5, trust_mode argument included.
+    test( 'the submit args do not carry trust_mode', () {
+      const r = SweTeamRequest( task: 't', budget: 5, leadModel: 'm' );
+      expect( r.toSubmitArgs().containsKey( 'trust_mode' ), isFalse );
     } );
   } );
 
@@ -164,17 +180,17 @@ void main() {
   // BugFixExpediterRequest
   // ─────────────────────────────────────────────
   group( 'BugFixExpediterRequest', () {
-    test( 'toJson serialises deadJobId', () {
-      final j = const BugFixExpediterRequest( deadJobId: 'bfe-xyz' ).toJson();
+    test( 'toSubmitArgs serialises deadJobId', () {
+      final j = const BugFixExpediterRequest( deadJobId: 'bfe-xyz' ).toSubmitArgs();
       expect( j[ 'dead_job_id' ], 'bfe-xyz' );
       expect( j.containsKey( 'extra_context' ), isFalse );
     } );
 
-    test( 'toJson includes extra_context when set', () {
+    test( 'toSubmitArgs includes extra_context when set', () {
       final j = const BugFixExpediterRequest(
         deadJobId   : 'bfe-1',
         extraContext: 'timeout in phase 3',
-      ).toJson();
+      ).toSubmitArgs();
       expect( j[ 'extra_context' ], 'timeout in phase 3' );
     } );
   } );
@@ -183,18 +199,18 @@ void main() {
   // TestSuiteRequest
   // ─────────────────────────────────────────────
   group( 'TestSuiteRequest', () {
-    test( 'toJson includes default test_types', () {
-      final j = const TestSuiteRequest().toJson();
+    test( 'toSubmitArgs includes default test_types', () {
+      final j = const TestSuiteRequest().toSubmitArgs();
       expect( j[ 'test_types' ], 'integration,e2e' );
       expect( j.containsKey( 'dry_run' ), isFalse );
     } );
 
-    test( 'toJson includes testTypes and autoFixOnFailure when set', () {
+    test( 'toSubmitArgs includes testTypes and autoFixOnFailure when set', () {
       final j = const TestSuiteRequest(
         testTypes      : 'unit,integration',
         autoFixOnFailure: true,
         dryRun         : true,
-      ).toJson();
+      ).toSubmitArgs();
       expect( j[ 'test_types'         ], 'unit,integration' );
       expect( j[ 'auto_fix_on_failure' ], true              );
       expect( j[ 'dry_run'            ], true               );
@@ -215,8 +231,8 @@ void main() {
   // ResearchToPodcastRequest
   // ─────────────────────────────────────────────
   group( 'ResearchToPodcastRequest', () {
-    test( 'toJson serialises query', () {
-      final j = const ResearchToPodcastRequest( query: 'quantum computing' ).toJson();
+    test( 'toSubmitArgs serialises query', () {
+      final j = const ResearchToPodcastRequest( query: 'quantum computing' ).toSubmitArgs();
       expect( j[ 'query' ], 'quantum computing' );
       expect( j.containsKey( 'budget' ), isFalse );
     } );
@@ -226,12 +242,12 @@ void main() {
   // ResearchToPresentationRequest
   // ─────────────────────────────────────────────
   group( 'ResearchToPresentationRequest', () {
-    test( 'toJson serialises query and theme', () {
+    test( 'toSubmitArgs serialises query and theme', () {
       final j = const ResearchToPresentationRequest(
         query : 'machine learning',
         theme : 'minimal',
         dryRun: true,
-      ).toJson();
+      ).toSubmitArgs();
       expect( j[ 'query'   ], 'machine learning' );
       expect( j[ 'theme'   ], 'minimal'          );
       expect( j[ 'dry_run' ], true               );

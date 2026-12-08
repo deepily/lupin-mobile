@@ -4,9 +4,11 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import '../../../core/testing/test_keys.dart';
 import '../../fleet/data/task_row_model.dart';
 import '../../fleet/data/task_verbs.dart';
+import '../../fleet/presentation/pane_visibility_binding.dart';
 import '../../fleet/presentation/task_row.dart';
 import '../data/task_list_model.dart';
 import '../domain/task_list_bloc.dart';
+import "../../../shared/widgets/error_notice_banner.dart";
 import 'task_group_header.dart';
 import 'task_list_header.dart';
 
@@ -23,31 +25,22 @@ class TaskListPane extends StatefulWidget {
   State<TaskListPane> createState() => _TaskListPaneState();
 }
 
-class _TaskListPaneState extends State<TaskListPane> {
-  // Held as a field, not looked up in `dispose()`. `context.read` walks the element tree,
-  // which is being torn down by then, so the lookup can throw and skip the rest of
-  // dispose. The timer would then survive the pane, polling a screen nobody is looking at
-  // for the life of the process, with no visible symptom beyond battery and data.
-  late final TaskListBloc _bloc;
+class _TaskListPaneState extends State<TaskListPane>
+    with PaneVisibilityBinding<TaskListPane, TaskListBloc> {
+  // The pane is route-scoped, so it is on screen when built; the binding reports it
+  // visible on the first frame, right after this starts the timer.
+  @override
+  void startPaneBloc( TaskListBloc bloc ) => bloc
+    ..startPolling()
+    ..startConnectivityRefresh();
 
   @override
   void initState() {
     super.initState();
-    _bloc = context.read<TaskListBloc>()
-      ..startPolling()
-      ..startConnectivityRefresh();
-    // The pane is on screen the moment it is built, because it is route-scoped.
-    _bloc.onPaneVisible();
     // Read the roster once on mount, not on every poll. It changes only when a seat is
     // spawned or reaped, while the board polls every 60 s on Wi-Fi, so riding the poll
     // would double the request count for a list that almost never moves.
-    _bloc.add( const TaskListRosterRequested() );
-  }
-
-  @override
-  void dispose() {
-    _bloc.onPaneHidden();
-    super.dispose();
+    paneBloc.add( const TaskListRosterRequested() );
   }
 
   @override
@@ -92,7 +85,12 @@ class _TaskListPaneState extends State<TaskListPane> {
           children : [
             header,
             if ( state.incomplete ) _incompleteBanner( context, state ),
-            if ( state.error != null ) _writeNotice( context, state.error! ),
+            if ( state.error != null ) ErrorNoticeBanner(
+              key     : const Key( TestKeys.taskListWriteNotice ),
+              width   : double.infinity,
+              padding : const EdgeInsets.symmetric( vertical: 8, horizontal: 16 ),
+              message : state.error!,
+            ),
             Expanded( child: _list( context, state, model ) ),
           ],
         );
@@ -107,26 +105,6 @@ class _TaskListPaneState extends State<TaskListPane> {
   // since a 202 on a park throws away a quoted decisive sentence and would look like a
   // tap that missed. The 202 is not a failure: the request succeeded and the change did
   // not happen, so the operator is told it is pending review, neither failed nor done.
-  // The notice is a live region, because it appears after a press and a TalkBack user
-  // whose focus is still on the pressed button would otherwise hear nothing. The flag must
-  // sit on the node that carries the words, hence `MergeSemantics` over `Semantics` over
-  // the container, as `TaskRow._verbButton` does; the widget test asserts the flag on the
-  // node the notice's key resolves to.
-  Widget _writeNotice( BuildContext context, String message ) {
-    return MergeSemantics(
-      child : Semantics(
-        liveRegion : true,
-        child      : Container(
-          key     : const Key( TestKeys.taskListWriteNotice ),
-          width   : double.infinity,
-          color   : Theme.of( context ).colorScheme.errorContainer,
-          padding : const EdgeInsets.symmetric( vertical: 8, horizontal: 16 ),
-          child   : Text( message ),
-        ),
-      ),
-    );
-  }
-
   // A short page must say so. `truncated` and `has_more` exist so a partial board cannot
   // pass for a complete one, and the web guards its row cap with a visible banner
   // instead of hoping the board stays small. Pagination was ruled out.
@@ -179,7 +157,7 @@ class _TaskListPaneState extends State<TaskListPane> {
       padding : const EdgeInsets.fromLTRB( TaskGroupHeader.textInset, 4, 16, 4 ),
       child   : TaskRow(
         model        : item.row!,
-        verbs        : _verbsFor( item.row! ),
+        verbs        : enabledVerbNeeds( item.row!.status ),
         ownerOptions : state.reassignTargets,
         // The row wears what the operator did that has not landed: visible state, not only
         // a notice, because the notice says "something failed" while they look at fifty
@@ -203,21 +181,6 @@ class _TaskListPaneState extends State<TaskListPane> {
             ) ),
       ),
     );
-  }
-
-  // Which verbs a row offers, passed as data; both task panes may pass the same list. The
-  // legality lives in `verbLegality`, not here, because two derivations of one rule agree
-  // until they do not, and then the row offers a move the server refuses, which reads as a
-  // broken board. Only the legal verbs are rendered, where the web greys the illegal
-  // ones. A greyed option in a web select costs nothing, but a greyed button in a 360 dp
-  // `Wrap` costs a line of height on every row and puts a dead 48 dp target beside a live
-  // one, on the surface where a mis-tap is likelier than a mis-click. The reason each verb
-  // is unavailable is still computed and tested.
-  List<VerbNeeds> _verbsFor( TaskRowModel row ) {
-    return verbLegality( row.status )
-        .where( ( entry ) => entry.enabled )
-        .map( ( entry ) => entry.needs )
-        .toList( growable: false );
   }
 
   // Flattens groups and rows into one lazy index space, honouring collapse.

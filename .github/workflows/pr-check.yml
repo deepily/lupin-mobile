@@ -8,42 +8,15 @@ env:
   FLUTTER_VERSION: '3.32.0'
 
 jobs:
-  pr-title:
-    name: Check PR Title
-    runs-on: ubuntu-latest
-    
-    steps:
-    - name: Check PR title format
-      uses: amannn/action-semantic-pull-request@v5
-      env:
-        GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-      with:
-        types: |
-          feat
-          fix
-          docs
-          style
-          refactor
-          perf
-          test
-          build
-          ci
-          chore
-          revert
-        requireScope: false
-        subjectPattern: ^(?![A-Z]).+$
-        subjectPatternError: |
-          The subject "{subject}" found in the pull request title "{title}"
-          didn't match the configured pattern. Please ensure that the subject
-          doesn't start with an uppercase character.
-          
+  # No PR title check: titles carry the [LUPIN-MOBILE] prefix, which the semantic-title action rejects (Rick 2026-11-09, row 23c5580e).
+
   size-check:
     name: Check PR Size
     runs-on: ubuntu-latest
     
     steps:
     - name: Check PR size
-      uses: actions/github-script@v6
+      uses: actions/github-script@v7
       with:
         script: |
           const pr = context.payload.pull_request;
@@ -63,7 +36,7 @@ jobs:
             level = 'warning';
           } else {
             message = '❌ Extra Large PR (> 1000 lines) - Please break this down into smaller PRs';
-            level = 'error';
+            level = 'warning';  // advisory only (Rick 2026-11-09, row 23c5580e)
           }
           
           core[level](message);
@@ -83,7 +56,7 @@ jobs:
         channel: 'stable'
         
     - name: Cache Flutter dependencies
-      uses: actions/cache@v3
+      uses: actions/cache@v4
       with:
         path: |
           ~/.pub-cache
@@ -96,9 +69,7 @@ jobs:
     - name: Install dependencies
       run: flutter pub get
       
-    - name: Check formatting
-      run: dart format --output=none --set-exit-if-changed .
-      
+    # No dart format check: the house style is not dart-format style. Rick ruled 2026-11-09 (row 23c5580e).
     - name: Run analyzer
       run: flutter analyze --no-fatal-infos
       

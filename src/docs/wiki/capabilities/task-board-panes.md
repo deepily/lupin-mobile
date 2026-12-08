@@ -1,16 +1,16 @@
 ---
 capability: task-board-panes
-pin_algorithm: py3.13.xebd695/dart-analyzer-parseString/7.7.1
+pin_algorithm: py3.13.xd4331a/dart-analyzer-parseString/7.7.1
 pins:
-  - lupin-mobile:lib.features.task_list.domain.task_list_bloc.TaskListBloc@fcca9ec095
-  - lupin-mobile:lib.features.task_list.data.task_list_repository.TaskListRepository@a33ff907f3
+  - lupin-mobile:lib.features.task_list.domain.task_list_bloc.TaskListBloc@bb5948f4d4
+  - lupin-mobile:lib.features.task_list.data.task_list_repository.TaskListRepository@c3f73e98be
   - lupin-mobile:lib.features.task_list.data.task_list_model.groupTasksByOwner@49cd5fd98e
   - lupin-mobile:lib.features.task_list.data.task_lookup.classifyTaskRef@394868e28f
   - lupin-mobile:lib.features.task_list.data.new_ticket.buildNewTicketPayload@6bacdf8cab
-  - lupin-mobile:lib.features.holding_area.domain.holding_area_bloc.HoldingAreaBloc@675d0af19a
-  - lupin-mobile:lib.features.holding_area.data.holding_area_repository.HoldingAreaRepository@527d4118d4
+  - lupin-mobile:lib.features.holding_area.domain.holding_area_bloc.HoldingAreaBloc@49ed6ccf1c
+  - lupin-mobile:lib.features.holding_area.data.holding_area_repository.HoldingAreaRepository@9a6f192dbb
   - lupin-mobile:lib.features.holding_area.data.holding_area_models.groupByFiler@c15ba1e7f3
-  - lupin-mobile:lib.features.finished_tasks.data.finished_tasks_repository.FinishedTasksRepository@5e6d074c32
+  - lupin-mobile:lib.features.finished_tasks.data.finished_tasks_repository.FinishedTasksRepository@5b77107378
   - lupin-mobile:lib.features.finished_tasks.data.finished_tasks_models.mergeShownEvents@2f04486755
 ---
 # Task board panes

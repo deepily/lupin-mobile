@@ -8,8 +8,10 @@ import '../data/agentic_common_models.dart';
 import '../data/deep_research_models.dart';
 import '../domain/agentic_submission_bloc.dart';
 import '../domain/agentic_submission_event.dart';
+import 'agentic_form_reset.dart';
 import '../domain/agentic_submission_state.dart';
 import '../../../shared/widgets/dictation_text_field.dart';
+import '../../../shared/widgets/error_snack_bar.dart';
 
 /// Form that submits a deep research job.
 ///
@@ -22,19 +24,13 @@ class DeepResearchForm extends StatefulWidget {
   State<DeepResearchForm> createState() => _DeepResearchFormState();
 }
 
-class _DeepResearchFormState extends State<DeepResearchForm> {
+class _DeepResearchFormState extends State<DeepResearchForm> with AgenticFormResetOnOpen<DeepResearchForm> {
   final _queryCtrl    = TextEditingController();
   final _budgetCtrl   = TextEditingController();
   String? _audience;
   bool    _dryRun     = false;
 
   static const _audiences = [ 'beginner', 'general', 'expert', 'academic' ];
-
-  @override
-  void initState() {
-    super.initState();
-    context.read<AgenticSubmissionBloc>().add( const AgenticFormReset() );
-  }
 
   @override
   void dispose() {
@@ -77,9 +73,7 @@ class _DeepResearchFormState extends State<DeepResearchForm> {
               ),
             ) );
           } else if ( state is AgenticSubmissionFailure ) {
-            ScaffoldMessenger.of( context ).showSnackBar(
-              SnackBar( content: Text( state.error ), backgroundColor: Colors.red ),
-            );
+            showErrorSnackBar( context, state.error );
           }
         },
         builder: ( context, state ) {

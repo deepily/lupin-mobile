@@ -23,7 +23,7 @@ void main() {
   ];
 
   Future<void> mountHome( WidgetTester tester ) async {
-    // Tall enough to build the whole lazy list — see trust_dashboard_hidden_test.dart.
+    // Tall enough to build the whole lazy list: a card below the fold is never built.
     tester.view.physicalSize     = const Size( 360, 4000 );
     tester.view.devicePixelRatio = 1.0;
     addTearDown( tester.view.resetPhysicalSize );

@@ -1,8 +1,10 @@
 /// The two answers the doc viewer's podcast button reads from the server.
 ///
-/// They match `GET /api/podcast-proxy/from-viewer/check` and `POST /api/podcast-proxy/from-viewer`.
+/// They match `GET /api/approved-jobs/from-viewer/check` and `POST /api/approved-jobs/from-viewer`.
 /// The classes import neither Flutter nor IO, so they run without a widget harness.
 library;
+
+import '../../../core/utils/json_fields.dart';
 
 /// What the server says about a file it will accept for a podcast.
 class DocPodcastFacts {
@@ -18,7 +20,7 @@ class DocPodcastFacts {
   /// Parses the check's `{ ok, name, size }` body.
   ///
   /// Requires:
-  ///   - [json] carries a string `name`; a missing or non-numeric `size` reads as 0
+  ///   - [json] carries a string `name`; a missing `size` reads as 0, and a non-numeric one throws
   factory DocPodcastFacts.fromJson( Map<String, dynamic> json ) => DocPodcastFacts(
     name : json[ "name" ] as String,
     size : ( json[ "size" ] as num? )?.toInt() ?? 0,
@@ -43,7 +45,7 @@ class DocPodcastStarted {
 ///   - the server's own message when it sent one
 ///   - otherwise "Podcast failed (HTTP <status>)"
 String podcastRefusalText( int status, Object? body ) {
-  final detail = body is Map ? body[ "detail" ] : null;
+  final detail = fastApiDetail( body );
   if ( detail is Map && detail[ "message" ] is String && ( detail[ "message" ] as String ).isNotEmpty ) {
     return detail[ "message" ] as String;
   }

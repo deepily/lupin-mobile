@@ -3,17 +3,17 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../../core/di/service_locator.dart';
 import '../../../core/testing/test_keys.dart';
-import '../../docs/data/doc_repository.dart';
-import '../../docs/presentation/abstract_body.dart';
-import 'podcast_done_actions.dart';
+import '../../../core/utils/stable_sort.dart';
+import '../../../shared/widgets/collapsible_group.dart';
 import '../../../services/notification_filter/notification_stop_list.dart';
 import '../../../services/notification_filter/progress_group_collapse.dart';
+import '../../background_jobs/presentation/background_jobs_route.dart';
 import '../data/notification_models.dart';
 import '../domain/notification_bloc.dart';
 import '../domain/notification_event.dart';
 import '../domain/notification_state.dart';
-import 'interactive_prompt_sheet.dart';
 import 'message_stamp.dart';
+import 'notification_card_body.dart';
 import 'persona_badge.dart';
 import 'sender_dates_screen.dart';
 
@@ -54,9 +54,7 @@ class _ConversationScreenState extends State<ConversationScreen> {
   void initState() {
     super.initState();
     _stopList = widget.stopList ??
-        ( ServiceLocator.isRegistered<NotificationStopList>()
-            ? ServiceLocator.get<NotificationStopList>()
-            : null );
+        ServiceLocator.maybeGet<NotificationStopList>();
     _stopList?.addListener( _onStopListChanged );
     context.read<NotificationBloc>().add( NotificationsLoadConversation(
       senderId  : widget.senderId,
@@ -74,9 +72,10 @@ class _ConversationScreenState extends State<ConversationScreen> {
     if ( mounted ) setState( () {} );
   }
 
-  // A message awaiting a response has no group key, so it is never collapsed.
-  static String? _groupKey( ConversationMessage m ) =>
-      m.responseRequested ? null : m.progressGroupId;
+  static String? _groupKey( ConversationMessage m ) => collapseGroupKey(
+        responseRequested : m.responseRequested,
+        progressGroupId   : m.progressGroupId,
+      );
 
   // Drops stop-listed messages unless the "N hidden" chip was tapped.
   // The bloc state keeps every message.
@@ -91,14 +90,8 @@ class _ConversationScreenState extends State<ConversationScreen> {
   // result so the newest message is on top. It sorts ascending with an index
   // tiebreak instead of sorting descending and reversing, because a reverse
   // would flip tied messages out of wire order.
-  static List<ConversationMessage> _oldestFirst( List<ConversationMessage> ms ) {
-    final indexed = ms.asMap().entries.toList()
-      ..sort( ( a, b ) {
-        final c = a.value.timestamp.compareTo( b.value.timestamp );
-        return c != 0 ? c : a.key.compareTo( b.key );   // stable on ties
-      } );
-    return indexed.map( ( e ) => e.value ).toList( growable: false );
-  }
+  static List<ConversationMessage> _oldestFirst( List<ConversationMessage> ms ) =>
+      stableSortedBy( ms, ( m ) => m.timestamp, growable: false );
 
   @override
   Widget build( BuildContext context ) {
@@ -224,8 +217,10 @@ class _ConversationScreenState extends State<ConversationScreen> {
                             itemBuilder: ( _, i ) {
                               final g = groups[ i ];
                               if ( !g.isCollapsed ) return _MessageCard( message: g.items.single );
-                              return _CollapsedCards(
+                              return CollapsibleGroup(
                                 key   : Key( '${TestKeys.conversationGroupPrefix}${g.key}-${g.latest.id}' ),
+                                togglePrefix : TestKeys.conversationGroupTogglePrefix,
+                                childPadding : const EdgeInsets.only( top: 8 ),
                                 count : g.count,
                                 summary : _MessageCard( message: g.latest ),
                                 children: [ for ( final m in g.items.reversed ) _MessageCard( message: m ) ],
@@ -289,7 +284,7 @@ class _MessageCard extends StatelessWidget {
   Widget build( BuildContext context ) {
     final theme = Theme.of( context );
     final hasResponse = message.responseRequested && message.respondedAt == null;
-    return Card(
+    return JobAlertTap( type: message.type, message: message.message, child: Card(
       child: Padding(
         padding: const EdgeInsets.all( 12 ),
         child: Column(
@@ -298,47 +293,18 @@ class _MessageCard extends StatelessWidget {
             Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
-                Chip(
-                  visualDensity: VisualDensity.compact,
-                  backgroundColor: _stateColor( context ).withValues( alpha: 0.15 ),
-                  side: BorderSide( color: _stateColor( context ) ),
-                  label: Text(
-                    message.state ?? "pending",
-                    style: TextStyle( color: _stateColor( context ), fontSize: 11 ),
-                  ),
-                ),
+                TintedStatusChip( label: message.state ?? "pending", color: _stateColor( context ) ),
               ],
             ),
             const SizedBox( height: 8 ),
-            if ( message.title != null && message.title!.isNotEmpty ) ...[
-              Text(
-                message.title!,
-                style: theme.textTheme.titleMedium,
-              ),
-              const SizedBox( height: 4 ),
-            ],
-            Text( message.message ),
-            if ( message.abstractText != null && message.abstractText!.isNotEmpty ) ...[
-              const SizedBox( height: 8 ),
-              AbstractBody(
-                abstractText : message.abstractText,
-                repository   : ServiceLocator.instance<DocRepository>(),
-              ),
-              PodcastDoneActions( abstractText: message.abstractText ),
-            ],
-            if ( hasResponse ) ...[
-              const SizedBox( height: 12 ),
-              FilledButton.tonalIcon(
-                onPressed: () => InteractivePromptSheet.show(
-                  context        : context,
-                  notificationId : message.id,
-                  responseType   : message.responseType ?? "open_ended",
-                  options        : null,
-                ),
-                icon  : const Icon( Icons.touch_app_outlined ),
-                label : const Text( "Respond" ),
-              ),
-            ],
+            NotificationCardBody(
+              title        : message.title,
+              titleStyle   : theme.textTheme.titleMedium,
+              message      : message.message,
+              abstractText : message.abstractText,
+              respondToId  : hasResponse ? message.id : null,
+              responseType : message.responseType,
+            ),
             if ( message.responseValue != null ) ...[
               const SizedBox( height: 8 ),
               Text(
@@ -353,51 +319,6 @@ class _MessageCard extends StatelessWidget {
           ],
         ),
       ),
-    );
-  }
-}
-
-/// Collapsed burst of same-progress-group cards.
-///
-/// Shows the latest card and a count chip; tapping expands the burst in place.
-class _CollapsedCards extends StatefulWidget {
-  final int          count;
-  final Widget       summary;
-  final List<Widget> children;
-  const _CollapsedCards( { super.key, required this.count, required this.summary, required this.children } );
-
-  @override
-  State<_CollapsedCards> createState() => _CollapsedCardsState();
-}
-
-class _CollapsedCardsState extends State<_CollapsedCards> {
-  bool _expanded = false;
-
-  @override
-  Widget build( BuildContext context ) {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        InkWell(
-          key   : Key( '${TestKeys.conversationGroupTogglePrefix}${widget.key.toString()}' ),
-          onTap : () => setState( () => _expanded = !_expanded ),
-          child : Row(
-            children: [
-              Expanded( child: _expanded ? const SizedBox.shrink() : widget.summary ),
-              Padding(
-                padding: const EdgeInsets.symmetric( horizontal: 8 ),
-                child: Chip(
-                  visualDensity : VisualDensity.compact,
-                  avatar        : Icon( _expanded ? Icons.unfold_less : Icons.unfold_more, size: 14 ),
-                  label         : Text( '×${widget.count}' ),
-                ),
-              ),
-            ],
-          ),
-        ),
-        if ( _expanded )
-          for ( final c in widget.children ) Padding( padding: const EdgeInsets.only( top: 8 ), child: c ),
-      ],
-    );
+    ) );
   }
 }

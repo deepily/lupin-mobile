@@ -176,23 +176,13 @@ Future<String> exchangeRefreshAndPersist( {
   // had already revoked the old token. Nothing was ever fetched.
   final repo = AuthRepository( dio );
 
-  AuthTokens tokens;
-  try {
-    tokens = await repo.refresh( refreshToken );
-  } on AuthException catch ( e ) {
-    // A 401 here usually means this attempt lost a race, not that the user is signed out.
-    // This isolate and the foreground's AuthInterceptor share one stored refresh token, and the server revokes on every exchange.
-    // When a wake lands while the app is backgrounded but alive, both can present the same token, and the loser's copy is revoked.
-    // Treating that as a dead session turned an ordinary collision into a forced re-login.
-    //
-    // So re-read the store. If the winner already wrote a new token, that token is valid and this attempt simply arrived second.
-    // Retry exactly once, and only when the stored value changed: a 401 on the same token just read is a dead session,
-    // and retrying it in a loop would be a log-out with extra steps.
-    if ( e.statusCode != 401 ) rethrow;
-    final current = await store.readRefreshToken( contextId );
-    if ( current == null || current == refreshToken ) rethrow;
-    tokens = await repo.refresh( current );
-  }
+  // A 401 here usually means this attempt lost a race with the foreground's AuthInterceptor, not that the
+  // user is signed out; the helper re-reads the store and retries once when the winner already wrote.
+  final tokens = await refreshRacingOtherWriter(
+    repo,
+    refreshToken,
+    () => store.readRefreshToken( contextId ),
+  );
 
   await _persistRotatedRefreshToken(
     store     : store,

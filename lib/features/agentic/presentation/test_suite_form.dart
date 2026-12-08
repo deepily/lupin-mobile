@@ -8,7 +8,9 @@ import '../data/agentic_common_models.dart';
 import '../data/test_suite_models.dart';
 import '../domain/agentic_submission_bloc.dart';
 import '../domain/agentic_submission_event.dart';
+import 'agentic_form_reset.dart';
 import '../domain/agentic_submission_state.dart';
+import '../../../shared/widgets/error_snack_bar.dart';
 
 /// Form that submits a test suite run.
 ///
@@ -21,16 +23,10 @@ class TestSuiteForm extends StatefulWidget {
   State<TestSuiteForm> createState() => _TestSuiteFormState();
 }
 
-class _TestSuiteFormState extends State<TestSuiteForm> {
+class _TestSuiteFormState extends State<TestSuiteForm> with AgenticFormResetOnOpen<TestSuiteForm> {
   final _types = { 'integration': true, 'e2e': true, 'unit': false, 'websocket': false };
   bool _dryRun = false;
   bool _autoFix = false;
-
-  @override
-  void initState() {
-    super.initState();
-    context.read<AgenticSubmissionBloc>().add( const AgenticFormReset() );
-  }
 
   String get _testTypesString =>
       _types.entries.where( ( e ) => e.value ).map( ( e ) => e.key ).join( ',' );
@@ -63,9 +59,7 @@ class _TestSuiteFormState extends State<TestSuiteForm> {
               ),
             ) );
           } else if ( state is AgenticSubmissionFailure ) {
-            ScaffoldMessenger.of( context ).showSnackBar(
-              SnackBar( content: Text( state.error ), backgroundColor: Colors.red ),
-            );
+            showErrorSnackBar( context, state.error );
           }
         },
         builder: ( context, state ) {

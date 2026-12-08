@@ -247,4 +247,39 @@ void main() {
       expect( outcome.refusals, isEmpty );
     } );
   } );
+
+  group( 'building and clearing a record (row 1924086b)', () {
+    test( 'forVerb labels the row with the verb\'s own label', () {
+      expect( UnsentWrite.forVerb( 'row-1', TaskVerb.approve() ),
+          UnsentWrite( taskId: 'row-1', label: 'Approve', verb: TaskVerb.approve() ) );
+    } );
+
+    test( 'forField labels a priority edit Priority, and an owner edit Owner', () {
+      expect( UnsentWrite.forField( 'row-1', priority: 'P1' ),
+          const UnsentWrite( taskId: 'row-1', label: 'Priority', priority: 'P1' ) );
+      expect( UnsentWrite.forField( 'row-1', ownerPersona: 'maria' ),
+          const UnsentWrite( taskId: 'row-1', label: 'Owner', ownerPersona: 'maria' ) );
+    } );
+
+    test( 'a transport failure adds the write; a refusal leaves the very same map', () {
+      final before = <String, UnsentWrite>{ 'row-0': _write( id: 'row-0' ) };
+
+      final kept = withUnsentWriteIfTransport(
+          before, _transport( DioExceptionType.connectionError ), _write() );
+      expect( kept.keys, [ 'row-0', 'row-1' ] );
+      expect( before.keys, [ 'row-0' ], reason: 'the input map is never mutated' );
+
+      expect( withUnsentWriteIfTransport( before, _answered( 422 ), _write() ), same( before ) );
+    } );
+
+    test( 'withoutUnsentWrite drops only that row and never mutates its input', () {
+      final before = <String, UnsentWrite>{
+        'row-0': _write( id: 'row-0' ),
+        'row-1': _write(),
+      };
+
+      expect( withoutUnsentWrite( before, 'row-1' ).keys, [ 'row-0' ] );
+      expect( before.keys, [ 'row-0', 'row-1' ] );
+    } );
+  } );
 }

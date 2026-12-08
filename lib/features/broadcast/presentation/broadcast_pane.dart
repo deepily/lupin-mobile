@@ -6,6 +6,9 @@ import '../../../core/testing/test_keys.dart';
 import '../../notifications/presentation/persona_badge.dart';
 import '../data/broadcast_models.dart';
 import '../domain/broadcast_bloc.dart';
+import '../../../core/utils/json_fields.dart';
+import "../../../shared/widgets/error_notice_banner.dart";
+import "../../../shared/widgets/confirm_sheet.dart";
 
 /// Say something to the whole fleet at once.
 ///
@@ -69,11 +72,19 @@ class _BroadcastPaneState extends State<BroadcastPane> {
             const SizedBox( height: 8 ),
             _composeRow( context, state ),
             _disabledReason( context, state ),
-            if ( state.micError != null ) _micError( context, state ),
+            if ( state.micError != null ) _errorLine( context, state.micError!, const Key( TestKeys.broadcastMicError ) ),
             if ( state.sendError != null )
-              _notice( context, state.sendError! ),
+              ErrorNoticeBanner(
+                key     : const Key( TestKeys.broadcastNotice ),
+                margin  : const EdgeInsets.only( top: 12 ),
+                message : state.sendError!,
+              ),
             if ( state.rateLimitedForSeconds != null )
-              _notice( context, _rateLimitText( state.rateLimitedForSeconds! ) ),
+              ErrorNoticeBanner(
+                key     : const Key( TestKeys.broadcastNotice ),
+                margin  : const EdgeInsets.only( top: 12 ),
+                message : _rateLimitText( state.rateLimitedForSeconds! ),
+              ),
             if ( state.hasBody ) ..._preview( context, state ),
             if ( state.aggregate != null ) ..._tally( context, state.aggregate! ),
             if ( state.historyLoaded ) ..._history( context, state ),
@@ -207,15 +218,16 @@ class _BroadcastPaneState extends State<BroadcastPane> {
     final reason = state.disabledReason;
     if ( reason == null ) return const SizedBox.shrink();
 
+    return _errorLine( context, reason, const Key( TestKeys.broadcastDisabledReason ) );
+  }
+
+  // One announced line in the error colour, used for the disabled reason and the mic error.
+  Widget _errorLine( BuildContext context, String text, Key key ) {
     return Padding(
       padding : const EdgeInsets.only( top: 6 ),
       child   : Semantics(
         liveRegion : true,
-        child : Text(
-          reason,
-          key   : const Key( TestKeys.broadcastDisabledReason ),
-          style : TextStyle( color: Theme.of( context ).colorScheme.error ),
-        ),
+        child      : Text( text, key: key, style: TextStyle( color: Theme.of( context ).colorScheme.error ) ),
       ),
     );
   }
@@ -310,35 +322,11 @@ class _BroadcastPaneState extends State<BroadcastPane> {
   // `persona · HH:MM`, in the phone's local time.
   String _historyTitle( Map<String, dynamic> entry ) {
     final who = entry[ 'persona_name' ]?.toString() ?? 'unknown';
-    final ts  = DateTime.tryParse( entry[ 'ts' ]?.toString() ?? '' )?.toLocal();
+    final ts  = parseDateTime( entry[ 'ts' ]?.toString(), toLocal: true );
     if ( ts == null ) return who;
     final hh  = ts.hour.toString().padLeft( 2, '0' );
     final mm  = ts.minute.toString().padLeft( 2, '0' );
     return '$who · $hh:$mm';
-  }
-
-  Widget _micError( BuildContext context, BroadcastState state ) {
-    return Padding(
-      padding : const EdgeInsets.only( top: 6 ),
-      child   : Semantics(
-        liveRegion : true,
-        child      : Text(
-          state.micError!,
-          key   : const Key( TestKeys.broadcastMicError ),
-          style : TextStyle( color: Theme.of( context ).colorScheme.error ),
-        ),
-      ),
-    );
-  }
-
-  Widget _notice( BuildContext context, String text ) {
-    return Container(
-      key     : const Key( TestKeys.broadcastNotice ),
-      margin  : const EdgeInsets.only( top: 12 ),
-      padding : const EdgeInsets.all( 12 ),
-      color   : Theme.of( context ).colorScheme.errorContainer,
-      child   : Semantics( liveRegion: true, child: Text( text ) ),
-    );
   }
 
   String _rateLimitText( int seconds ) => seconds > 0
@@ -353,43 +341,33 @@ class _BroadcastPaneState extends State<BroadcastPane> {
   Future<void> _confirmThenSend( BuildContext context, BroadcastState state ) async {
     final bloc = context.read<BroadcastBloc>();
 
-    final ok = await showDialog<bool>(
-      context : context,
-      builder : ( dialogContext ) => AlertDialog(
-        key     : const Key( TestKeys.broadcastSendConfirm ),
-        title   : Text( 'Send to ${state.roster.count} session'
+    final ok = await showConfirmDialog(
+      context,
+      dialogKey : const Key( TestKeys.broadcastSendConfirm ),
+      title     : Text( 'Send to ${state.roster.count} session'
                         '${state.roster.count == 1 ? '' : 's'}?' ),
-        content : Column(
-          mainAxisSize       : MainAxisSize.min,
-          crossAxisAlignment : CrossAxisAlignment.start,
-          children : [
-            Wrap(
-              spacing  : 6,
-              children : [
-                for ( final s in state.roster.sessions )
-                  Chip( label: Text( '${s.personaIcon ?? ''} ${s.label}'.trim() ) ),
-              ],
-            ),
-            const SizedBox( height: 12 ),
-            // The operator's own text, so markdown, as in the preview.
-            MarkdownBody( data: state.body ),
-          ],
-        ),
-        actions : [
-          TextButton(
-            key       : const Key( TestKeys.broadcastSendConfirmNo ),
-            onPressed : () => Navigator.of( dialogContext ).pop( false ),
-            child     : const Text( 'Cancel' ),
+      content   : Column(
+        mainAxisSize       : MainAxisSize.min,
+        crossAxisAlignment : CrossAxisAlignment.start,
+        children : [
+          Wrap(
+            spacing  : 6,
+            children : [
+              for ( final s in state.roster.sessions )
+                Chip( label: Text( '${s.personaIcon ?? ''} ${s.label}'.trim() ) ),
+            ],
           ),
-          FilledButton(
-            key       : const Key( TestKeys.broadcastSendConfirmOk ),
-            onPressed : () => Navigator.of( dialogContext ).pop( true ),
-            child     : const Text( 'Send' ),
-          ),
+          const SizedBox( height: 12 ),
+          // The operator's own text, so markdown, as in the preview.
+          MarkdownBody( data: state.body ),
         ],
       ),
+      noKey     : const Key( TestKeys.broadcastSendConfirmNo ),
+      noLabel   : 'Cancel',
+      yesKey    : const Key( TestKeys.broadcastSendConfirmOk ),
+      yesLabel  : 'Send',
     );
 
-    if ( ok == true ) bloc.add( const BroadcastSendConfirmed() );
+    if ( ok ) bloc.add( const BroadcastSendConfirmed() );
   }
 }

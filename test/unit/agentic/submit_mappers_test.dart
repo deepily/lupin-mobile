@@ -47,8 +47,8 @@ void main() {
   } );
 
   test( 'swe team, BFE, test suite → 1:1 keys, directives excluded', () {
-    expect( const SweTeamRequest( task: 't', budget: 2, trustMode: 'shadow', websocketId: 'ws', monopolize: true ).toSubmitArgs(),
-            { 'task': 't', 'budget': 2, 'trust_mode': 'shadow' } );
+    expect( const SweTeamRequest( task: 't', budget: 2, leadModel: 'm', websocketId: 'ws', monopolize: true ).toSubmitArgs(),
+            { 'task': 't', 'budget': 2, 'lead_model': 'm' } );
     expect( const BugFixExpediterRequest( deadJobId: 'dj', extraContext: 'c', websocketId: 'ws', scheduledAt: 's' ).toSubmitArgs(),
             { 'dead_job_id': 'dj', 'extra_context': 'c' } );
     expect( const TestSuiteRequest( testTypes: 'integration', pytestArgs: '-k lane2', autoFixOnFailure: false, envVars: { 'LUPIN_TEST_X': '1' }, scheduledAt: 's' ).toSubmitArgs(),

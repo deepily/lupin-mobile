@@ -165,6 +165,34 @@ void main() {
       );
     } );
 
+    test( "check calls GET /api/approved-jobs/from-viewer/check with the path", () async {
+      final adapter = _Adapter( 200, { "ok": true, "name": "a.md", "size": 5 } );
+      final dio     = Dio()..httpClientAdapter = adapter;
+      await DocRepository( dio ).checkPodcast( "p/a.md" );
+      expect( adapter.seen.single.method, "GET" );
+      expect( adapter.seen.single.path, "/api/approved-jobs/from-viewer/check" );
+      expect( adapter.seen.single.queryParameters, { "path": "p/a.md" } );
+    } );
+
+    test( "start calls POST /api/approved-jobs/from-viewer with the path", () async {
+      final adapter = _Adapter( 200, { "job_id": "pg-1" } );
+      final dio     = Dio()..httpClientAdapter = adapter;
+      await DocRepository( dio ).startPodcast( "p/a.md" );
+      expect( adapter.seen.single.method, "POST" );
+      expect( adapter.seen.single.path, "/api/approved-jobs/from-viewer" );
+      expect( adapter.seen.single.data, { "path": "p/a.md" } );
+    } );
+
+    test( "start 400 bad_option carries the server's message and status", () async {
+      final repo = DocRepository( dioReturning( 400, { "detail": { "code": "bad_option", "message": "That option is not offered." } } ) );
+      await expectLater(
+        repo.startPodcast( "p/a.md" ),
+        throwsA( isA<DocApiException>()
+            .having( ( e ) => e.message, "message", "That option is not offered." )
+            .having( ( e ) => e.statusCode, "status", 400 ) ),
+      );
+    } );
+
     test( "start returns the job id", () async {
       final started = await DocRepository( dioReturning( 200, { "job_id": "pg-1" } ) ).startPodcast( "p/a.md" );
       expect( started.jobId, "pg-1" );
@@ -208,11 +236,15 @@ class _Adapter implements HttpClientAdapter {
   final Object? data;
   final bool    fail;
 
+  /// Every request this adapter answered, in order, so a test can pin the method and URL.
+  final List<RequestOptions> seen = [];
+
   _Adapter( this.status, this.data ) : fail = false;
   _Adapter.failing() : status = 0, data = null, fail = true;
 
   @override
   Future<ResponseBody> fetch( RequestOptions options, Stream<List<int>>? body, Future<void>? cancel ) async {
+    seen.add( options );
     if ( fail ) throw DioException( requestOptions: options, message: "offline" );
     return ResponseBody.fromString(
       _json( data ), status, headers: { Headers.contentTypeHeader: [ Headers.jsonContentType ] },

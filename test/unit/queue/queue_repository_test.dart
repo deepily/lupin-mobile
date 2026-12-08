@@ -386,6 +386,15 @@ void _askTimeout() {
       expect( opts.receiveTimeout!.inSeconds, greaterThanOrEqualTo( 240 ) );
     } );
 
+    test( 'retryJob carries the same ask budget: a retry re-enters the same blocking confirm ladder', () async {
+      // Row 5f5339e6: retryJob posted to /api/v2/ask on the global 30s, so a
+      // retried question that reached the near-match confirm gave up early.
+      adapter.handlers[ 'POST /api/v2/ask' ] = ( _ ) => jsonBody( doneBody() );
+      await repo.retryJob( jobId: 'j-old', questionText: 'q' );
+
+      expect( adapter.captured.single.receiveTimeout, QueueRepository.askReceiveTimeout );
+    } );
+
     test( 'every OTHER call is left on the global budget — 30s is right for them', () async {
       adapter.handlers[ 'GET /api/get-queue/done' ] =
           ( _ ) => jsonBody( { 'done_jobs_metadata': [] } );

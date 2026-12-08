@@ -1,5 +1,6 @@
 import 'package:dio/dio.dart';
 
+import '../../../core/utils/json_fields.dart';
 import '../../queue/data/queue_models.dart';
 import 'agentic_common_models.dart';
 import 'bug_fix_expediter_models.dart';
@@ -140,13 +141,13 @@ class AgenticRepository {
   /// Resumes a test-fix-expediter job from a job id, plan file or description.
   ///
   /// Raises [AgenticApiException] when the request fails.
-  Future<TfeResumeResponse> resumeTestFixExpediter( TfeResumeFromRequest req ) async {
+  Future<ResumeCheckpointResponse> resumeTestFixExpediter( TfeResumeFromRequest req ) async {
     try {
       final res = await _dio.post<Map<String, dynamic>>(
         '/api/test-fix-expediter/resume-from',
         data: req.toJson(),
       );
-      return TfeResumeResponse.fromJson( res.data! );
+      return ResumeCheckpointResponse.fromJson( res.data!, statusIfMissing: 'resumed' );
     } on DioException catch ( e ) {
       throw _err( e, 'resumeTestFixExpediter failed' );
     }
@@ -201,9 +202,7 @@ class AgenticRepository {
 
   AgenticApiException _err( DioException e, String fallback ) {
     final code   = e.response?.statusCode;
-    final detail = e.response?.data is Map
-        ? ( e.response!.data as Map )[ 'detail' ]?.toString()
-        : null;
+    final detail = fastApiDetail( e.response?.data )?.toString();
     return AgenticApiException( detail ?? e.message ?? fallback, statusCode: code );
   }
 }

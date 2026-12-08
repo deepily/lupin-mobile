@@ -1,7 +1,7 @@
 /// Models for POST /api/deep-research/submit and GET /api/deep-research/report.
 library;
 
-T? _as<T>( dynamic v ) => v is T ? v : null;
+import '../../../core/utils/json_fields.dart';
 
 // ─────────────────────────────────────────────
 // Request
@@ -55,19 +55,6 @@ class DeepResearchRequest {
     if ( audience != null        ) 'audience'         : audience,
     if ( audienceContext != null ) 'audience_context' : audienceContext,
   };
-
-  /// Builds the JSON body of this job's own submit endpoint.
-  Map<String, dynamic> toJson() => {
-    'query'                            : query,
-    if ( budget != null          ) 'budget'           : budget,
-    if ( websocketId != null     ) 'websocket_id'     : websocketId,
-    if ( leadModel != null       ) 'lead_model'       : leadModel,
-    if ( dryRun                  ) 'dry_run'          : dryRun,
-    if ( audience != null        ) 'audience'         : audience,
-    if ( audienceContext != null ) 'audience_context' : audienceContext,
-    if ( scheduledAt != null     ) 'scheduled_at'     : scheduledAt,
-    if ( monopolize              ) 'monopolize'       : monopolize,
-  };
 }
 
 // ─────────────────────────────────────────────
@@ -98,7 +85,7 @@ class DeepResearchReport {
       DeepResearchReport(
         jobId        : ( j[ 'job_id' ] as String? ) ?? '',
         markdownText : ( j[ 'report' ] as String? ) ?? ( j[ 'content' ] as String? ) ?? '',
-        title        : _as<String>( j[ 'title' ] ),
-        createdAt    : _as<String>( j[ 'created_at' ] ),
+        title        : asOrNull<String>( j[ 'title' ] ),
+        createdAt    : asOrNull<String>( j[ 'created_at' ] ),
       );
 }

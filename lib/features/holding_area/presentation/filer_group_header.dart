@@ -2,7 +2,9 @@ import 'package:flutter/material.dart';
 
 import '../../../core/testing/test_keys.dart';
 import '../data/holding_area_models.dart';
+import '../../../shared/widgets/confirm_sheet.dart';
 import '../../../shared/widgets/dictation_text_field.dart';
+import '../../../shared/widgets/group_disclosure_row.dart';
 
 /// Header of one persona's group: the fold control and the two batch controls.
 ///
@@ -48,13 +50,10 @@ class FilerGroupHeader extends StatefulWidget {
   static String semanticLabel( String filer, int count ) =>
       '$filer, $count held ${count == 1 ? 'row' : 'rows'}';
 
-  static const double _gutter      = 16;
-  static const double _chevronSize = 20;
-  static const double _chevronGap  = 8;
   /// Left inset of the persona label, in dp.
   ///
   /// Sum of the 16 dp gutter, 20 dp chevron and 8 dp gap, so it follows the three.
-  static const double textInset    = _gutter + _chevronSize + _chevronGap;
+  static const double textInset = GroupDisclosureRow.textInset;
 
   /// Creates a header for [group]; it is folded unless [expanded] is true.
   const FilerGroupHeader( {
@@ -140,37 +139,12 @@ class _FilerGroupHeaderState extends State<FilerGroupHeader> {
   // `kMinInteractiveDimension` is its minimum height. The count also appears in both
   // button labels, so it is not read only beside the name.
   Widget _title( BuildContext context ) {
-    return Semantics(
-      button   : true,
-      expanded : widget.expanded,
-      label    : FilerGroupHeader.semanticLabel( group.filer, group.count ),
-      // The child's own text would otherwise be announced again after the label above.
-      child    : ExcludeSemantics(
-        child : InkWell(
-          key   : Key( '${TestKeys.holdingGroupTogglePrefix}${group.filer}' ),
-          onTap : widget.onToggle,
-          child : ConstrainedBox(
-            constraints : const BoxConstraints( minHeight: kMinInteractiveDimension ),
-            child : Row(
-              children : [
-                Icon(
-                  widget.expanded ? Icons.expand_more : Icons.chevron_right,
-                  size : FilerGroupHeader._chevronSize,
-                ),
-                const SizedBox( width: FilerGroupHeader._chevronGap ),
-                Expanded(
-                  child : Text(
-                    '${group.filer} · ${group.count}',
-                    style    : Theme.of( context ).textTheme.titleSmall,
-                    maxLines : 1,
-                    overflow : TextOverflow.ellipsis,
-                  ),
-                ),
-              ],
-            ),
-          ),
-        ),
-      ),
+    return GroupDisclosureRow(
+      toggleKey     : Key( '${TestKeys.holdingGroupTogglePrefix}${group.filer}' ),
+      semanticLabel : FilerGroupHeader.semanticLabel( group.filer, group.count ),
+      expanded      : widget.expanded,
+      onToggle      : widget.onToggle,
+      label         : '${group.filer} · ${group.count}',
     );
   }
 
@@ -243,28 +217,19 @@ class _FilerGroupHeaderState extends State<FilerGroupHeader> {
   }
 
   Future<void> _confirmApproveAll( BuildContext context ) async {
-    final ok = await showDialog<bool>(
-      context : context,
-      builder : ( dialogContext ) => AlertDialog(
-        key     : const Key( TestKeys.holdingApproveAllConfirm ),
-        title   : const Text( kHoldingApproveAllConfirmTitle ),
-        content : Text( holdingApproveAllConfirmBody( group.filer, group.count ) ),
-        actions : [
-          TextButton(
-            key       : const Key( TestKeys.holdingApproveAllConfirmNo ),
-            onPressed : () => Navigator.of( dialogContext ).pop( false ),
-            child     : const Text( kHoldingApproveAllConfirmCancel ),
-          ),
-          FilledButton(
-            key       : const Key( TestKeys.holdingApproveAllConfirmOk ),
-            onPressed : () => Navigator.of( dialogContext ).pop( true ),
-            child     : Text( holdingApproveAllConfirmAccept( group.count ) ),
-          ),
-        ],
-      ),
+    final ok = await showConfirmSheet(
+      context,
+      sheetKey : const Key( TestKeys.holdingApproveAllConfirm ),
+      icon     : Icons.done_all,
+      title    : kHoldingApproveAllConfirmTitle,
+      subtitle : holdingApproveAllConfirmBody( group.filer, group.count ),
+      noKey    : const Key( TestKeys.holdingApproveAllConfirmNo ),
+      noLabel  : kHoldingApproveAllConfirmCancel,
+      yesKey   : const Key( TestKeys.holdingApproveAllConfirmOk ),
+      yesLabel : holdingApproveAllConfirmAccept( group.count ),
     );
 
-    if ( ok == true ) widget.onApproveAll();
+    if ( ok && mounted ) widget.onApproveAll();
   }
 
   // Gives a control its hint through the semantics tree, since a phone has no hover for

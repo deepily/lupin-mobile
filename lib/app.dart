@@ -12,7 +12,6 @@ import 'features/auth/presentation/auth_gate.dart';
 import 'features/auth/presentation/ws_lifecycle_listener.dart';
 import 'features/agentic/domain/agentic_submission_bloc.dart';
 import 'features/claude_code/domain/claude_code_bloc.dart';
-import 'features/decision_proxy/domain/decision_proxy_bloc.dart';
 import 'features/focus_mode/domain/focus_chat_bloc.dart';
 import 'features/focus_mode/domain/focus_chat_event.dart';
 import 'features/focus_mode/presentation/focus_mode_screen.dart';
@@ -125,13 +124,25 @@ Future<void> onWsAuthenticated( {
 void _routePendingTap( NotificationTapRouter? router, String email ) {
   final tap = router?.takePending();
   if ( tap == null ) return;
+  _revealTap( tap, email );
+}
+
+/// Asks the focus surface to reveal the message [tap] points at.
+///
+/// The login drain and the live tap listener share it, so both reveal a tap the same way.
+///
+/// Ensures:
+///   - a tap with a sender is dispatched as one [FocusMessageRevealRequested]; returns true
+///   - a tap without a sender (a fallback notification: Focus mode, no target) dispatches nothing; returns false
+bool _revealTap( NotificationTapPayload tap, String email ) {
   final sender = tap.senderId;
-  if ( sender == null ) return;   // a fallback notification: Focus mode, no target
+  if ( sender == null ) return false;
   ServiceLocator.get<FocusChatBloc>().add( FocusMessageRevealRequested(
     senderId       : sender,
     notificationId : tap.notificationId,
     userEmail      : email,
   ) );
+  return true;
 }
 
 /// Bridges WebSocket frames to bloc events.
@@ -316,6 +327,7 @@ class WsBlocDispatcher {
       case 'progress':
       case 'alert':
       case 'custom':
+      case 'info':
       case 'user_initiated_message':
       case 'session_topic':
         focus.add( FocusInboundNotification( notif ) );
@@ -384,14 +396,7 @@ class _LupinMobileAppState extends State<LupinMobileApp> {
       // Dropping it here is the one thing that must not happen — that is the
       // exact case Rick hit, where the tap is what WOKE the app.
       if ( email == null ) return;
-      final sender = tap.senderId;
-      if ( sender == null ) return;
-      router.markHandled( tap );
-      ServiceLocator.get<FocusChatBloc>().add( FocusMessageRevealRequested(
-        senderId       : sender,
-        notificationId : tap.notificationId,
-        userEmail      : email,
-      ) );
+      if ( _revealTap( tap, email ) ) router.markHandled( tap );
     } );
   }
 
@@ -433,9 +438,6 @@ class _LupinMobileAppState extends State<LupinMobileApp> {
         ),
         BlocProvider<NotificationBloc>(
           create: ( _ ) => ServiceLocator.get<NotificationBloc>(),
-        ),
-        BlocProvider<DecisionProxyBloc>(
-          create: ( _ ) => ServiceLocator.get<DecisionProxyBloc>(),
         ),
         BlocProvider<QueueBloc>(
           create: ( _ ) => ServiceLocator.get<QueueBloc>(),
@@ -480,9 +482,7 @@ class _LupinMobileAppState extends State<LupinMobileApp> {
           ws         : ServiceLocator.get<WebSocketService>(),
           userId     : userId,
           email      : email,
-          tapRouter  : ServiceLocator.isRegistered<NotificationTapRouter>()
-              ? ServiceLocator.get<NotificationTapRouter>()
-              : null,
+          tapRouter  : ServiceLocator.maybeGet<NotificationTapRouter>(),
         ),
         onSignedOut: () async {
           final ws = ServiceLocator.get<WebSocketService>();
@@ -499,9 +499,7 @@ class _LupinMobileAppState extends State<LupinMobileApp> {
           // Above the Navigator, so sheets and dialogs see it too. No registered
           // recorder means no scope service, and every text box stays plain.
           builder  : ( context, child ) => DictationScope(
-            asr   : ServiceLocator.isRegistered<AsrService>()
-                ? ServiceLocator.get<AsrService>()
-                : null,
+            asr   : ServiceLocator.maybeGet<AsrService>(),
             // The podcast mini-player rides under every screen (row 3469e9db, P2).
             child : Column( children: [
               Expanded( child: child! ),

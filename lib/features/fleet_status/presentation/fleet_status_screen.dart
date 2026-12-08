@@ -4,6 +4,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import '../../transcript/domain/transcript_stream_bloc.dart';
 import '../../transcript/presentation/live_console_screen.dart';
 import '../data/fleet_models.dart';
+import '../../fleet/presentation/pane_visibility_binding.dart';
 import '../domain/fleet_status_bloc.dart';
 import 'fleet_status_pane.dart';
 
@@ -61,41 +62,10 @@ class _FleetStatusView extends StatefulWidget {
   State<_FleetStatusView> createState() => _FleetStatusViewState();
 }
 
-class _FleetStatusViewState extends State<_FleetStatusView> {
-  // Held as a field because `dispose()` cannot look up an ancestor.
-  // `context.read<FleetStatusBloc>()` inside `dispose()` throws "Looking up a deactivated
-  // widget's ancestor is unsafe", so `onPaneHidden()` would never run and the 60-second
-  // poll timer would outlive the route. The reference is saved in `didChangeDependencies()`
-  // and used in `dispose()`.
-  late final FleetStatusBloc _bloc;
-
+class _FleetStatusViewState extends State<_FleetStatusView>
+    with PaneVisibilityBinding<_FleetStatusView, FleetStatusBloc> {
   @override
-  void didChangeDependencies() {
-    super.didChangeDependencies();
-    _bloc = context.read<FleetStatusBloc>();
-  }
-
-  @override
-  void initState() {
-    super.initState();
-    // Deferred to the first frame: `initState` runs before `didChangeDependencies`, so the
-    // bloc is not resolved yet.
-    WidgetsBinding.instance.addPostFrameCallback( ( _ ) {
-      if ( !mounted ) return;
-      _bloc.startPolling();
-      // The route says the pane is on screen. The mixin refreshes once now, then holds the
-      // interval while the app stays foregrounded.
-      _bloc.onPaneVisible();
-    } );
-  }
-
-  @override
-  void dispose() {
-    // Uses the saved reference; see the field comment. This stops the timer and cancels
-    // the in-flight request, so neither outlives the route.
-    _bloc.onPaneHidden();
-    super.dispose();
-  }
+  void startPaneBloc( FleetStatusBloc bloc ) => bloc.startPolling();
 
   // Pushes the Live Console for one seat on an ordinary `MaterialPageRoute`. The console's
   // bloc is created inside the route, not at the app root, for the reason in the class doc.

@@ -47,15 +47,4 @@ class TestSuiteRequest {
     if ( autoFixOnFailure != null   ) 'auto_fix_on_failure': autoFixOnFailure,
     if ( envVars != null && envVars!.isNotEmpty ) 'env_vars' : envVars,
   };
-
-  /// Builds the JSON body of this job's own submit endpoint.
-  Map<String, dynamic> toJson() => {
-    'test_types'                                      : testTypes,
-    if ( pytestArgs != null         ) 'pytest_args'        : pytestArgs,
-    if ( dryRun                     ) 'dry_run'            : dryRun,
-    if ( websocketId != null        ) 'websocket_id'       : websocketId,
-    if ( scheduledAt != null        ) 'scheduled_at'       : scheduledAt,
-    if ( autoFixOnFailure != null   ) 'auto_fix_on_failure': autoFixOnFailure,
-    if ( envVars != null && envVars!.isNotEmpty ) 'env_vars' : envVars,
-  };
 }

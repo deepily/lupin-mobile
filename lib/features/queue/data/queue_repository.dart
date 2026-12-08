@@ -2,6 +2,7 @@ import 'dart:convert';
 
 import 'package:dio/dio.dart';
 
+import '../../../core/utils/json_fields.dart';
 import 'queue_models.dart';
 
 /// Typed wrapper over the Lupin CJ Flow queue API.
@@ -31,7 +32,14 @@ class QueueRepository {
   ///
   /// Raises:
   ///   - [QueueApiException] when the request fails
-  Future<AskResponse> ask( AskRequest req ) async {
+  Future<AskResponse> ask( AskRequest req ) => _postAsk( req, 'ask failed' );
+
+  /// Posts [req] to `/api/v2/ask` on the long [askReceiveTimeout] budget.
+  ///
+  /// Every ask goes through here, first or retried.
+  /// So none of them can fall back to the global 30 s.
+  /// [fallback] is the error text used when the server gives no detail.
+  Future<AskResponse> _postAsk( AskRequest req, String fallback ) async {
     try {
       final res = await _dio.post<Map<String, dynamic>>(
         '/api/v2/ask',
@@ -40,7 +48,7 @@ class QueueRepository {
       );
       return AskResponse.fromJson( res.data! );
     } on DioException catch ( e ) {
-      throw _err( e, 'ask failed' );
+      throw _err( e, fallback );
     }
   }
 
@@ -210,13 +218,7 @@ class QueueRepository {
     try {
       final res = await _dio.post<Map<String, dynamic>>( '/api/v2/submit', data: req.toSubmitRequest().toJson() );
       final ask = AskResponse.fromJson( res.data! );
-      if ( ask.jobId == null || ask.jobId!.isEmpty || !( ask.status == 'waiting' || ask.status == 'done' ) ) {
-        throw QueueApiException(
-          ask.status == 'needs_input'
-              ? 'Missing: ${ask.argsMissing.join( ", " )}'
-              : ( ask.error ?? ask.answer ?? 'No job was created (${ask.path}/${ask.status}: ${ask.routeReason})' ),
-        );
-      }
+      ask.requireJob( QueueApiException.new );
       return PushJobResponse.fromAsk( ask, websocketId: req.websocketId );
     } on DioException catch ( e ) {
       throw _err( e, 'push-agentic failed' );
@@ -262,19 +264,12 @@ class QueueRepository {
   /// Retries a job by asking its question again through `POST /api/v2/ask`.
   ///
   /// The server no longer reads the question off the stored row, so the caller supplies it.
+  /// A retry goes through the same door as [ask], so it keeps the [askReceiveTimeout] budget.
   Future<AskResponse> retryJob( {
     required String  jobId,
     required String  questionText,
     String?          websocketId,
-  } ) async {
-    try {
-      final req = AskRequest( question: questionText, websocketId: websocketId );
-      final res = await _dio.post<Map<String, dynamic>>( '/api/v2/ask', data: req.toJson() );
-      return AskResponse.fromJson( res.data! );
-    } on DioException catch ( e ) {
-      throw _err( e, 'retryJob($jobId) failed' );
-    }
-  }
+  } ) => _postAsk( AskRequest( question: questionText, websocketId: websocketId ), 'retryJob($jobId) failed' );
 
   /// Answers one turn of a parked interview and returns the next turn.
   ///
@@ -394,9 +389,7 @@ class QueueRepository {
   /// Builds a [QueueApiException] from a failed request, preferring the server's `detail`.
   QueueApiException _err( DioException e, String fallback ) {
     final code   = e.response?.statusCode;
-    final detail = e.response?.data is Map
-        ? ( e.response!.data as Map )[ 'detail' ]?.toString()
-        : null;
+    final detail = fastApiDetail( e.response?.data )?.toString();
     return QueueApiException( detail ?? e.message ?? fallback, statusCode: code );
   }
 }

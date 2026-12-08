@@ -38,6 +38,23 @@ void main() {
       expect(r.targetSystemId, "tsi-1");
     });
 
+    test("reportPredictionSeen posts rendered, or fold_opened, to the seen route", () async {
+      adapter.handlers["POST /api/notify/prediction-seen/n-1"] = (_) => jsonBody({"status": "ok"});
+      await repo.reportPredictionSeen("n-1", opened: false);
+      await repo.reportPredictionSeen("n-1", opened: true);
+      expect(adapter.captured.map((o) => o.data).toList(), [
+        {"rendered": true},
+        {"fold_opened": true},
+      ]);
+    });
+
+    test("reportPredictionSeen throws NotificationApiException on a failed call", () async {
+      await expectLater(
+        repo.reportPredictionSeen("n-2", opened: true),
+        throwsA(isA<NotificationApiException>()),
+      );
+    });
+
     test("list parses notification envelope", () async {
       adapter.handlers["GET /api/notifications/u-1"] = (opts) {
         expect(opts.queryParameters["include_played"], false);
@@ -146,6 +163,8 @@ void main() {
       expect(seats.length, 2);
       expect(seats[0].senderId,       "claude.code@lupin-mobile.deepily.ai#abc12345");
       expect(seats[0].persona?.name,  "Tiffany");
+      expect(seats[0].persona?.icon,  "\u{1F48D}");
+      expect(seats[0].persona?.color, "#FFD600");
       expect(seats[0].speakerphoneOn, isTrue);
       expect(seats[0].lastSeen,       DateTime.utc(2026, 9, 17, 19));
       expect(seats[1].sessionId,      "deadbeef");

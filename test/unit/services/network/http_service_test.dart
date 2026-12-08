@@ -3,10 +3,9 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:lupin_mobile/services/network/http_service.dart';
 
 /// Regression: `HttpService._configureDio()` must be idempotent on a shared
-/// Dio. Without the guard, `CachedHttpService` (which extends HttpService)
-/// would re-add LogInterceptor + InterceptorsWrapper on the same singleton
-/// Dio from DI, producing 2× log output per request and making every HTTP
-/// call look like a duplicate dispatch in logcat.
+/// Dio. Without the guard, a second `HttpService` on the same Dio adds the
+/// interceptors again. Each request is then logged twice, which makes every
+/// HTTP call look like a duplicate dispatch in logcat.
 void main() {
   group( "HttpService._configureDio", () {
     test( "is idempotent on a shared Dio (second instance adds no interceptors)", () {
@@ -17,7 +16,7 @@ void main() {
       final afterFirst  = dio.interceptors.length;
       final addedFirst  = afterFirst - before;
 
-      HttpService( dio ); // e.g. CachedHttpService super(dio) on same Dio
+      HttpService( dio ); // a second service on the same Dio
       final afterSecond = dio.interceptors.length;
 
       // First construction adds LogInterceptor + InterceptorsWrapper = 2.

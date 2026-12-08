@@ -1,9 +1,9 @@
 ---
 capability: app-lifecycle
-pin_algorithm: py3.13.xebd695/dart-analyzer-parseString/7.7.1
+pin_algorithm: py3.13.xd4331a/dart-analyzer-parseString/7.7.1
 pins:
   - lupin-mobile:lib.features.auth.presentation.ws_lifecycle_listener.WsLifecycleListener@456685887f
-  - lupin-mobile:lib.services.lifecycle.app_lifecycle_service.AppLifecycleService@54e5a34fec
+  - lupin-mobile:lib.services.lifecycle.app_lifecycle_service.AppLifecycleService@513e14582b
   - lupin-mobile:lib.services.lifecycle.app_lifecycle_service.AppUsageState@d479f5dafc
   - lupin-mobile:lib.services.lifecycle.app_lifecycle_service.AppStateConnectionStrategy@16d208cc09
 ---

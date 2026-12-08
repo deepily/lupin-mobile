@@ -41,9 +41,8 @@ def make_repo( pages, with_gate=True ):
     root = tempfile.mkdtemp()
     subprocess.run( [ "git", "init", "-q" ], cwd=root, check=True )
     os.makedirs( os.path.join( root, "tool", "data" ) )
-    shutil.copytree( os.path.join( TOOL, "doc_lint" ), os.path.join( root, "tool", "doc_lint" ),
-                     ignore=shutil.ignore_patterns( "__pycache__" ) )
-    shutil.copy( os.path.join( TOOL, "data", "dm-tutor-lowercase-words.txt" ), os.path.join( root, "tool", "data" ) )
+    shutil.copy( os.path.join( TOOL, "code_health_rules.py" ), os.path.join( root, "tool" ) )
+    shutil.copy( os.path.join( TOOL, "git_util.py" ), os.path.join( root, "tool" ) )
     if with_gate: shutil.copy( os.path.join( TOOL, "markdown_gate.py" ), os.path.join( root, "tool" ) )
     with open( os.path.join( root, "tool", "data", "markdown_scope.txt" ), "w", encoding="utf-8" ) as f: f.write( "" )
     for rel, text in pages.items():
@@ -237,7 +236,7 @@ def test_the_gate_runs_with_this_repository_as_its_root():
 
 
 def test_the_committed_hook_runs_the_gate():
-    hook = os.path.join( TOOL, "hooks", "pre-commit" )
+    hook = os.path.join( TOOL, "hooks", "pre-commit-chain.sh" )
     assert os.access( hook, os.X_OK )
     with open( hook, encoding="utf-8" ) as f: assert "tool/pre_commit_gate.py" in f.read()
 

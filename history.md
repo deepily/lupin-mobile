@@ -15,6 +15,211 @@ Most recent entries (2026-10-09 onward) are retained below.
 
 ---
 
+## 2026.12.05 | Session `37b0ca27` (Tiffany): Background Jobs pane, emulator end-to-end tests, doc lint moved to Lupin
+
+Seats spawned: Rachel (review), Rio and John (duplicate checks), Pocholo (doc lint); all reaped with mementos. 12 commits on mobile, pushed at the close on Rick's word.
+
+- **Background Jobs pane replaces Scheduled Jobs** (row `32783f63`, P1; María signed off):
+  - Health, switch and Run now per job (`6a1aee6`).
+  - Tapping a job alert opens the pane on that job, and an alert naming a target opens its parent job (`b7bb573`, `ce5019d`).
+  - Header counts every listed job as the desktop does, with reporting-off as a closing line (`79625de`). A phone-beside-desktop screenshot showed 23 against 32 and caught it.
+  - Duplicate-check folds from Rio (`86941cc`). Full suite at `755ad23`: 3609 passed, 2 skipped.
+- **Emulator end-to-end tests** (row `2883e984`): headless Android 35 device `lupin-35` on the server with KVM.
+  - `integration_test/` plus `flutter drive` against :7999, run by `src/scripts/run-emulator-tests.sh` (`1ecd642`, `9b2dc34`).
+  - First test signs in, opens Background Jobs, expands a job and saves a screenshot.
+  - It builds before it boots, because Gradle and the emulator overflow the 8 GiB session cap together.
+  - It moves the test APK out of the phone-deploy path.
+- **Doc lint**: the vendored copy is retired for Lupin's shared code-health package (`8407ba4`, `755ad23`, row `a60a9a8e`, Pocholo). The marker baseline went from 11712 to 3637.
+- **Other merges**: pre-commit gate shares one list parser (`755fc76`, John); unused `toJson` deleted on three requests (`fb1332a`, Rachel); wiki lint back to zero (`2f84cf4`).
+- **Store**: two duplicate-check rows ruled (13 then 5 functions, 2 folds). Cap reset `323a8d3e` closed on Lupin `d197c9e7d`.
+  - Unpark cards were lost all day, so Rick's two yeses never reached the row. Lupin bug `cfb44e86` was handed to Cheech, and Clayton is on it.
+- **APK**: debug build 3 at `755ad23` (FCM).
+- **Memento sweep** (20 trashed, Tiffany's kept): workers commit detached because the main checkout holds the tracking branch, and the manager cherry-picks. One optional note from a worker: in `TaskListBloc._onField`, `model: before` on failure does nothing.
+
+## 2026.12.04 | Session `ab0ce2ad` (Tiffany): 17-row board dispatched, standard git hooks, doc-lint gate green
+
+Seats spawned: Rachel, Rio, Clayton, John, Maya; all reaped with mementos. 8 commits on mobile, pushed at the Last Call close (Rick broadcast `78abed3c`).
+
+- **Standard git hooks** (rows `12f94a7b` P0, `49b69487`; Clayton): `464287f`. `core.hooksPath` is unset and `tool/install-git-hooks.sh` installs Lupin's chain with the mobile gate chained in.
+  - Installed in the main checkout; the branch guard refused a probe branch in the real repo.
+  - The switch was held until Cheech's scope module (Lupin row `e7ae1d8e`) stopped the Lupin gate refusing record lines.
+- **Lupin :8000 per-repo gate** (row `979891d5`): `a1ab10e` fixed the one real finding (Rachel); Lupin's doc lint now honours `tool/data/markdown_scope.txt`.
+  - Run `ts-624fce77`: doc lint 0 findings (was 233). Run `ts-226c148e` on `464287f`: all three checks pass, reuse counted from `464287f`.
+- **Client fixes**:
+  - The podcast button calls `/api/approved-jobs/from-viewer` (`4228bfe`, row `b2b7743e`, John).
+  - Task List clears a stale unsent mark (`76196df`, row `2fb22081`, Rio).
+  - Four panes use `PaneVisibilityBinding` (`d730134`, row `697db37d`, Maya).
+- **Cleanups**: three shared tool helpers (`60bdcd4`, row `50b1e55c`, Clayton); test-only `toJson` deleted on five agentic requests (`31bb5b7`, `99dc04c`, row `0e8edfd7`, Rachel).
+- **APK**: debug build 2 at `99dc04c` (FCM), full suite 3544 passed, 2 skipped.
+- **Missed**: Rick approved María's Background Jobs pane (row `32783f63`, P0) at 21:30, and it went unstaffed until last call. Rick ruled it starts next session.
+
+## 2026.12.02 | Session `40079b3b` (Tiffany): failed reuse sweep, job resilience, 20 code folds, the answer forecast button, wiki lint
+
+Seats spawned through the day: Rachel, Maya, Tiberius, Pocholo, María; all reaped with mementos. 17 commits on mobile, none pushed until Rick's word at session end.
+
+- **The "failed" reuse sweep was a false alarm**: the server was down until 10:16. The 10:30 run then found the catch-up run's lock and left no record.
+  - Lupin row `014b5287` (Tiberius) landed the fix in Lupin at `8b8c7100d`, `e159521e9` and `2895ce11b`.
+  - A held lock now writes a skipped record, and a missed daily job catches up hourly.
+  - Refused credentials stop the run and file one "log in again" ticket. Tickets queue while the server is down.
+  - A run that holds its lock is never called silent.
+- **Cron catch-up installed** (row `036a4e56`, after Rick's release): 41 of 41 job lines.
+  - The arbiter and :7999 were restarted onto the new code.
+  - That cleared a false "librarian silent" alert: the old code misread the catch-up line as the schedule.
+- **Morning fixes**: the theme-change crash (row `34c3ad51`) and the holding-area confirm sheet (row `78337b33`), merged at `64fad97`.
+  - The 422 "no speech" contract (row `f487ad9a`) and the retry timeout (row `5f5339e6`, 30 s to 240 s), merged at `e0c14e4`.
+  - Maya's ten wiki rollups merged at `c07adf6`, and the long-unstaged pin re-stamps at `60203bf`.
+- **Duplicate-check rulings** (rows `a65caa5b`, `71702e1f`, `ff1056e8`, `0817f69c`; Tiberius): 260 functions ruled, and 16 fold rows filed.
+- **15 folds** after Rick's release:
+  - `52a7439` (Tiberius): stable sort, replay stream, speech bound, tool git helpers.
+  - `b97de99` (María): fleet GET, refresh race, unsent write, request toJson; `checkHealth` deleted.
+  - `f5240a1` (Pocholo): notification card, confirm dialog, error banner, admin-gated settings, slide deck download.
+- **Three follow-ups**: `51a116b` (12 red snack bars call `showErrorSnackBar`; the focus chat bubble uses `NotificationCardBody`) and `eb8cec5` (dead TTS and upload methods deleted).
+- **Answer forecast button** (row `cd94755a`, handed over by Cheech under Rick's 24 Nov ruling): `c112a12`. "Show forecast" starts closed on every card that needs an answer, each state has its own text, and each seen report goes once. Nothing in the app read the forecast before, so it cannot answer a card.
+- **Mobile wiki lint** (row `f1f3b3de`): `860de53` re-stamps and re-pins 85 pages and adds `answer-forecast`. Lint went from about 170 findings to 8, all `tool/test_*.py`, covered by held Lupin row `3fc1300d`.
+- **Cheech's W2-5 receipts**: all four reuse tools stayed inside the mobile checkout after his fix and Rick's `/mcp` reconnect.
+- **APK**: 2026.12.02 build 4 at `c112a12` with FCM.
+- **TODO.md**: the 31 Oct to 11 Nov closes moved to `todo-archive/2026-10-31-to-11-11-todo.md` (Rick: yes).
+- **Lessons**:
+  - Don't bounce :7999 while a merge gate's live probe is running. It failed AC-G2 once.
+  - A saved file is not a served file. Restart the servers after a Lupin change that the alert watcher reads.
+
+## 2026.12.01 | Session `f460ed5b` (Tiffany): info notification type, trust removal, duplicate folds, cache removal, triage of Rick's promoted rows
+
+Skeleton crew in the morning, then off. Seats spawned through the day: Clayton, Krishna, Maya, Pocholo, Tiberius; all reaped with mementos. 17 commits, none pushed until Rick's word at session end.
+
+- **Info notification type** (row `99550511`, P0): the app sounds, speaks and shows `info` in the focus view. Merged at `30c2425`.
+- **Trust screens and decision proxy removed** (row `f53ee491`, P0): the server retires `/api/proxy` in v0.2.5. Merged at `4078900` and `d7016d2` (review fixes from Clayton). Decision record R-HOME-trust-removed.
+- **Duplicate folds** (row `d7d47eb3`): the 12 carried items folded, then review fixes for CoalescingRunner reentrancy and the inbox age format (`261385f`..`2fe9083`).
+- **Unused cache and settings layer removed** (rows `f03debe2`, `95c2987c`): `1977bc7`, `05f0f33`, `acea076`.
+- **Tests** for the live tap listener, the share sites and ConnectivityRefresh close (row `53aa5a30`): `6cd76c3`.
+- **APK**: 2026.12.01 build 5 at `acea076` with FCM; Rick was told it is final for the day.
+- **Rick's 13 promoted P5 rows**, all dispatched and closed except one:
+  - Duplicate check, 98 functions ruled (rows `e5a7b110`, `8ec023fb`; Krishna, Pocholo): 71 distinct, 14 duplicate, 13 extend. Rick approved the fold follow-ups `7f1a3a89` and `d7ca5ae1` in the evening (see below).
+  - Ten wiki-librarian rollups (Maya): 8 new pages and 8 extended, merged at `7c33574`; quick gate green.
+  - Stale vector set (`82abdf75`): blocked on the running cron refresh.
+- **Vector refresh alert** (row `43d7d6e8`, P5): not broken. The run waits out Lupin's purpose-line cap of 10 jobs an hour, so it takes hours. Parked to 09:00 Eastern on 2 Dec.
+- **Still blocked**: code-health step 2 (row `e1778814`) waits on Cheech's 14-day cron count, chase 13 Dec.
+- **Evening, after the first push at `ff3802b`**: Rick approved both fold rows and ordered a second close with a push and a backup.
+  - Overlap split by amendment: only `d7ca5ae1` touched `json_fields.dart` and the unused `NotificationItem`.
+  - `d7ca5ae1` (Pocholo): 7 folds at `72bc445`; two dropped because the exception types differ. The inbox clear-all and alarm-off confirmations are now bottom sheets.
+  - `7f1a3a89` (Krishna): 10 folds at `fed06ee`, rebased on `72bc445`. A separate review found no change in behaviour.
+  - New held bug `34c3ad51` (P4), from that review: a theme change while the fleet status or console pane is open would throw. The bug predates these folds.
+  - APK 2026.12.01 build 6 at `fed06ee` with FCM.
+  - Memento sweep: Pocholo left `filer_group_header.dart` on a pop-up dialog, because holding-area files were the other seat's. It is now held row `78337b33`.
+- **Duplicate-check cap doubled**: Rick raised the mobile daily cap from 800 to 1600 to clear the backlog of 1,795 definitions. The change is lupin commit `d78110860`, local only. Reset row `323a8d3e` is parked to 4 Dec.
+- **From the memento sweep**:
+  - 13 `tool.*` packages still have no wiki page; the librarian files rollup rows for them itself.
+  - Two optional folds (the doc viewer `_ErrorView`, the `_JobList` empty branch) are noted on row `53aa5a30`.
+  - When a fast-forward overlaps the librarian's uncommitted wiki edits, reapply them with `git apply --3way` and resolve to the newer text.
+
+## 2026.11.30 | Session `1b490ab0` (Tiffany): mobile app joins code health, scheduled-jobs screen, first duplicate triage
+
+Rick asked for this by voice: the mobile app is the trial repo for extending code-reuse checking beyond Lupin. Skeleton crew was off, so three author seats were spawned (John twice, Clayton) and three read-only reader subagents were used.
+
+- **Onboarding the mobile app to code health** (row `05b42b24`, step 8 of 10, Cheech's plan):
+  - Step 2, the index check, passed: nothing was indexed outside R8, and the 7 tracked files the index lacks hold no definitions. The command is `projects-data/lupin/2026.11.29-code-health-crew-briefs/w1-8-step2-index-check.py`; Cheech committed the result into the plan.
+  - Rick installed the cron lines at 19:16 and switched both mobile jobs on. The duplicate check's first cron run at 19:30 judged 807 definitions, with 2,170 left (zero expected by 3 Dec).
+  - The row is blocked on the librarian's first cron run (1 Dec 10:47), with a chase at 11:15.
+- **First duplicate triage** (rows `b4df0e90` and `d4f56e9a`, done): 126 findings ruled: 7 duplicate, 22 extend and 97 distinct, mostly Flutter boilerplate. Each ruling is a verdict line in `verdicts.jsonl`. Cheech added the counts to row `f25c661d` as evidence for the Dart candidate stage.
+- **Scheduled Jobs screen** (row `e8e21514`, done; Rick chose "Both, with a helper"): John built it and it was merged at `6b310d7`. It is its own screen with admin-only flips and the live change event. A live check was not possible without Rick's admin login; the field names and event shape were checked against the server code instead.
+- **Offline bug** (row `1463c708`, done): Clayton showed both problems were unreachable and removed the code. The connectivity fold fixed a real null crash on a fresh install. Merged at `dfcaab1`.
+- **Duplicate cleanup** (row `d7d47eb3`, open): John folded 16 of 28 items, merged at `8a88bd7`. 12 carry to tomorrow, plus a reuse check on the new shared widgets.
+- **APK** rebuilt three times, most recently at `8a88bd7` (2026.11.30 build 3, with FCM).
+- **Mishap**: one shared spawn brief with seat 1 and seat 2 sections sent both seats to the cleanup. Clayton's three duplicate commits on `author/clayton-dupfold-2026.11.30` were not merged, and his worktree is kept until the janitor sweeps it. From now on each seat gets a brief of its own.
+- **New held row**: `f03debe2` (P5), to remove the unused cache and settings layer.
+
+## 2026.11.16 | Session `34977a92` (Tiffany): ready for the PR to main
+
+The work came from Rick's broadcast `e499b960`, which asked what blocks a PR to main tomorrow morning. Skeleton crew was off, but no seats were spawned and no code changed.
+
+- **Readiness**: the branch is clean and pushed, 73 commits ahead of main and 0 behind.
+  - The full suite passed: 3401 tests, 2 skipped.
+  - The quick merge gate passed with `--allow-ignores`.
+  - The APK was built 23 s after the last client merge, `7f05939`.
+- **Merge gate**:
+  - The analyzer flagged `test/unit/queue/ask_spoken_stream_test.dart`, because the range changes a file that carries an ignore. That ignore is an unchanged `avoid_print` on a diagnostic line, and I allowed it.
+  - I read the gate-input changes. The CI workflow edits come from Rick's CI ruling (row `23c5580e`). The AC-G2 baseline file was recaptured (rows `eb149168` and `c643b1b0`).
+- **Rows**:
+  - `e1778814`: moved from queued to blocked on Cheech's Phase 1 (`dbbe93a0`).
+  - The Phase 2 rows (`adc98845`, `4adc2850`, `032ee125`, `4ebc3c6e`): chase moved to 20 Nov, because `dbbe93a0` waits on Rick until then.
+  - Accordion row `e8e21514`: Rick chose "After the PR", and the chase is set for 18 Nov.
+- **Housekeeping, nothing done**: three worktrees are merged and clean. Branch `wip-repin-notification-bloc-2026.11.09` holds one unmerged work-in-progress commit, `718a205`, which the re-pin merge appears to have replaced.
+
+## 2026.11.14 | Session `925e1e93` (Tiffany): earbud taps work on the Pixel, status report podcast
+
+The work came from Rick's broadcast `f31b417e` and then by voice. Skeleton crew was on until he lifted it in the afternoon; no seats were spawned, and two read-only review subagents were used. Nothing is pushed before this session end.
+
+- **Status report**: `io/tmp/2026.11.14-tiffany-lupin-mobile-status-report.md`, made into a status-report podcast.
+- **Earbud taps fixed** (rows `c643b1b0` and `bcc9cba3`, done; Rick passed 2 of 3 on build 3):
+  - **Cause**: Rick ran `src/scripts/earbud-media-session-dump.sh` (`3ae7d2e`, `8f76740`) twice. Both dumps showed Android 17 sending every tap to ChatGPT's stopped voice-mode session, not to Lupin's active one.
+  - Android picks the app whose player last entered "started". audioplayers never reports started, because it starts playback through `setPlaybackParams`. An outside expert's response confirmed this: `io/tmp/2026.11.14-earbud-tap-problem-statement-response.md`.
+  - **Build 2** (`1fa6292`), an audioplayers silent loop, failed on the phone for that reason, and was reverted.
+  - **Fix** (merge `7f05939`): the tones play through just_audio, so each beep wins the next tap. A stray play press within 300 ms of a next-track press is ignored. The tone files live in support storage, are rewritten if missing, and are written atomically.
+  - **Reviews**: two independent reviews found six defects, and all were fixed with tests. They were a start-or-stop race, a leaked player, an unhandled load error, cache-dir files, a self-awaiting `whenComplete` and an AC-G2 rename.
+  - The merge gate passed; its one warning was the one-line baseline rename, which I read. APKs "2026.11.14 build 1" to "build 3" were built with FCM.
+  - The miss in Rick's check was a double tap that the earbuds read as a volume swipe, which never reaches apps.
+- **Pocket mode** (row `3a8005c1`): dropped on Rick's yes. It needs a microphone foreground service and carries a Play policy risk.
+- **Chases**: the four code-health Phase 2 rows were re-chased to 16 Nov, because Cheech's Phase 1 (`d2a18b64`) is still running its final pyramid.
+- **Lessons**:
+  - A media session that says "playing" does not win earbud routing. Only a player that Android logs as started does, and `dumpsys audio` shows which.
+  - `whenComplete( () => map.remove( k ) )` returns the removed future, and the chain waits on itself forever. Use a block body.
+  - When Rick says he doesn't want to be the tester, write the problem statement for an expert instead of building another trial.
+- **Memento sweep**: Clayton's 11-09 memento was trashed unread (older than two days). Tiffany's records were kept.
+
+## 2026.11.11 | Session `14de3771` (Tiffany): fixed-wait sweep done, wiki lint clean, public APK pulled
+
+The work came from Rick's morning broadcast and from my board. Arnold, then Tiberius, worked as crew, and both are reaped. Nothing is pushed.
+
+- **Fixed-wait sweep** (row `065ee0ee`, done): about 50 test files now wait on states, outcomes or fake time, not fixed delays. The new helper `waitUntil` lives in `test/unit/_helpers/drain_event_loop.dart`. Merges `af2ebfb`, `f4c7d11`, `b6a4c6e` and `76360e1`. The full suite passed 5 runs in a row in random order at `76360e1`: 3389 pass, at load 13 to 36.
+- **Frozen pin** (row `df84ddae`, done): notification_bloc_test is re-pinned to `095242cc` on Rick's yes, merged `578db55`.
+- **Wiki lint clean** (rows `c6722c1d`, `a549bfc5`, `dae9175b`, done): 0 stale, 0 orphan, 0 dangling. 9 pages are new and 18 were corrected against the code, merged `86eb067`.
+- **Public APK pulled** (row `cbdec4ca`, done): Rick deleted the v0.2.2 release asset through the GitHub API, because gh 2.4.0 has no delete-asset. The release now has no files.
+- **Code-health baseline** (row `2ee18321`, done): lupin-mobile has 3,905 definitions, about 3,515 judge calls or $837 to $1,020 for one full pass. María landed the line in the lupin plan as `6d461d66e`. The four Phase 2 rows wait for Cheech's Phase 1.
+- **Lessons**:
+  - A drain never fires a positive-duration timer. So swapping a fixed wait for a drain can weaken a negative check. Use `waitUntil` or fake time there, and mutation-check every bound.
+  - The TTS watchdog reads `DateTime.now`, so its tests cannot run on a fake clock (Arnold).
+  - A process-wide singleton leaked a hung flush into the next test under random order; release the gate in `addTearDown`.
+- **Memento sweep**: 7 mementos from the last two days were summarized above, and 14 were moved to the trash. Rio's `broadcast_repository_test` flake never reproduced; today's 5 green runs agree.
+- **Still blocked**: the earbud check on build 3 (rows `c643b1b0` and `bcc9cba3`) waits on Rick, and `3a8005c1` waits on it.
+
+## 2026.11.09 | Session `21b94fbc` (Tiffany): took over Maria's 8 rows, 9 merges, CI dropped
+
+Maria handed over the lupin-mobile rows. The crew was Krishna, Clayton, Maya, Rio and Tiberius (reviewer), all reaped with verified mementos in `io/mementos/`.
+
+- **CI** (row `23c5580e`, dropped on Rick's ruling "I don't want CI"): commits `2be4030` and `a5c99c5`, then merges `31220ab` and `51798ad`. Rick ran both edit scripts himself, because the safety check refused them from a seat.
+- **Earbud trace** `09e6ab2` (rows `c643b1b0` and `bcc9cba3`): each press, gesture and capture peak level goes to the `:7999` access log, for Rick's phone check.
+- **Cache dedupe** `ad5558b` (row `f3d4fc00`, done): one CacheEvent and CacheStats family. AudioCache and `CachePolicy.audio` are deleted.
+- **Merge gate unblocked** `6c0e3d4` (rows `1d674700` and `eb149168`, done): the fixture-currency test reads lupin's checked-out HEAD, and the ac-g2 baseline is recaptured.
+- **Load flakes** `da3f69e` (row `df84ddae`): seven tests wait on states, event-loop turns or an injectable clock (`fcm_wake_chain.dart`). The notification_bloc_test re-pin is WIP `718a205`, with the pin step left for Rick.
+- **APK**: "2026.11.09 build 3" at `da3f69e`, with FCM.
+- **Found**: the public v0.2.2 APK holds only the Firebase key, with no other credentials.
+
+## 2026.11.07 | Session `9dc7dc88` (Rachel): one-off merge of the focus-composer fix, APK build 1
+
+Rick asked by voice for one job: `git merge --ff-only fix-focus-composer-mc-answer-d10ef810`. Krishna wrote the fix and Tiberius approved it, and Cheech handed the row over.
+
+- **Merged** `c128a02` by fast-forward from `8c9d860`. The focus composer now sends a typed reply to a multiple-choice ask as `{"answers": {header: text}}` (row `d10ef810`, closed).
+- **Suite**: 3359 pass and 1 fail. The `ask_spoken_stream` fixture-currency test also fails on `8c9d860` (row `1d674700`).
+- **APK**: `build-apk-on-server.sh` with FCM; the drawer reads "2026.11.07 build 1".
+- **Rows**: merge row `a3510961` is held, so a worker seat cannot close it; Cheech is sending Rick a drop. Held rows `1d674700` and `eb149168` were re-owned to Tiffany, and `c7f03ede` to Cheech.
+
+## 2026.11.04 | Session `5988cc00` (Tiffany): v0.2.2 merged and released, next branch cut
+
+Rick's broadcast `5abd2128` asked for the PR prep (row `41fe1e70`, P0). The crew was John, Clayton, Tiberius, Arnold and extra 1, all reaped with mementos.
+
+- **Fixes** (each with a defect Arnold found and a failing test):
+  - Quick Ask stop tap during recorder start (row `0f29b56e`), merged `2c57159`.
+  - Podcast Delete with Undo (row `a51e7fd2`), merged `37c5b13`.
+- **Prep**: version `0.2.2+1` with `AppConstants.appVersion`, README "What's New in v0.2.2", and TODO archived to `todo-archive/2026-09-23-to-10-20-todo.md`. These merged as `6adda41`, `85398dc` and `a3ba552`.
+- **Gate**: the whole-branch run needed `--allow-analyzer-config --allow-ignores`, and older records fail the markdown check (Rick's ruling, documented in the PR). The suite came back NO_NEW_FAILURE.
+- **PR #4 merged** as `ccdc8fd`. Release `v0.2.2` has `lupin-mobile-v0.2.2-debug.apk` attached. New branch `wip-v0.2.3-2026.11.04-tracking-lupin`.
+- **Carried to v0.2.3**: earbud taps don't work on the phone (`c643b1b0`), and earbud capture is likely silent (`bcc9cba3`; Whisper hears "thank you"). Also step 2 `3a8005c1`, and the Firebase key restriction `cbdec4ca` (Rick's console change).
+- **Lessons**:
+  - On one seat, a cross-seat order to edit `lib/` was refused as untrusted, so reassign the edit instead of arguing.
+  - Run `pip_drift_check.py` against `.claude/commands`. Its "version lies" are mostly project-config differences.
+  - A worker on a detached HEAD must branch before the merge.
+- **Memento sweep**: 10 worker mementos from 11-04 were summarized above and trashed.
+
 ## 2026.11.02 | Session `cfdbef0b` (Tiffany) — "Other" on choice asks, hands-free Quick Ask, no banner while the app is open
 
 The work came from Rick by voice and from rows on my board. APK builds 1 to 4 were made; the last is `bd27502`, and the drawer reads "2026.11.02 build 4". Each change had an independent review, and every defect it found was fixed with a test that fails without the fix.

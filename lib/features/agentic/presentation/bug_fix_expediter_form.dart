@@ -8,8 +8,10 @@ import '../data/agentic_common_models.dart';
 import '../data/bug_fix_expediter_models.dart';
 import '../domain/agentic_submission_bloc.dart';
 import '../domain/agentic_submission_event.dart';
+import 'agentic_form_reset.dart';
 import '../domain/agentic_submission_state.dart';
 import '../../../shared/widgets/dictation_text_field.dart';
+import '../../../shared/widgets/error_snack_bar.dart';
 
 /// Form that submits a job to fix a dead job's bug.
 ///
@@ -26,7 +28,7 @@ class BugFixExpediterForm extends StatefulWidget {
   State<BugFixExpediterForm> createState() => _BugFixExpediterFormState();
 }
 
-class _BugFixExpediterFormState extends State<BugFixExpediterForm> {
+class _BugFixExpediterFormState extends State<BugFixExpediterForm> with AgenticFormResetOnOpen<BugFixExpediterForm> {
   late final TextEditingController _jobIdCtrl;
   final _contextCtrl = TextEditingController();
   bool _dryRun = false;
@@ -35,7 +37,6 @@ class _BugFixExpediterFormState extends State<BugFixExpediterForm> {
   void initState() {
     super.initState();
     _jobIdCtrl = TextEditingController( text: widget.deadJobId ?? '' );
-    context.read<AgenticSubmissionBloc>().add( const AgenticFormReset() );
   }
 
   @override
@@ -74,9 +75,7 @@ class _BugFixExpediterFormState extends State<BugFixExpediterForm> {
               ),
             ) );
           } else if ( state is AgenticSubmissionFailure ) {
-            ScaffoldMessenger.of( context ).showSnackBar(
-              SnackBar( content: Text( state.error ), backgroundColor: Colors.red ),
-            );
+            showErrorSnackBar( context, state.error );
           }
         },
         builder: ( context, state ) {

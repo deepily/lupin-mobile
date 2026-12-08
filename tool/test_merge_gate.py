@@ -21,6 +21,18 @@ def err( path, code, msg, line=1, col=1, sev="ERROR" ):
     return f"{sev}|COMPILE_TIME_ERROR|{code}|{path}|{line}|{col}|3|{msg}"
 
 
+def run_git( repo, *a ):
+    """
+    Run git in a throwaway repo, with a fixed author.
+
+    Requires:
+        - repo is a git work tree; a is a list of git arguments
+    Ensures:
+        - returns stdout, stripped; raises CalledProcessError on failure
+    """
+    return subprocess.run( [ "git", "-c", "user.name=t", "-c", "user.email=t@t", *a ], cwd=repo, capture_output=True, text=True, check=True ).stdout.strip()
+
+
 class NewErrorTest( unittest.TestCase ):
 
     def counts( self, *lines ):
@@ -335,17 +347,6 @@ class DocLintStepTest( unittest.TestCase ):
     CLEAN   = "/// Adds one.\nint f() => 1;\n"
     PLANTED = "/// " + "A summary that runs on past the ninety character limit of the standard, " * 2 + "\nint f() => 1;\n"
 
-    def sh( self, *a ):
-        """
-        Run git in the throwaway repo.
-
-        Requires:
-            - a is a list of git arguments; self.d is the repo
-        Ensures:
-            - returns stdout; raises CalledProcessError on failure
-        """
-        return subprocess.run( [ "git", "-c", "user.name=t", "-c", "user.email=t@t", *a ], cwd=self.d, capture_output=True, text=True, check=True ).stdout
-
     def put( self, rel, text ):
         """
         Write and track one file in the throwaway repo.
@@ -358,12 +359,12 @@ class DocLintStepTest( unittest.TestCase ):
         path = os.path.join( self.d, rel )
         os.makedirs( os.path.dirname( path ), exist_ok=True )
         with open( path, "w" ) as f: f.write( text )
-        self.sh( "add", rel )
+        run_git( self.d, "add", rel )
 
     def setUp( self ):
         self.tmp = tempfile.TemporaryDirectory(); self.d = self.tmp.name
         self.logs = tempfile.TemporaryDirectory()
-        self.sh( "init", "-q", "-b", "main" )
+        run_git( self.d, "init", "-q", "-b", "main" )
         os.symlink( os.path.join( mg.ROOT, "tool" ), os.path.join( self.d, "tool" ) )
         with open( os.path.join( self.d, ".git", "info", "exclude" ), "a" ) as f: f.write( "tool\n" )   # untracked inputs refuse the gate
 
@@ -427,9 +428,9 @@ class DocLintStepTest( unittest.TestCase ):
 
     def test_main_lists_the_doc_lint_row_and_fails_the_verdict_on_a_finding( self ):
         self.put( "lib/a.dart", self.PLANTED )
-        self.sh( "commit", "-q", "-m", "c0" )
+        run_git( self.d, "commit", "-q", "-m", "c0" )
         self.put( "lib/a.dart", self.PLANTED + "// more\n" )
-        self.sh( "commit", "-q", "-m", "c1" )
+        run_git( self.d, "commit", "-q", "-m", "c1" )
         real = ( mg.missing_tools, mg.check_analyzer, mg.run_logged )
         real_run = mg.run_logged
         def spy( name, cmd, logdir, root=None, stdout_to=None ):
@@ -448,17 +449,6 @@ class DocLintStepTest( unittest.TestCase ):
 class GitRangeTest( unittest.TestCase ):
     """A throwaway repo: one base commit, one comment-only commit, one token-changing commit."""
 
-    def sh( self, *a ):
-        """
-        Run git in the throwaway repo.
-
-        Requires:
-            - a is a list of git arguments; self.d is the repo
-        Ensures:
-            - returns stdout, stripped; raises CalledProcessError on failure
-        """
-        return subprocess.run( [ "git", "-c", "user.name=t", "-c", "user.email=t@t", *a ], cwd=self.d, capture_output=True, text=True, check=True ).stdout.strip()
-
     def commit( self, text, msg, extra=None ):
         """
         Write a.dart (and optionally one more file), commit, and return the new sha.
@@ -472,12 +462,12 @@ class GitRangeTest( unittest.TestCase ):
         if extra:
             os.makedirs( os.path.dirname( os.path.join( self.d, extra[ 0 ] ) ), exist_ok=True )
             with open( os.path.join( self.d, extra[ 0 ] ), "w" ) as f: f.write( extra[ 1 ] )
-        self.sh( "add", "-A" ); self.sh( "commit", "-q", "-m", msg )
-        return self.sh( "rev-parse", "HEAD" )
+        run_git( self.d, "add", "-A" ); run_git( self.d, "commit", "-q", "-m", msg )
+        return run_git( self.d, "rev-parse", "HEAD" )
 
     def setUp( self ):
         self.tmp = tempfile.TemporaryDirectory(); self.d = self.tmp.name
-        self.sh( "init", "-q", "-b", "main" )
+        run_git( self.d, "init", "-q", "-b", "main" )
         self.c0 = self.commit( "int f() => 1;\n", "base" )
         self.c1 = self.commit( "/// Docs.\nint f() => 1; // why\n", "comments" )
         self.c2 = self.commit( "/// Docs.\nint f() => 2; // why\n", "token" )
@@ -562,7 +552,7 @@ class GitRangeTest( unittest.TestCase ):
 
     def test_an_ignored_file_is_not_an_untracked_input( self ):                   # negative control
         with open( os.path.join( self.d, ".gitignore" ), "w" ) as f: f.write( "lib/gen.dart\n" )
-        self.sh( "add", ".gitignore" ); self.sh( "commit", "-q", "-m", "ignore" )
+        run_git( self.d, "add", ".gitignore" ); run_git( self.d, "commit", "-q", "-m", "ignore" )
         self.touch( "lib/gen.dart" )
         self.assertEqual( mg.untracked_inputs( self.d ), [] )
 
@@ -643,7 +633,7 @@ class GitRangeTest( unittest.TestCase ):
 
     def test_the_analyzer_row_refuses_a_changed_file_that_carries_an_ignore( self ):   # H1 and H2, refusal message
         self.commit( "int b() {\n  return 1; // ignore: return_of_invalid_type\n}\n", "has an ignore" )
-        base = self.sh( "rev-parse", "HEAD" ).strip()
+        base = run_git( self.d, "rev-parse", "HEAD" ).strip()
         self.commit( "String b() {\n  return 1; // ignore: return_of_invalid_type\n}\n", "signature edited" )
         with tempfile.TemporaryDirectory() as logs:
             code, detail = mg.check_analyzer( base, logs, root=self.d, allow_config=False, allow_ignores=False )
@@ -706,7 +696,7 @@ class GitRangeTest( unittest.TestCase ):
 
     def test_the_analyzer_row_refuses_a_tracked_file_the_analyzer_never_opens( self ):    # N5, refusal message
         self.commit( "int f() => 1;\n", "options", ( "analysis_options.yaml", self.OPTIONS ) )
-        base = self.sh( "rev-parse", "HEAD" )
+        base = run_git( self.d, "rev-parse", "HEAD" )
         self.commit( "int f() => 1;\n", "forced file", ( "build/zz_broken.dart", "int x = 'no';\n" ) )
         with tempfile.TemporaryDirectory() as logs:
             code, detail = mg.check_analyzer( base, logs, root=self.d, allow_config=False, allow_ignores=False )
@@ -716,7 +706,7 @@ class GitRangeTest( unittest.TestCase ):
 
     def test_the_analyzer_row_refuses_an_exclude_shape_it_cannot_read( self ):          # N5, refusal message
         self.commit( "int f() => 1;\n", "options", ( "analysis_options.yaml", "analyzer:\n  exclude:\n  - build/**\n" ) )
-        base = self.sh( "rev-parse", "HEAD" )
+        base = run_git( self.d, "rev-parse", "HEAD" )
         self.commit( "int f() => 1;\n", "forced file", ( "build/zz_broken.dart", "int x = 'no';\n" ) )
         with tempfile.TemporaryDirectory() as logs:
             code, detail = mg.check_analyzer( base, logs, root=self.d, allow_config=True, allow_ignores=False )

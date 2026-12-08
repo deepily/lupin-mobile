@@ -5,10 +5,24 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:record/record.dart';
 
+import 'package:lupin_mobile/core/logging/logger.dart';
 import 'package:lupin_mobile/services/asr/asr_service.dart';
+import 'package:lupin_mobile/services/audio/lupin_media_handler.dart';
+import '../../_helpers/drain_event_loop.dart';
+import '../../../_helpers/fixture_loader.dart';
 
 class _MockDio      extends Mock implements Dio {}
 class _MockRecorder extends Mock implements AudioRecorder {}
+
+class _Trace implements LogDestination {
+  final lines = <String>[];
+  @override
+  void write( LogEntry entry ) {
+    if ( entry.tag == LupinMediaHandler.logTag ) lines.add( entry.message );
+  }
+  @override
+  Future<void> flush() async {}
+}
 
 void main() {
   group( 'AsrService (S4)', () {
@@ -55,6 +69,44 @@ void main() {
       when( () => recorder.stop() ).thenAnswer( ( _ ) async => path );
       return file;
     }
+
+    test( 'a stopped capture traces how long it was held, its size and its peak level', () async {
+      Logger.resetForTesting();
+      final trace = _Trace();
+      Logger.addDestination( trace );
+      addTearDown( Logger.resetForTesting );
+      var samples = 0;
+      when( () => recorder.getAmplitude() ).thenAnswer( ( _ ) async {
+        samples++;
+        return Amplitude( current: -18.0, max: -18.0 );
+      } );
+
+      final file = await startWithFile();
+      await waitUntil( () => samples >= 1, "the 100 ms level sampler to read once" );
+      await asr.stopToFile();
+
+      expect( trace.lines.single, matches( RegExp( r'^capture: held=0\.\d\ds bytes=4 peakDb=-18\.0 samples=[1-9]$' ) ) );
+      asr.discardPendingUpload( file.path );
+    } );
+
+    test( 'a recorder with no level still traces the capture, with peakDb=none', () async {
+      Logger.resetForTesting();
+      final trace = _Trace();
+      Logger.addDestination( trace );
+      addTearDown( Logger.resetForTesting );
+      var tries = 0;
+      when( () => recorder.getAmplitude() ).thenAnswer( ( _ ) async {
+        tries++;
+        throw StateError( 'not recording' );
+      } );
+
+      final file = await startWithFile();
+      await waitUntil( () => tries >= 1, "the 100 ms level sampler to try once" );
+      await asr.stopToFile();
+
+      expect( trace.lines.single, contains( 'peakDb=none samples=0' ) );
+      asr.discardPendingUpload( file.path );
+    } );
 
     /// A `/api/v2/transcribe` 200 body carrying [text].
     Map<String, dynamic> v2( String text ) => {
@@ -160,6 +212,49 @@ void main() {
             .having( ( e ) => e.message, 'message', contains( 'empty' ) ) ),
       );
       expect( file.existsSync(), isFalse );
+    } );
+
+    group( 'row f487ad9a — the server\'s 1 Dec error replies, from the contract fixture', () {
+      final errors = loadFixture( 'asr/transcribe_endpoint_contract.json' )[ 'error_replies' ]
+          as Map<String, dynamic>;
+
+      void replyWith( Map<String, dynamic> reply ) {
+        when( () => dio.post<dynamic>(
+          any(),
+          data    : any( named: 'data' ),
+          options : any( named: 'options' ),
+        ) ).thenThrow( DioException(
+          requestOptions : RequestOptions( path: AsrService.endpointPath ),
+          response       : response( { 'detail': reply[ 'detail' ] }, status: reply[ 'status' ] as int ),
+          type           : DioExceptionType.badResponse,
+        ) );
+      }
+
+      test( 'a 422 "no speech" shows the same silence message as an empty 200', () async {
+        final file = await startWithFile();
+        replyWith( errors[ 'no_speech' ] as Map<String, dynamic> );
+
+        await expectLater(
+          asr.stopAndTranscribe(),
+          throwsA( isA<AsrException>()
+              .having( ( e ) => e.statusCode, 'statusCode', 422 )
+              .having( ( e ) => e.message, 'message', AsrService.emptyTranscriptMessage ) ),
+        );
+        expect( file.existsSync(), isFalse );
+      } );
+
+      test( 'the fixed 500 detail is a typed upload failure, not the silence message', () async {
+        final file = await startWithFile();
+        replyWith( errors[ 'failure' ] as Map<String, dynamic> );
+
+        await expectLater(
+          asr.stopAndTranscribe(),
+          throwsA( isA<AsrException>()
+              .having( ( e ) => e.statusCode, 'statusCode', 500 )
+              .having( ( e ) => e.message, 'message', isNot( AsrService.emptyTranscriptMessage ) ) ),
+        );
+        expect( file.existsSync(), isFalse );
+      } );
     } );
 
     test( 'v2 — a 503 (GPU busy) tells the user to try again', () async {

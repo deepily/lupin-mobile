@@ -1,5 +1,6 @@
 import 'package:dio/dio.dart';
 
+import '../../../core/utils/json_fields.dart';
 import 'claude_code_models.dart';
 
 /// Submits Claude Code jobs through the server's `/api/v2/submit` door.
@@ -36,9 +37,7 @@ class ClaudeCodeRepository {
 
   ClaudeCodeApiException _err( DioException e, String fallback ) {
     final code   = e.response?.statusCode;
-    final detail = e.response?.data is Map
-        ? ( e.response!.data as Map )[ "detail" ]?.toString()
-        : null;
+    final detail = fastApiDetail( e.response?.data )?.toString();
     return ClaudeCodeApiException( detail ?? e.message ?? fallback, statusCode: code );
   }
 }

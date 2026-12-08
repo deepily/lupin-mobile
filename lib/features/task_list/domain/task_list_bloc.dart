@@ -4,14 +4,13 @@ import 'package:dio/dio.dart';
 import 'package:equatable/equatable.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
+import '../../../services/network/connectivity_refresh.dart';
 import '../../../services/network/network_connectivity_service.dart';
 import '../../fleet/data/task_row_model.dart';
 import '../../fleet/data/task_write_repository.dart';
-import '../../fleet_status/data/fleet_models.dart';
 import '../../fleet_status/data/fleet_repository.dart';
 import '../../fleet/domain/pane_polling_mixin.dart';
 import '../../fleet/domain/pane_visibility_mixin.dart';
-import '../../fleet/data/task_verbs.dart';
 import '../../fleet/domain/unsent_write.dart';
 import '../data/new_ticket.dart';
 import '../data/task_list_model.dart';
@@ -143,7 +142,7 @@ class TaskListState extends Equatable {
   } );
 
   /// What the operator did to this row that has not landed, if anything.
-  String? unsentLabelFor( String taskId ) => unsent[ taskId ]?.label;
+  String? unsentLabelFor( String taskId ) => unsentLabelOf( unsent, taskId );
 
   /// Copies the state with changes; [clearError] drops the error.
   TaskListState copyWith( {
@@ -183,7 +182,8 @@ class TaskListState extends Equatable {
 /// route-scoped; see [PanePollingMixin].
 class TaskListBloc extends Bloc<TaskListEvent, TaskListState>
     with PaneVisibilityMixin<TaskListEvent, TaskListState>,
-        PanePollingMixin<TaskListEvent, TaskListState> {
+        PanePollingMixin<TaskListEvent, TaskListState>,
+        ConnectivityRefresh<TaskListState> {
   final TaskListRepository _repo;
   final TaskWriteRepository _writes;
   final NetworkConnectivityService _network;
@@ -193,13 +193,6 @@ class TaskListBloc extends Bloc<TaskListEvent, TaskListState>
   // without the roster. Requiring it would stop the pane rendering until a second service
   // answers, on a phone where that service is the likeliest to be unreachable.
   final FleetRepository? _fleet;
-
-  StreamSubscription<NetworkState>? _connectivitySub;
-
-  /// The network state before the latest edge.
-  ///
-  /// It is seeded from the service when [startConnectivityRefresh] first runs.
-  NetworkState _previousNetworkState = NetworkState.unknown;
 
   /// Creates the bloc; [fleet] feeds the reassignment roster and may be null.
   TaskListBloc(
@@ -263,30 +256,20 @@ class TaskListBloc extends Bloc<TaskListEvent, TaskListState>
     add( TaskListRefreshRequested( cancelToken: token ) );
   }
 
-  /// Starts retrying unsent writes and refreshing when the connection is restored.
-  ///
-  /// Restored means `connected` or `limited`.
-  ///
-  /// The retry trigger is connectivity-restored, which `NetworkConnectivityService` already
-  /// streams. The focus chat bloc's unsent-write shape fires on WebSocket re-auth, and this
-  /// pane rides no socket, so its trigger does not carry over.
-  void startConnectivityRefresh() {
-    // A pane opens after the service has settled, so its first edge is judged against the state it opened in.
-    if ( _connectivitySub == null ) _previousNetworkState = _network.currentState;
-    _connectivitySub ??= _network.networkStateStream.listen( ( state ) {
-      final previous        = _previousNetworkState;
-      _previousNetworkState = state;
-      // Only an edge to a usable network acts, and a repeat of the same state is not an edge. `limited` is
-      // usable (Rick, 2026-10-09): the server may sit on a LAN with no internet. connected -> limited does
-      // not act: that is the moment the server stopped answering, and a request would go into it.
-      if ( !shouldRetryOnNetworkEdge( previous, state ) ) return;
+  @override
+  NetworkConnectivityService get connectivity => _network;
 
-      // The retry goes first. A refetch that lands before it repaints the board from the
-      // server, which lacks the operator's write, so the row flickers back to its old value
-      // and then changes again. Sending first makes the refetch include their action.
-      add( const TaskListUnsentRetryRequested() );
-      add( const TaskListRefreshRequested() );
-    } );
+  /// Retries unsent writes, then refetches, on each edge to a usable network.
+  ///
+  /// The retry goes first. A refetch that lands before it repaints the row without the operator's write.
+  /// The row then flickers back to its old value and changes again.
+  /// Sending first makes the refetch include their action.
+  /// The trigger is connectivity-restored: this pane rides no WebSocket, so the focus
+  /// chat bloc's re-auth trigger does not carry over.
+  @override
+  void onNetworkRestored() {
+    add( const TaskListUnsentRetryRequested() );
+    add( const TaskListRefreshRequested() );
   }
 
   Future<void> _onRefresh(
@@ -303,13 +286,7 @@ class TaskListBloc extends Bloc<TaskListEvent, TaskListState>
         total      : page.total,
       ) );
     } on DioException catch ( e ) {
-      // A cancelled poll is the lifecycle rule working, not an error to paint; showing
-      // "request cancelled" on every exit would train users to ignore the error line.
-      if ( CancelToken.isCancel( e ) ) {
-        emit( state.copyWith( loading: false ) );
-        return;
-      }
-      emit( state.copyWith( loading: false, error: e.message ?? 'request failed' ) );
+      emit( state.copyWith( loading: false, error: fetchErrorLine( e ) ) );
     } on TaskListFetchException catch ( e ) {
       emit( state.copyWith( loading: false, error: e.message ) );
     }
@@ -329,6 +306,11 @@ class TaskListBloc extends Bloc<TaskListEvent, TaskListState>
 
     try {
       await _writes.transition( id: event.taskId, verb: event.verb );
+      // The write landed, so whatever this row was carrying is no longer unsent. Without
+      // this, the next restored connection resends the old write (row 2fb22081).
+      if ( state.unsent.containsKey( event.taskId ) ) {
+        emit( state.copyWith( unsent: withoutUnsentWrite( state.unsent, event.taskId ) ) );
+      }
       add( const TaskListRefreshRequested() );
     } on TaskAwaitingApprovalException catch ( e ) {
       emit( state.copyWith(
@@ -344,13 +326,8 @@ class TaskListBloc extends Bloc<TaskListEvent, TaskListState>
       emit( state.copyWith(
         model  : before,
         error  : e.message,
-        unsent : isTransportFailure( e )
-            ? _withUnsent( UnsentWrite(
-                taskId : event.taskId,
-                label  : verbLabel( event.verb.name ),
-                verb   : event.verb,
-              ) )
-            : state.unsent,
+        unsent : withUnsentWriteIfTransport(
+          state.unsent, e, UnsentWrite.forVerb( event.taskId, event.verb ) ),
       ) );
     }
   }
@@ -363,17 +340,8 @@ class TaskListBloc extends Bloc<TaskListEvent, TaskListState>
   // bloc handler surfaces through `onError` and can take the bloc down, turning "arbiter
   // unreachable" into "the Task List stopped polling".
   Future<void> _onRoster( TaskListRosterRequested event, Emitter<TaskListState> emit ) async {
-    final fleet = _fleet;
-    if ( fleet == null ) return;
-
-    try {
-      final composite = await fleet.fetchState();
-      emit( state.copyWith( reassignTargets: activeReassignTargets( composite ) ) );
-    } on FleetApiException {
-      // The phone cannot see the fleet. The board is fine; the roster is empty.
-    } on DioException {
-      // Includes the cancelled case, which is the lifecycle rule working.
-    }
+    final targets = await readReassignTargets( _fleet );
+    if ( targets != null ) emit( state.copyWith( reassignTargets: targets ) );
   }
 
   // The field door: priority and owner only, never status. Status goes through _onVerb.
@@ -385,19 +353,18 @@ class TaskListBloc extends Bloc<TaskListEvent, TaskListState>
         priority     : event.priority,
         ownerPersona : event.ownerPersona,
       );
+      // The write landed, so whatever this row was carrying is no longer unsent. Without
+      // this, the next restored connection resends the old write (row 2fb22081).
+      if ( state.unsent.containsKey( event.taskId ) ) {
+        emit( state.copyWith( unsent: withoutUnsentWrite( state.unsent, event.taskId ) ) );
+      }
       add( const TaskListRefreshRequested() );
     } on TaskWriteException catch ( e ) {
       emit( state.copyWith(
         model  : before,
         error  : e.message,
-        unsent : isTransportFailure( e )
-            ? _withUnsent( UnsentWrite(
-                taskId       : event.taskId,
-                label        : event.priority != null ? 'Priority' : 'Owner',
-                priority     : event.priority,
-                ownerPersona : event.ownerPersona,
-              ) )
-            : state.unsent,
+        unsent : withUnsentWriteIfTransport( state.unsent, e, UnsentWrite.forField(
+          event.taskId, priority: event.priority, ownerPersona: event.ownerPersona ) ),
       ) );
     }
   }
@@ -414,7 +381,7 @@ class TaskListBloc extends Bloc<TaskListEvent, TaskListState>
   ) async {
     if ( state.unsent.isEmpty ) return;
 
-    final outcome = await retryUnsentWrites( state.unsent, _send );
+    final outcome = await retryUnsentWrites( state.unsent, ( w ) => resendUnsentWrite( _writes, w ) );
 
     emit( state.copyWith(
       unsent     : outcome.remaining,
@@ -422,24 +389,6 @@ class TaskListBloc extends Bloc<TaskListEvent, TaskListState>
       clearError : outcome.refusals.isEmpty,
     ) );
   }
-
-  // Sends one remembered write back through the door it came from. The door is decided by
-  // what the write changes, as for a fresh write: a PATCH carrying a status is refused with
-  // a 422, and so is a transition carrying a priority.
-  Future<void> _send( UnsentWrite write ) {
-    final verb = write.verb;
-    if ( verb != null ) {
-      return _writes.transition( id: write.taskId, verb: verb );
-    }
-    return _writes.patchFields(
-      id           : write.taskId,
-      priority     : write.priority,
-      ownerPersona : write.ownerPersona,
-    );
-  }
-
-  Map<String, UnsentWrite> _withUnsent( UnsentWrite write ) =>
-      <String, UnsentWrite>{ ...state.unsent, write.taskId : write };
 
   // Drops one row from the rendered model without refetching: the optimistic half.
   TaskListModel? _withoutRow( TaskListModel? model, String taskId ) {
@@ -458,12 +407,5 @@ class TaskListBloc extends Bloc<TaskListEvent, TaskListState>
     final next = Set<String>.from( state.collapsed );
     if ( !next.remove( event.groupLabel ) ) next.add( event.groupLabel );
     emit( state.copyWith( collapsed: next ) );
-  }
-
-  @override
-  Future<void> close() {
-    _connectivitySub?.cancel();
-    _connectivitySub = null;
-    return super.close();
   }
 }

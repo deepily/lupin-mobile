@@ -103,9 +103,11 @@ class AppInitialization {
     Logger.info('Dependency injection initialized');
   }
 
-  /// Set global logging context
-  static void _setGlobalContext() {
+  /// Sets the global logging context, with the signed-in user and session when given.
+  static void _setGlobalContext({String? userId, String? sessionId}) {
     Logger.setGlobalContext(LogContext(
+      userId: userId,
+      sessionId: sessionId,
       feature: 'lupin_mobile',
       metadata: {
         'app_version': AppConstants.appVersion,
@@ -117,16 +119,7 @@ class AppInitialization {
 
   /// Sets the global logging context to the signed-in user and session.
   static void setUserContext(String userId, String? sessionId) {
-    Logger.setGlobalContext(LogContext(
-      userId: userId,
-      sessionId: sessionId,
-      feature: 'lupin_mobile',
-      metadata: {
-        'app_version': AppConstants.appVersion,
-        'platform': defaultTargetPlatform.name,
-        'debug_mode': kDebugMode,
-      },
-    ));
+    _setGlobalContext(userId: userId, sessionId: sessionId);
 
     Logger.info('User context updated', context: LogContext(
       userId: userId,

@@ -109,9 +109,7 @@ class InteractivePromptSheet extends StatelessWidget {
         // session and cancels it on dispose. Without a registered service there is no mic.
         body = OpenEndedPromptBody(
           onRespond : ( v ) => _submit( context, v ),
-          asr       : ServiceLocator.isRegistered<AsrService>()
-              ? ServiceLocator.get<AsrService>()
-              : null,
+          asr       : ServiceLocator.maybeGet<AsrService>(),
         );
     }
     return Padding(

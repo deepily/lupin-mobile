@@ -411,6 +411,30 @@ void main() {
       expect( find.textContaining( _filer ), findsWidgets );
     } );
 
+    testWidgets( "the confirm is the shared bottom sheet, not a dialog", ( tester ) async {
+      await tester.pumpPhone( _header() );
+
+      await tester.tap( find.byKey( const Key( '${TestKeys.holdingApproveAllPrefix}$_filer' ) ) );
+      await tester.pumpAndSettle();
+
+      expect( find.byType( BottomSheet ), findsOneWidget );
+      expect( find.byType( AlertDialog ), findsNothing );
+      expect( find.text( kHoldingApproveAllConfirmTitle ), findsOneWidget );
+    } );
+
+    testWidgets( "dismissing the sheet fires nothing", ( tester ) async {
+      var fired = 0;
+      await tester.pumpPhone( _header( onApproveAll: () => fired++ ) );
+
+      await tester.tap( find.byKey( const Key( '${TestKeys.holdingApproveAllPrefix}$_filer' ) ) );
+      await tester.pumpAndSettle();
+      await tester.tapAt( const Offset( 10, 10 ) );
+      await tester.pumpAndSettle();
+
+      expect( fired, 0 );
+      expect( find.byKey( const Key( TestKeys.holdingApproveAllConfirm ) ), findsNothing );
+    } );
+
     testWidgets( "cancelling fires nothing", ( tester ) async {
       var fired = 0;
       await tester.pumpPhone( _header( onApproveAll: () => fired++ ) );

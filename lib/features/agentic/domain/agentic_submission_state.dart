@@ -1,5 +1,6 @@
 import 'package:equatable/equatable.dart';
 
+import '../../queue/data/queue_models.dart';
 import '../data/agentic_common_models.dart';
 
 /// Base class of the states of a submission form.
@@ -45,7 +46,7 @@ class AgenticSubmissionSuccess extends AgenticSubmissionState {
 /// Success state for a test-fix-expediter resume, which carries extra fields.
 class TfeResumeSuccess extends AgenticSubmissionState {
   /// The resume response from the server.
-  final TfeResumeResponse response;
+  final ResumeCheckpointResponse response;
 
   /// Creates a success state holding [response].
   const TfeResumeSuccess( this.response );

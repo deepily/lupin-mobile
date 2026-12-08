@@ -7,12 +7,10 @@ import 'package:equatable/equatable.dart';
 
 import 'voice_persona.dart';
 
+import '../../../core/utils/json_fields.dart';
+
+export '../../../shared/models/active_session.dart';
 export 'voice_persona.dart' show VoicePersona;
-
-DateTime? _parseDt( dynamic v ) =>
-    v == null ? null : DateTime.tryParse( v.toString() );
-
-T? _as<T>( dynamic v ) => v is T ? v : null;
 
 /// Speakerphone state of one session, kept for diagnostics only.
 ///
@@ -49,7 +47,7 @@ class NotificationItem {
   final String   message;
   /// Optional heading.
   final String?  title;
-  /// Kind of item: task, progress, alert, custom, user_initiated_message or session_topic.
+  /// Kind: task, progress, alert, custom, info, user_initiated_message or session_topic.
   final String   type;
   /// Urgency: low, medium, high or urgent.
   final String   priority;
@@ -138,32 +136,32 @@ class NotificationItem {
     final personaRaw = json["voice_persona"];
     return NotificationItem(
       id                      : json["id"].toString(),
-      idHash                  : _as<String>( json["id_hash"] ),
+      idHash                  : asOrNull<String>( json["id_hash"] ),
       message                 : ( json["message"] ?? "" ).toString(),
-      title                   : _as<String>( json["title"] ),
+      title                   : asOrNull<String>( json["title"] ),
       type                    : ( json["type"] ?? "custom" ).toString(),
       priority                : ( json["priority"] ?? "low" ).toString(),
-      source                  : _as<String>( json["source"] ),
+      source                  : asOrNull<String>( json["source"] ),
       userId                  : json["user_id"]?.toString(),
-      timestamp               : _parseDt( json["timestamp"] ) ?? DateTime.now(),
-      timeDisplay             : _as<String>( json["time_display"] ),
+      timestamp               : parseDateTime( json["timestamp"]?.toString() ) ?? DateTime.now(),
+      timeDisplay             : asOrNull<String>( json["time_display"] ),
       played                  : json["played"] == true,
       playCount               : ( json["play_count"] as num? )?.toInt() ?? 0,
-      lastPlayed              : _parseDt( json["last_played"] ),
+      lastPlayed              : parseDateTime( json["last_played"]?.toString() ),
       responseRequested       : json["response_requested"] == true,
-      responseType            : _as<String>( json["response_type"] ),
-      responseDefault         : _as<String>( json["response_default"] ),
-      responseOptions         : _as<Map<String, dynamic>>( json["response_options"] ),
+      responseType            : asOrNull<String>( json["response_type"] ),
+      responseDefault         : asOrNull<String>( json["response_default"] ),
+      responseOptions         : asOrNull<Map<String, dynamic>>( json["response_options"] ),
       timeoutSeconds          : ( json["timeout_seconds"] as num? )?.toInt(),
-      senderId                : _as<String>( json["sender_id"] ),
-      abstractText            : _as<String>( json["abstract"] ),
+      senderId                : asOrNull<String>( json["sender_id"] ),
+      abstractText            : asOrNull<String>( json["abstract"] ),
       suppressDing            : json["suppress_ding"] == true,
-      jobId                   : _as<String>( json["job_id"] ),
-      queueName               : _as<String>( json["queue_name"] ),
-      progressGroupId         : _as<String>( json["progress_group_id"] ),
-      predictionHint          : _as<Map<String, dynamic>>( json["prediction_hint"] ),
+      jobId                   : asOrNull<String>( json["job_id"] ),
+      queueName               : asOrNull<String>( json["queue_name"] ),
+      progressGroupId         : asOrNull<String>( json["progress_group_id"] ),
+      predictionHint          : asOrNull<Map<String, dynamic>>( json["prediction_hint"] ),
       displayQualifierWidget  : json["display_qualifier_widget"] == true,
-      sessionName             : _as<String>( json["session_name"] ),
+      sessionName             : asOrNull<String>( json["session_name"] ),
       voicePersona            : personaRaw is Map
           ? VoicePersona.fromJson( Map<String, dynamic>.from( personaRaw ) )
           : null,
@@ -245,24 +243,24 @@ class ConversationMessage {
   factory ConversationMessage.fromJson( Map<String, dynamic> json ) {
     return ConversationMessage(
       id                : json["id"].toString(),
-      senderId          : _as<String>( json["sender_id"] ),
+      senderId          : asOrNull<String>( json["sender_id"] ),
       message           : ( json["message"] ?? "" ).toString(),
-      title             : _as<String>( json["title"] ),
+      title             : asOrNull<String>( json["title"] ),
       type              : ( json["type"] ?? "custom" ).toString(),
       priority          : ( json["priority"] ?? "low" ).toString(),
-      state             : _as<String>( json["state"] ),
+      state             : asOrNull<String>( json["state"] ),
       isHidden          : json["is_hidden"] == true,
-      abstractText      : _as<String>( json["abstract"] ),
-      createdAt         : _parseDt( json["created_at"] ),
-      deliveredAt       : _parseDt( json["delivered_at"] ),
-      respondedAt       : _parseDt( json["responded_at"] ),
+      abstractText      : asOrNull<String>( json["abstract"] ),
+      createdAt         : parseDateTime( json["created_at"]?.toString() ),
+      deliveredAt       : parseDateTime( json["delivered_at"]?.toString() ),
+      respondedAt       : parseDateTime( json["responded_at"]?.toString() ),
       responseRequested : json["response_requested"] == true,
-      responseType      : _as<String>( json["response_type"] ),
+      responseType      : asOrNull<String>( json["response_type"] ),
       responseValue     : json["response_value"],
-      jobId             : _as<String>( json["job_id"] ),
-      progressGroupId   : _as<String>( json["progress_group_id"] ),
-      timestamp         : _parseDt( json["timestamp"] ) ?? DateTime.now(),
-      timeDisplay       : _as<String>( json["time_display"] ),
+      jobId             : asOrNull<String>( json["job_id"] ),
+      progressGroupId   : asOrNull<String>( json["progress_group_id"] ),
+      timestamp         : parseDateTime( json["timestamp"]?.toString() ) ?? DateTime.now(),
+      timeDisplay       : asOrNull<String>( json["time_display"] ),
       raw               : Map<String, dynamic>.from( json ),
     );
   }
@@ -309,7 +307,7 @@ class NotificationListResponse {
           .whereType<Map>()
           .map( ( m ) => NotificationItem.fromJson( Map<String, dynamic>.from( m ) ) )
           .toList(),
-      timestamp         : _parseDt( json["timestamp"] ) ?? DateTime.now(),
+      timestamp         : parseDateTime( json["timestamp"]?.toString() ) ?? DateTime.now(),
     );
   }
 }
@@ -342,7 +340,7 @@ class NextNotificationResponse {
       notification : notif is Map
           ? NotificationItem.fromJson( Map<String, dynamic>.from( notif ) )
           : null,
-      timestamp    : _parseDt( json["timestamp"] ) ?? DateTime.now(),
+      timestamp    : parseDateTime( json["timestamp"]?.toString() ) ?? DateTime.now(),
     );
   }
 }
@@ -373,9 +371,9 @@ class StatusAckResponse {
   factory StatusAckResponse.fromJson( Map<String, dynamic> json ) {
     return StatusAckResponse(
       status         : ( json["status"] ?? "" ).toString(),
-      message        : _as<String>( json["message"] ),
-      notificationId : _as<String>( json["notification_id"] ),
-      timestamp      : _parseDt( json["timestamp"] ),
+      message        : asOrNull<String>( json["message"] ),
+      notificationId : asOrNull<String>( json["notification_id"] ),
+      timestamp      : parseDateTime( json["timestamp"]?.toString() ),
       raw            : Map<String, dynamic>.from( json ),
     );
   }
@@ -449,57 +447,11 @@ class SenderSummary {
   factory SenderSummary.fromJson( Map<String, dynamic> json ) {
     return SenderSummary(
       senderId       : ( json["sender_id"] ?? "" ).toString(),
-      lastActivity   : _parseDt( json["last_activity"] ),
+      lastActivity   : parseDateTime( json["last_activity"]?.toString() ),
       count          : ( json["count"] as num? )?.toInt() ?? 0,
       newCount       : ( json["new_count"] as num? )?.toInt(),
       voicePersona   : _persona( json["voice_persona"] ),
       managerPersona : _persona( json["manager_persona"] ),
-    );
-  }
-}
-
-/// One live Claude Code seat from `GET /api/commons/active-sessions`.
-///
-/// Lists every seat the session bridges know, including seats that never notified.
-/// The mux broadcast card reads the same endpoint for its recipient chips.
-/// A null `senderId` means an older server, so the seat is listed but not addressable.
-class ActiveSession {
-  /// Bridge session id.
-  final String        sessionId;
-  /// Rail key in `email#hash` form, or null from an older server.
-  final String?       senderId;
-  /// Persona assembled from the flat persona fields, or null when unnamed.
-  final VoicePersona? persona;
-  /// When the bridge last saw the session.
-  final DateTime?     lastSeen;
-  /// Whether the session's speakerphone is on.
-  final bool          speakerphoneOn;
-
-  /// Builds a [ActiveSession] from already-parsed fields.
-  const ActiveSession( {
-    required this.sessionId,
-    this.senderId,
-    this.persona,
-    this.lastSeen,
-    this.speakerphoneOn = false,
-  } );
-
-  /// Parses a seat, building the persona from the flat `persona_*` fields.
-  ///
-  /// This endpoint does not nest a `voice_persona` block.
-  /// A seat with no persona name gets a null persona, not an empty badge.
-  factory ActiveSession.fromJson( Map<String, dynamic> json ) {
-    final name = _as<String>( json["persona_name"] );
-    return ActiveSession(
-      sessionId      : ( json["session_id"] ?? "" ).toString(),
-      senderId       : _as<String>( json["sender_id"] ),
-      persona        : ( name == null || name.isEmpty ) ? null : VoicePersona(
-        name  : name,
-        icon  : _as<String>( json["persona_icon"]  ),
-        color : _as<String>( json["persona_color"] ),
-      ),
-      lastSeen       : _parseDt( json["last_seen_iso"] ),
-      speakerphoneOn : json["speakerphone_on"] == true,
     );
   }
 }
@@ -610,7 +562,7 @@ class ActiveConversationResponse {
   /// Parses a [ActiveConversationResponse] from decoded JSON, tolerating missing fields.
   factory ActiveConversationResponse.fromJson( Map<String, dynamic> json ) {
     return ActiveConversationResponse(
-      activeSenderId : _as<String>( json["active_sender_id"] ),
+      activeSenderId : asOrNull<String>( json["active_sender_id"] ),
       userEmail      : ( json["user_email"] ?? "" ).toString(),
     );
   }
@@ -643,7 +595,7 @@ class ProjectSession {
     return ProjectSession(
       sessionId    : ( json["session_id"] ?? "" ).toString(),
       senderId     : ( json["sender_id"] ?? "" ).toString(),
-      lastActivity : _parseDt( json["last_activity"] ),
+      lastActivity : parseDateTime( json["last_activity"]?.toString() ),
       count        : ( json["count"] as num? )?.toInt() ?? 0,
       isActive     : json["is_active"] == true,
     );
@@ -714,12 +666,12 @@ class NotificationResponseAck {
   factory NotificationResponseAck.fromJson( Map<String, dynamic> json ) {
     return NotificationResponseAck(
       status         : ( json["status"] ?? "" ).toString(),
-      message        : _as<String>( json["message"] ),
+      message        : asOrNull<String>( json["message"] ),
       notificationId : ( json["notification_id"] ?? "" ).toString(),
       responseValue  : json["response_value"],
-      timestamp      : _parseDt( json["timestamp"] ),
-      timeDisplay    : _as<String>( json["time_display"] ),
-      dateDisplay    : _as<String>( json["date_display"] ),
+      timestamp      : parseDateTime( json["timestamp"]?.toString() ),
+      timeDisplay    : asOrNull<String>( json["time_display"] ),
+      dateDisplay    : asOrNull<String>( json["date_display"] ),
     );
   }
 }
@@ -750,9 +702,9 @@ class NotifyDispatchResponse {
   factory NotifyDispatchResponse.fromJson( Map<String, dynamic> json ) {
     return NotifyDispatchResponse(
       status          : ( json["status"] ?? "" ).toString(),
-      message         : _as<String>( json["message"] ),
+      message         : asOrNull<String>( json["message"] ),
       targetUser      : ( json["target_user"] ?? "" ).toString(),
-      targetSystemId  : _as<String>( json["target_system_id"] ),
+      targetSystemId  : asOrNull<String>( json["target_system_id"] ),
       connectionCount : ( json["connection_count"] as num? )?.toInt() ?? 0,
     );
   }

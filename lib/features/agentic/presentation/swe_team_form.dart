@@ -8,8 +8,10 @@ import '../data/agentic_common_models.dart';
 import '../data/swe_team_models.dart';
 import '../domain/agentic_submission_bloc.dart';
 import '../domain/agentic_submission_event.dart';
+import 'agentic_form_reset.dart';
 import '../domain/agentic_submission_state.dart';
 import '../../../shared/widgets/dictation_text_field.dart';
+import '../../../shared/widgets/error_snack_bar.dart';
 
 /// Form that submits a software-engineering team job.
 ///
@@ -22,18 +24,9 @@ class SweTeamForm extends StatefulWidget {
   State<SweTeamForm> createState() => _SweTeamFormState();
 }
 
-class _SweTeamFormState extends State<SweTeamForm> {
+class _SweTeamFormState extends State<SweTeamForm> with AgenticFormResetOnOpen<SweTeamForm> {
   final _taskCtrl   = TextEditingController();
   final _budgetCtrl = TextEditingController();
-  String? _trustMode;
-
-  static const _trustModes = [ 'disabled', 'shadow', 'suggest', 'active' ];
-
-  @override
-  void initState() {
-    super.initState();
-    context.read<AgenticSubmissionBloc>().add( const AgenticFormReset() );
-  }
 
   @override
   void dispose() {
@@ -50,9 +43,8 @@ class _SweTeamFormState extends State<SweTeamForm> {
       AgenticSubmitRequested(
         type   : AgenticJobType.sweTeam,
         request: SweTeamRequest(
-          task      : task,
-          budget    : budget,
-          trustMode : _trustMode,
+          task   : task,
+          budget : budget,
         ),
       ),
     );
@@ -71,9 +63,7 @@ class _SweTeamFormState extends State<SweTeamForm> {
               ),
             ) );
           } else if ( state is AgenticSubmissionFailure ) {
-            ScaffoldMessenger.of( context ).showSnackBar(
-              SnackBar( content: Text( state.error ), backgroundColor: Colors.red ),
-            );
+            showErrorSnackBar( context, state.error );
           }
         },
         builder: ( context, state ) {
@@ -89,15 +79,6 @@ class _SweTeamFormState extends State<SweTeamForm> {
                 hintText  : 'Describe the task for the SWE team...',
                 border    : OutlineInputBorder(),
               ),
-            ),
-            const SizedBox( height: 16 ),
-            DropdownButtonFormField<String>(
-              value      : _trustMode,
-              decoration : const InputDecoration( labelText: 'Trust mode', border: OutlineInputBorder() ),
-              items      : _trustModes.map( ( m ) =>
-                DropdownMenuItem( value: m, child: Text( m ) ),
-              ).toList(),
-              onChanged  : ( v ) => setState( () => _trustMode = v ),
             ),
             const SizedBox( height: 16 ),
             TextField(

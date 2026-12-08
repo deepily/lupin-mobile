@@ -53,17 +53,4 @@ class PresentationGeneratorRequest {
     if ( renderOnly                    ) 'render_only'             : renderOnly,
     if ( dryRun                        ) 'dry_run'                 : dryRun,
   };
-
-  /// Builds the JSON body of this job's own submit endpoint.
-  Map<String, dynamic> toJson() => {
-    'source_path'                                    : sourcePath,
-    if ( targetDurationMinutes != null ) 'target_duration_minutes' : targetDurationMinutes,
-    if ( audience != null              ) 'audience'                : audience,
-    if ( theme != null                 ) 'theme'                   : theme,
-    if ( contentModel != null          ) 'content_model'           : contentModel,
-    if ( renderOnly                    ) 'render_only'             : renderOnly,
-    if ( dryRun                        ) 'dry_run'                 : dryRun,
-    if ( scheduledAt != null           ) 'scheduled_at'            : scheduledAt,
-    if ( monopolize                    ) 'monopolize'              : monopolize,
-  };
 }

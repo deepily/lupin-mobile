@@ -77,9 +77,9 @@ class _PodcastListScreenState extends State<PodcastListScreen> {
   @override
   void initState() {
     super.initState();
-    _drive = widget.drive ?? ( ServiceLocator.isRegistered<PodcastDriveRepository>() ? ServiceLocator.get<PodcastDriveRepository>() : null );
-    _cache = widget.cache ?? ( ServiceLocator.isRegistered<PodcastCache>() ? ServiceLocator.get<PodcastCache>() : null );
-    _player = widget.player ?? ( ServiceLocator.isRegistered<PodcastPlayerService>() ? ServiceLocator.get<PodcastPlayerService>() : null );
+    _drive = widget.drive ?? ServiceLocator.maybeGet<PodcastDriveRepository>();
+    _cache = widget.cache ?? ServiceLocator.maybeGet<PodcastCache>();
+    _player = widget.player ?? ServiceLocator.maybeGet<PodcastPlayerService>();
     widget.catalog.addListener( _reload );
     _reload();
     unawaited( _reloadDrive() );

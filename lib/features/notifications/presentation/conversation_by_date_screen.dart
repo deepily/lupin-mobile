@@ -3,14 +3,16 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../../core/di/service_locator.dart';
 import '../../../core/testing/test_keys.dart';
-import '../../docs/data/doc_repository.dart';
-import '../../docs/presentation/abstract_body.dart';
-import 'podcast_done_actions.dart';
+import '../../background_jobs/presentation/background_jobs_route.dart';
 import '../data/notification_models.dart';
 import '../domain/notification_bloc.dart';
 import '../domain/notification_event.dart';
 import '../domain/notification_state.dart';
-import 'interactive_prompt_sheet.dart';
+import '../domain/prediction_seen_tracker.dart';
+import '../../../shared/widgets/refreshable_empty_state.dart';
+import '../../../shared/widgets/section_header_row.dart';
+import 'forecast_section.dart';
+import 'notification_card_body.dart';
 import 'persona_badge.dart';
 
 /// Shows a sender's conversation grouped by date, newest date first.
@@ -44,11 +46,7 @@ class _ConversationByDateScreenState extends State<ConversationByDateScreen> {
   @override
   void initState() {
     super.initState();
-    context.read<NotificationBloc>().add( NotificationsLoadConversationByDate(
-      senderId  : widget.senderId,
-      userEmail : widget.userEmail,
-      anchor    : widget.anchorDate,
-    ) );
+    _refresh();
   }
 
   Future<void> _refresh() async {
@@ -83,17 +81,7 @@ class _ConversationByDateScreenState extends State<ConversationByDateScreen> {
           }
           if ( state is NotificationsConversationByDateLoaded ) {
             if ( state.byDate.isEmpty ) {
-              return RefreshIndicator(
-                onRefresh: _refresh,
-                child: ListView(
-                  children: const [
-                    Padding(
-                      padding: EdgeInsets.all( 32 ),
-                      child: Center( child: Text( "No messages" ) ),
-                    ),
-                  ],
-                ),
-              );
+              return RefreshableEmptyState( message: "No messages", onRefresh: _refresh );
             }
             // Sort dates descending (most recent first) for a chronological feed.
             final dates = state.byDate.keys.toList()..sort( ( a, b ) => b.compareTo( a ) );
@@ -103,21 +91,12 @@ class _ConversationByDateScreenState extends State<ConversationByDateScreen> {
                 padding: const EdgeInsets.symmetric( vertical: 8 ),
                 children: [
                   for ( final date in dates ) ...[
-                    Padding(
-                      key: Key( '${TestKeys.convByDateSectionHeaderPrefix}$date' ),
-                      padding: const EdgeInsets.fromLTRB( 16, 16, 16, 4 ),
-                      child: Row(
-                        children: [
-                          const Icon( Icons.calendar_today, size: 14 ),
-                          const SizedBox( width: 8 ),
-                          Text( date, style: Theme.of( context ).textTheme.titleSmall ),
-                          const SizedBox( width: 6 ),
-                          Text(
-                            "(${state.byDate[ date ]!.length})",
-                            style: Theme.of( context ).textTheme.bodySmall,
-                          ),
-                        ],
-                      ),
+                    SectionHeaderRow(
+                      key      : Key( '${TestKeys.convByDateSectionHeaderPrefix}$date' ),
+                      icon     : Icons.calendar_today,
+                      iconSize : 14,
+                      title    : date,
+                      count    : state.byDate[ date ]!.length,
                     ),
                     ...state.byDate[ date ]!.map( ( item ) =>
                       _NotificationItemCard( item: item ),
@@ -160,7 +139,7 @@ class _NotificationItemCard extends StatelessWidget {
     final titleStyle  = item.played
         ? theme.textTheme.titleMedium?.copyWith( color: theme.disabledColor )
         : theme.textTheme.titleMedium?.copyWith( fontWeight: FontWeight.bold );
-    return Card(
+    return JobAlertTap( type: item.type, message: item.message, child: Card(
       key: Key( '${TestKeys.convByDateItemPrefix}${item.id}' ),
       margin: const EdgeInsets.symmetric( horizontal: 12, vertical: 4 ),
       child: Padding(
@@ -173,15 +152,7 @@ class _NotificationItemCard extends StatelessWidget {
               children: [
                 Row(
                   children: [
-                    Chip(
-                      visualDensity: VisualDensity.compact,
-                      backgroundColor: color.withValues( alpha: 0.15 ),
-                      side: BorderSide( color: color ),
-                      label: Text(
-                        item.priority,
-                        style: TextStyle( color: color, fontSize: 11 ),
-                      ),
-                    ),
+                    TintedStatusChip( label: item.priority, color: color ),
                     if ( item.voicePersona != null ) ...[
                       const SizedBox( width: 8 ),
                       PersonaBadge(
@@ -206,36 +177,25 @@ class _NotificationItemCard extends StatelessWidget {
               ],
             ),
             const SizedBox( height: 8 ),
-            if ( item.title != null && item.title!.isNotEmpty ) ...[
-              Text( item.title!, style: titleStyle ),
-              const SizedBox( height: 4 ),
-            ],
-            Text( item.message ),
-            if ( item.abstractText != null && item.abstractText!.isNotEmpty ) ...[
-              const SizedBox( height: 8 ),
-              AbstractBody(
-                abstractText : item.abstractText,
-                repository   : ServiceLocator.instance<DocRepository>(),
+            NotificationCardBody(
+              title        : item.title,
+              titleStyle   : titleStyle,
+              message      : item.message,
+              abstractText : item.abstractText,
+              respondToId  : showRespond ? item.id : null,
+              responseType : item.responseType,
+              respondKey   : Key( '${TestKeys.convByDateRespondPrefix}${item.id}' ),
+            ),
+            if ( showRespond )
+              ForecastSection(
+                notificationId : item.id,
+                responseType   : item.responseType,
+                hint           : item.predictionHint,
+                tracker        : ServiceLocator.maybeGet<PredictionSeenTracker>(),
               ),
-              PodcastDoneActions( abstractText: item.abstractText ),
-            ],
-            if ( showRespond ) ...[
-              const SizedBox( height: 12 ),
-              FilledButton.tonalIcon(
-                key: Key( '${TestKeys.convByDateRespondPrefix}${item.id}' ),
-                onPressed: () => InteractivePromptSheet.show(
-                  context        : context,
-                  notificationId : item.id,
-                  responseType   : item.responseType ?? "open_ended",
-                  options        : null,
-                ),
-                icon  : const Icon( Icons.touch_app_outlined ),
-                label : const Text( "Respond" ),
-              ),
-            ],
           ],
         ),
       ),
-    );
+    ) );
   }
 }

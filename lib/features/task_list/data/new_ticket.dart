@@ -10,6 +10,8 @@
 /// Design: src/docs/decisions/README.md (R-TL-new-ticket-card)
 library;
 
+import '../../../core/utils/json_fields.dart';
+
 /// The priorities a new ticket may take.
 const newTicketPriorities = [ 'P0', 'P1', 'P2', 'P3', 'P4', 'P5' ];
 
@@ -173,7 +175,7 @@ NewTicketBuild buildNewTicketPayload( NewTicketFields f ) {
 String newTicketDetailFrom( Object? body ) {
   if ( body is String ) return body.trim();
   if ( body is! Map ) return '';
-  final detail = body[ 'detail' ];
+  final detail = fastApiDetail( body );
   if ( detail is String ) return detail;
   if ( detail is List ) {
     return detail

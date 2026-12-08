@@ -6,8 +6,10 @@ import '../domain/job_lifecycle.dart';
 import '../domain/queue_bloc.dart';
 import '../domain/queue_event.dart';
 import '../domain/queue_state.dart';
+import "../../../shared/widgets/error_retry_view.dart";
 import 'job_detail_screen.dart';
 import 'submit_job_sheet.dart';
+import '../../../shared/widgets/error_snack_bar.dart';
 
 // Tab names come from [JobLane], not a parallel string list.
 // A literal list could silently drift from the server's lane names, and the mirrored
@@ -106,9 +108,7 @@ class _QueueDashboardScreenState extends State<QueueDashboardScreen>
             _refresh();
           }
           if ( state is QueueError ) {
-            ScaffoldMessenger.of( context ).showSnackBar(
-              SnackBar( content: Text( state.message ), backgroundColor: Colors.red ),
-            );
+            showErrorSnackBar( context, state.message );
           }
         },
         builder: ( context, state ) {
@@ -116,7 +116,7 @@ class _QueueDashboardScreenState extends State<QueueDashboardScreen>
             return const Center( child: CircularProgressIndicator() );
           }
           if ( state is QueueError ) {
-            return _ErrorView( message: state.message, onRetry: _refresh );
+            return ErrorRetryView( message: state.message, onRetry: _refresh );
           }
           if ( state is QueueSnapshotLoaded ) {
             return TabBarView(
@@ -207,19 +207,4 @@ class _JobTile extends StatelessWidget {
       ) ),
     );
   }
-}
-
-class _ErrorView extends StatelessWidget {
-  final String message;
-  final VoidCallback onRetry;
-  const _ErrorView( { required this.message, required this.onRetry } );
-
-  @override
-  Widget build( BuildContext context ) => Center(
-    child: Column( mainAxisSize: MainAxisSize.min, children: [
-      Text( message, textAlign: TextAlign.center ),
-      const SizedBox( height: 12 ),
-      ElevatedButton( onPressed: onRetry, child: const Text( 'Retry' ) ),
-    ] ),
-  );
 }

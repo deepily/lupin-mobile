@@ -1,6 +1,6 @@
 ---
 capability: holding-area-pane
-pin_algorithm: py3.13.xebd695/dart-analyzer-parseString/7.7.1
+pin_algorithm: py3.13.xd4331a/dart-analyzer-parseString/7.7.1
 pins:
   - lupin-mobile:lib.features.holding_area.data.holding_area_models.FilerGroup@40205c90a1
   - lupin-mobile:lib.features.holding_area.data.holding_area_models.holdingApproveAllHint@0a59c39cc2
@@ -19,8 +19,8 @@ pins:
   - lupin-mobile:lib.features.holding_area.domain.holding_area_bloc.HoldingAreaUnsentRetryRequested@12c81fb890
   - lupin-mobile:lib.features.holding_area.domain.holding_area_bloc.HoldingAreaGroupToggled@52d058a698
   - lupin-mobile:lib.features.holding_area.domain.holding_area_bloc.HoldingAreaReasonChanged@2e7096c0a2
-  - lupin-mobile:lib.features.holding_area.domain.holding_area_bloc.HoldingAreaState@ffb2cd2231
-  - lupin-mobile:lib.features.holding_area.presentation.filer_group_header.FilerGroupHeader@5b3e6b84fe
+  - lupin-mobile:lib.features.holding_area.domain.holding_area_bloc.HoldingAreaState@d058fc1a85
+  - lupin-mobile:lib.features.holding_area.presentation.filer_group_header.FilerGroupHeader@0b19508193
   - lupin-mobile:lib.features.holding_area.presentation.holding_area_pane.HoldingAreaPane@7cc4269035
 ---
 # Holding area pane

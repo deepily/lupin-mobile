@@ -2,11 +2,13 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../../core/testing/test_keys.dart';
-import '../../fleet/data/task_row_model.dart';
 import '../../fleet/data/task_verbs.dart';
+import '../../fleet/presentation/pane_visibility_binding.dart';
 import '../../fleet/presentation/task_row.dart';
 import '../data/holding_area_models.dart';
 import '../domain/holding_area_bloc.dart';
+import "../../../shared/widgets/error_retry_view.dart";
+import "../../../shared/widgets/error_notice_banner.dart";
 import 'filer_group_header.dart';
 
 /// The Holding Area pane: held rows grouped by filing persona, folded until opened.
@@ -24,39 +26,36 @@ class HoldingAreaPane extends StatefulWidget {
   State<HoldingAreaPane> createState() => _HoldingAreaPaneState();
 }
 
-class _HoldingAreaPaneState extends State<HoldingAreaPane> {
-  // Held here because `context.read` can throw inside `dispose()` while the element is
-  // torn down. A throw there would skip the rest of dispose and leave the poll timer running.
-  late final HoldingAreaBloc _bloc;
+class _HoldingAreaPaneState extends State<HoldingAreaPane>
+    with PaneVisibilityBinding<HoldingAreaPane, HoldingAreaBloc> {
+  // The bloc mixes in `PanePollingMixin` and sets `pollInterval`, but nothing else starts
+  // the timer, so the pane starts it here. The binding then reports the pane visible, and
+  // that visible edge fires the first fetch; an explicit refresh would be a second request.
+  @override
+  void startPaneBloc( HoldingAreaBloc bloc ) => bloc
+    ..startPolling()
+    ..startConnectivityRefresh();
 
   @override
   void initState() {
     super.initState();
-    // Starts polling. The bloc mixes in `PanePollingMixin` and sets `pollInterval`, but
-    // nothing else starts the timer, so the pane must call `startPolling` itself.
-    _bloc = context.read<HoldingAreaBloc>()
-      ..startPolling()
-      ..startConnectivityRefresh();
-    // The pane is route-scoped, so it is on screen when built. The visible edge fires the
-    // first fetch; an explicit refresh here would be a second request for the same page.
-    _bloc.onPaneVisible();
     // The owner control's options. A failed read degrades the dropdown, not the pane. It is
     // not on the poll: the roster changes slowly and polling it would cost the arbiter a
     // request per pane per minute.
-    _bloc.add( const HoldingAreaRosterRequested() );
-  }
-
-  @override
-  void dispose() {
-    _bloc.onPaneHidden();
-    super.dispose();
+    paneBloc.add( const HoldingAreaRosterRequested() );
   }
 
   @override
   Widget build( BuildContext context ) {
     return BlocBuilder<HoldingAreaBloc, HoldingAreaState>(
       builder : ( context, state ) {
-        if ( state.error != null && state.groups.isEmpty ) return _error( context, state );
+        if ( state.error != null && state.groups.isEmpty ) {
+          return ErrorRetryView(
+            key     : const Key( TestKeys.holdingErrorView ),
+            message : state.error!,
+            onRetry : () => context.read<HoldingAreaBloc>().add( const HoldingAreaRefreshRequested() ),
+          );
+        }
         if ( state.groups.isEmpty && !state.loading ) return _empty( context );
 
         return RefreshIndicator(
@@ -68,9 +67,9 @@ class _HoldingAreaPaneState extends State<HoldingAreaPane> {
               // The batch notice is pinned above the rows rather than shown in a snackbar. A
               // partial batch describes the rows beneath it, and a snackbar would vanish
               // on a timer while those rows are still on screen.
-              if ( state.batchNotice != null ) _notice( context, state.batchNotice! ),
+              if ( state.batchNotice != null ) ErrorNoticeBanner( key: const Key( TestKeys.holdingNotice ), message: state.batchNotice! ),
               // An error with rows showing is a banner, so the rows it refers to stay visible.
-              if ( state.error != null ) _notice( context, state.error! ),
+              if ( state.error != null ) ErrorNoticeBanner( key: const Key( TestKeys.holdingNotice ), message: state.error! ),
               if ( state.incomplete ) _incompleteBanner( context, state ),
               for ( final group in state.groups ) ..._block( context, state, group ),
             ],
@@ -113,7 +112,7 @@ class _HoldingAreaPaneState extends State<HoldingAreaPane> {
             // pass the same way.
             child : TaskRow(
               model        : row,
-              verbs        : _heldRowVerbs( row ),
+              verbs        : enabledVerbNeeds( row.status ),
               ownerOptions : state.reassignTargets,
               // The row shows what the operator did that has not landed. The batch notice
               // gives the count of rows that did not move; this says which.
@@ -136,16 +135,6 @@ class _HoldingAreaPaneState extends State<HoldingAreaPane> {
     ];
   }
 
-  // The verbs a held row offers, taken from `verbLegality` for the row's own status.
-  // Legality is that function's rule, so a hand-written status check here would be a
-  // second copy. It takes the row because a row can change status between polls.
-  List<VerbNeeds> _heldRowVerbs( TaskRowModel row ) {
-    return verbLegality( row.status )
-        .where( ( entry ) => entry.enabled )
-        .map( ( entry ) => entry.needs )
-        .toList( growable: false );
-  }
-
   Widget _incompleteBanner( BuildContext context, HoldingAreaState state ) {
     return Container(
       key       : const Key( TestKeys.holdingIncompleteBanner ),
@@ -155,39 +144,6 @@ class _HoldingAreaPaneState extends State<HoldingAreaPane> {
       // cannot see.
       child : Text(
         'Showing part of the held set — ${state.total} rows held in total.',
-      ),
-    );
-  }
-
-  Widget _notice( BuildContext context, String text ) {
-    return Container(
-      key     : const Key( TestKeys.holdingNotice ),
-      padding : const EdgeInsets.all( 12 ),
-      color   : Theme.of( context ).colorScheme.errorContainer,
-      // A live region, so a screen reader announces the notice while focus is still on the
-      // button that was pressed.
-      child   : Semantics( liveRegion: true, child: Text( text ) ),
-    );
-  }
-
-  Widget _error( BuildContext context, HoldingAreaState state ) {
-    return Center(
-      key   : const Key( TestKeys.holdingErrorView ),
-      child : Padding(
-        padding : const EdgeInsets.all( 24 ),
-        child   : Column(
-          mainAxisSize : MainAxisSize.min,
-          children : [
-            Text( state.error!, textAlign: TextAlign.center ),
-            const SizedBox( height: 16 ),
-            FilledButton(
-              onPressed : () => context
-                  .read<HoldingAreaBloc>()
-                  .add( const HoldingAreaRefreshRequested() ),
-              child : const Text( 'Retry' ),
-            ),
-          ],
-        ),
       ),
     );
   }

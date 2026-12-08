@@ -63,7 +63,9 @@ class AuthInterceptor extends Interceptor {
         return;
       }
 
-      final rotated = await _refreshRacingBackground( refresh );
+      // The board polls every 60 s and wakes are rate-limited to one per 60 s, so this and the
+      // background wake refresh on similar cadences rather than colliding rarely.
+      final rotated = await refreshRacingOtherWriter( _repo, refresh, readRefreshToken );
       setAccessToken( rotated.accessToken );
       await onTokensRotated( rotated );
 
@@ -85,34 +87,6 @@ class AuthInterceptor extends Interceptor {
       handler.next( err );
     } finally {
       _refreshing = false;
-    }
-  }
-
-  /// Refreshes, surviving a rotation the background wake isolate got to first.
-  ///
-  /// The stored refresh token has two writers: the FCM wake handler also refreshes it, in its own isolate (`fcm_bootstrap.dart`).
-  /// The server revokes on every exchange, so a wake while the app is backgrounded but alive can make both sides present one token.
-  /// The loser gets a 401 on a token that was valid when it read it. That is not a dead session, and treating it as one logs the user out.
-  ///
-  /// Requires:
-  ///   - presented is the refresh token this attempt already tried
-  ///
-  /// Ensures:
-  ///   - returns rotated tokens, retrying once only if the 401 came with a different token now in the
-  ///     store, which means the other writer won
-  ///
-  /// Raises:
-  ///   - AuthException when the session is dead: any non-401, or a 401 on a token the store still agrees with
-  Future<AuthTokens> _refreshRacingBackground( String presented ) async {
-    // The board polls every 60 s and wakes are rate-limited to one per 60 s, so the two
-    // writers recur on similar cadences rather than colliding rarely.
-    try {
-      return await _repo.refresh( presented );
-    } on AuthException catch ( e ) {
-      if ( e.statusCode != 401 ) rethrow;
-      final current = await readRefreshToken();
-      if ( current == null || current == presented ) rethrow;
-      return _repo.refresh( current );
     }
   }
 

@@ -6,6 +6,7 @@ import 'package:web_socket_channel/status.dart' as status;
 import 'package:dio/dio.dart';
 import '../../core/constants/app_constants.dart';
 import '../../core/logging/logger.dart';
+import '../../core/utils/replay_stream.dart';
 import '../auth/auth_token_provider.dart';
 import 'ws_reconnect_coordinator.dart';
 import 'ws_resume_store.dart';
@@ -106,23 +107,7 @@ class WebSocketService implements WsReconnectTarget {
   ///   1. It emits at all five sites that mutate `_isConnected`. A stream wired at two of five is worse than none, because it looks observable.
   ///   2. It is distinct-until-changed, applied at the mutation site (`tts_orchestrator.dart`). Three of the five sites set false, so otherwise one disconnect emits false repeatedly.
   ///   3. It replays the current value on subscribe. A listener attached while already disconnected must learn at once, not at the next transition.
-  Stream<bool> get connectionStream {
-    late StreamController<bool> out;
-    StreamSubscription<bool>?   sub;
-    out = StreamController<bool>(
-      onListen: () {
-        // Replay-on-subscribe, then follow. Both happen in one synchronous
-        // block, so no transition can slip between them.
-        out.add( _isConnected );
-        sub = _connectionCtrl.stream.listen( out.add, onError: out.addError );
-      },
-      onCancel: () async {
-        await sub?.cancel();
-        sub = null;
-      },
-    );
-    return out.stream;
-  }
+  Stream<bool> get connectionStream => replayThenFollow( () => _isConnected, _connectionCtrl.stream );
 
   /// The only writer of `_isConnected`.
   ///

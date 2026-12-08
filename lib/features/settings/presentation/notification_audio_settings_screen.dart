@@ -3,6 +3,7 @@ import 'dart:io';
 import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
 
+import '../../../shared/widgets/settings_section_header.dart';
 import '../../../core/testing/test_keys.dart';
 import '../../../core/di/service_locator.dart';
 import '../../../services/asr/asr_service.dart';
@@ -95,7 +96,7 @@ class _NotificationAudioSettingsScreenState
       appBar: AppBar( title: const Text( 'Notification audio' ) ),
       body: ListView(
         children: [
-          const _SectionHeader( 'Global' ),
+          const SettingsSectionHeader( 'Global' ),
           SwitchListTile(
             key        : const Key( TestKeys.settingsMasterMute ),
             title      : const Text( 'Master mute' ),
@@ -104,7 +105,7 @@ class _NotificationAudioSettingsScreenState
             onChanged  : _toggleMasterMute,
           ),
           const Divider(),
-          const _SectionHeader( 'Ding (notification sound)' ),
+          const SettingsSectionHeader( 'Ding (notification sound)' ),
           SwitchListTile(
             key        : const Key( TestKeys.settingsDingMedium ),
             title      : const Text( 'Medium priority' ),
@@ -127,7 +128,7 @@ class _NotificationAudioSettingsScreenState
             onChanged  : _toggleDingUrgent,
           ),
           const Divider(),
-          const _SectionHeader( 'Speak (on-device TTS)' ),
+          const SettingsSectionHeader( 'Speak (on-device TTS)' ),
           SwitchListTile(
             key        : const Key( TestKeys.settingsSpeakHigh ),
             title      : const Text( 'Speak high-priority' ),
@@ -157,7 +158,7 @@ class _NotificationAudioSettingsScreenState
           // checkbox per priority. Leaving a second copy here would give the
           // user two controls over one setting, and this screen is about how a
           // notification SOUNDS, not whether it is raised.
-          const _SectionHeader( 'While the app is closed' ),
+          const SettingsSectionHeader( 'While the app is closed' ),
           ListTile(
             key      : const Key( TestKeys.settingsOpenNotificationManagement ),
             leading  : const Icon( Icons.notifications_active_outlined ),
@@ -172,7 +173,7 @@ class _NotificationAudioSettingsScreenState
             ) ),
           ),
           const Divider(),
-          const _SectionHeader( 'Filtering' ),
+          const SettingsSectionHeader( 'Filtering' ),
           ListTile(
             key      : const Key( TestKeys.settingsOpenStopList ),
             leading  : const Icon( Icons.filter_alt_outlined ),
@@ -189,7 +190,7 @@ class _NotificationAudioSettingsScreenState
           const Divider(),
           // Visible in every build, release included: the owner measures on
           // release-ish builds. Labelled debug so nobody mistakes it for a setting.
-          const _SectionHeader( 'Debug' ),
+          const SettingsSectionHeader( 'Debug' ),
           ListTile(
             key      : const Key( TestKeys.settingsOpenRoundTripProbe ),
             leading  : const Icon( Icons.network_check ),
@@ -217,20 +218,3 @@ class _NotificationAudioSettingsScreenState
   }
 }
 
-class _SectionHeader extends StatelessWidget {
-  final String text;
-  const _SectionHeader( this.text );
-
-  @override
-  Widget build( BuildContext context ) {
-    return Padding(
-      padding: const EdgeInsets.fromLTRB( 16, 16, 16, 8 ),
-      child: Text(
-        text,
-        style: Theme.of( context ).textTheme.labelLarge?.copyWith(
-          color: Theme.of( context ).colorScheme.primary,
-        ),
-      ),
-    );
-  }
-}

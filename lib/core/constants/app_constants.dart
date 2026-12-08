@@ -9,7 +9,7 @@ class AppConstants {
   static const String appName = 'Lupin Mobile';
 
   /// App version string.
-  static const String appVersion = '0.2.2';
+  static const String appVersion = '0.2.3';
   
   // API Configuration
   // These are runtime-mutable. ServerContextService rewrites them when the user toggles
@@ -136,6 +136,9 @@ class AppConstants {
   // Authentication Events
   /// Client request to authenticate the socket.
   static const String eventAuthRequest = 'auth_request';
+
+  /// Event carrying one scheduled job's row after its switch was flipped.
+  static const String eventCronJobSwitchChanged = 'cron_job_switch_changed';
 
   /// Server reply that authentication succeeded.
   static const String eventAuthSuccess = 'auth_success';

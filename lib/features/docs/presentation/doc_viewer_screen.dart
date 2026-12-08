@@ -1,12 +1,12 @@
-import 'dart:io';
 import 'dart:typed_data';
 
 import 'package:flutter/material.dart';
-import 'package:path_provider/path_provider.dart';
-import 'package:share_plus/share_plus.dart';
 
 import '../../../core/di/service_locator.dart';
 import '../../../core/testing/test_keys.dart';
+import '../../../services/artifacts/io_file_service.dart';
+import '../../../shared/widgets/error_snack_bar.dart';
+import '../../../shared/widgets/icon_notice.dart';
 import '../../fleet/data/task_write_repository.dart';
 import '../../task_list/data/task_list_repository.dart';
 import '../data/doc_link.dart';
@@ -187,17 +187,10 @@ class _DocViewerScreenState extends State<DocViewerScreen> {
     final bytes = content.bytes;
     if ( bytes == null ) return;
     try {
-      final dir  = await getTemporaryDirectory();
       final name = link.displayName.replaceAll( RegExp( r'[^A-Za-z0-9._-]+' ), '-' );
-      final file = File( "${dir.path}/${name.isEmpty ? 'download' : name}" );
-      await file.writeAsBytes( bytes );
-      await Share.shareXFiles( [ XFile( file.path ) ] );
+      await IoFileService.shareBytes( bytes, name.isEmpty ? 'download' : name );
     } catch ( e ) {
-      if ( mounted ) {
-        ScaffoldMessenger.of( context ).showSnackBar(
-          SnackBar( content: Text( "Download failed: $e" ), backgroundColor: Colors.red ),
-        );
-      }
+      if ( mounted ) showErrorSnackBar( context, "Download failed: $e" );
     }
   }
 
@@ -282,17 +275,10 @@ class _DocViewerScreenState extends State<DocViewerScreen> {
   Future<void> _share( DocContent content ) async {
     if ( content.text == null ) return;
     try {
-      final dir  = await getTemporaryDirectory();
       final name = widget.link?.displayName ?? "${widget.displayTitle.replaceAll( RegExp( r'[^A-Za-z0-9._-]+' ), '-' )}.md";
-      final file = File( "${dir.path}/$name" );
-      await file.writeAsString( content.text! );
-      await Share.shareXFiles( [ XFile( file.path ) ] );
+      await IoFileService.shareText( content.text!, name );
     } catch ( e ) {
-      if ( mounted ) {
-        ScaffoldMessenger.of( context ).showSnackBar(
-          SnackBar( content: Text( "Share failed: $e" ), backgroundColor: Colors.red ),
-        );
-      }
+      if ( mounted ) showErrorSnackBar( context, "Share failed: $e" );
     }
   }
 
@@ -498,28 +484,21 @@ class _ErrorView extends StatelessWidget {
         ? ( error as DocApiException ).message
         : error.toString();
 
-    return Center(
-      child: Padding(
-        padding: const EdgeInsets.all( 24 ),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Icon( Icons.error_outline, size: 48, color: theme.colorScheme.error ),
-            const SizedBox( height: 16 ),
-            SelectableText(
-              message,
-              key      : const Key( TestKeys.docViewerError ),
-              textAlign: TextAlign.center,
-              style    : theme.textTheme.bodyMedium,
-            ),
-            const SizedBox( height: 24 ),
-            FilledButton.tonalIcon(
-              onPressed: onRetry,
-              icon     : const Icon( Icons.refresh ),
-              label    : const Text( "Try again" ),
-            ),
-          ],
-        ),
+    return IconNotice(
+      icon      : Icons.error_outline,
+      iconSize  : 48,
+      iconColor : theme.colorScheme.error,
+      iconGap   : 16,
+      detail    : SelectableText(
+        message,
+        key      : const Key( TestKeys.docViewerError ),
+        textAlign: TextAlign.center,
+        style    : theme.textTheme.bodyMedium,
+      ),
+      action    : FilledButton.tonalIcon(
+        onPressed: onRetry,
+        icon     : const Icon( Icons.refresh ),
+        label    : const Text( "Try again" ),
       ),
     );
   }

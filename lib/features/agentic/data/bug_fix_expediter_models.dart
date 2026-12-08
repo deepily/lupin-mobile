@@ -40,14 +40,4 @@ class BugFixExpediterRequest {
     if ( extraContext != null ) 'extra_context' : extraContext,
     if ( dryRun               ) 'dry_run'       : dryRun,
   };
-
-  /// Builds the JSON body of this job's own submit endpoint.
-  Map<String, dynamic> toJson() => {
-    'dead_job_id'                          : deadJobId,
-    if ( extraContext != null ) 'extra_context' : extraContext,
-    if ( dryRun               ) 'dry_run'       : dryRun,
-    if ( websocketId != null  ) 'websocket_id'  : websocketId,
-    if ( scheduledAt != null  ) 'scheduled_at'  : scheduledAt,
-    if ( monopolize           ) 'monopolize'    : monopolize,
-  };
 }

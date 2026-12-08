@@ -7,6 +7,7 @@ import '../../../core/di/service_locator.dart';
 import '../../../core/testing/test_keys.dart';
 import '../../../services/audio/lupin_media_handler.dart';
 import '../../../services/tts/tts_orchestrator.dart';
+import '../../../shared/widgets/error_notice_banner.dart';
 import '../../../shared/widgets/prompt_bodies.dart';
 import '../../../shared/widgets/tts_pause_control.dart';
 import '../../queue/domain/job_lifecycle.dart';
@@ -39,8 +40,8 @@ class QuickAskScreen extends StatelessWidget {
 
     // The earbuds work here only when the app's media session exists; widget tests that don't register one get none.
     return EarbudHandsFree(
-      handler : ServiceLocator.isRegistered<LupinMediaHandler>()  ? ServiceLocator.get<LupinMediaHandler>()  : null,
-      cues    : ServiceLocator.isRegistered<HandsFreeCuePlayer>() ? ServiceLocator.get<HandsFreeCuePlayer>() : null,
+      handler : ServiceLocator.maybeGet<LupinMediaHandler>(),
+      cues    : ServiceLocator.maybeGet<HandsFreeCuePlayer>(),
       child   : Scaffold(
         appBar : AppBar(
           title   : const Text( 'Quick Ask' ),
@@ -475,44 +476,17 @@ class _InterviewPrompt extends StatelessWidget {
   }
 }
 
-class _InlineError extends StatelessWidget {
-  final String message;
-  const _InlineError( { required this.message } );
-
-  @override
-  Widget build( BuildContext context ) {
-    final scheme = Theme.of( context ).colorScheme;
-    return Container(
-      key       : const Key( TestKeys.quickAskError ),
-      width     : double.infinity,
-      color     : scheme.errorContainer,
-      padding   : const EdgeInsets.all( 12 ),
-      child     : Row(
-        children: [
-          Expanded( child: Text( message, style: TextStyle( color: scheme.onErrorContainer ) ) ),
-          IconButton(
-            icon      : const Icon( Icons.close ),
-            onPressed : () => context.read<QuickAskBloc>().add( const QuickAskErrorDismissed() ),
-          ),
-        ],
-      ),
-    );
-  }
-}
-
 class _LostBanner extends StatelessWidget {
   const _LostBanner();
 
   @override
   Widget build( BuildContext context ) {
-    return Container(
-      key     : const Key( TestKeys.quickAskLostBanner ),
+    // Said plainly: updates stopped arriving and the server no longer lists the job anywhere.
+    // It does not say "an error occurred".
+    return const ErrorNoticeBanner(
+      key     : Key( TestKeys.quickAskLostBanner ),
       width   : double.infinity,
-      color   : Theme.of( context ).colorScheme.errorContainer,
-      padding : const EdgeInsets.all( 12 ),
-      // Said plainly: updates stopped arriving and the server no longer lists the job anywhere.
-      // It does not say "an error occurred".
-      child   : const Text( 'Lost track of that question — the server no longer lists it. Try asking again.' ),
+      message : 'Lost track of that question — the server no longer lists it. Try asking again.',
     );
   }
 }
@@ -628,7 +602,13 @@ class _ScrollbackState extends State<_Scrollback> {
       if ( state.pendingPrompt != null )
         _PendingPrompt( key: ValueKey( state.pendingPrompt!.id ), prompt: state.pendingPrompt! ),
       if ( state.interview != null )     _InterviewPrompt( interview: state.interview! ),
-      if ( state.errorMessage != null )  _InlineError( message: state.errorMessage! ),
+      if ( state.errorMessage != null )  ErrorNoticeBanner(
+        key             : const Key( TestKeys.quickAskError ),
+        width           : double.infinity,
+        message         : state.errorMessage!,
+        onContainerText : true,
+        onDismiss       : () => context.read<QuickAskBloc>().add( const QuickAskErrorDismissed() ),
+      ),
       if ( state.lost )                  const _LostBanner(),
     ];
 
