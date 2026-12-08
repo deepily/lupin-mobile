@@ -4,7 +4,31 @@ A sophisticated Android mobile client for the Lupin AI assistant system, featuri
 
 ## 🚀 Project Status
 
-**Lupin Mobile v0.2.2** — The phone now plays podcasts, answers questions by voice, and wakes for push notifications.
+**Lupin Mobile v0.2.3** — Earbud taps drive Quick Ask, and the phone has a Background Jobs pane.
+
+### What's New in v0.2.3
+
+#### Major Features
+- **Earbud taps work**: In Quick Ask, a tap starts or stops recording and a double tap sends. The tap does not work with the phone locked.
+- **Background Jobs pane**: Each server job shows its health, a switch and Run now. Tapping a job alert opens the pane on that job.
+- **Answer forecast**: Cards that need an answer have a "Show forecast" button, which starts closed.
+- **Info notifications**: The app sounds, speaks and shows `info` messages.
+
+#### Removed
+- **Trust screens and decision proxy**: The Lupin server retired that interface in v0.2.5.
+- **Unused code**: The unreachable offline switch, the unused cache and settings layer, and many copied helpers are gone.
+
+#### Fixes
+- **Multiple-choice replies**: A typed reply in the Focus composer is now sent in the form the server expects.
+- **Retried questions**: A retry now waits as long as the first ask, four minutes instead of 30 seconds.
+- **Silent recordings**: A recording with no speech shows the same message as an empty transcript.
+- **Theme change**: Changing the theme with a fleet pane open no longer throws.
+- **Task List**: A restored connection no longer resends a write that a later one replaced.
+
+#### Infrastructure
+- **Emulator tests**: A headless Android 35 emulator runs end-to-end tests against the dev server.
+- **Shared code checks**: The repository uses Lupin's git hooks, doc lint and duplicate checks.
+- **Steadier tests**: Tests wait on states or fake time instead of fixed delays.
 
 ### What's New in v0.2.2
 
