@@ -15,6 +15,18 @@ Most recent entries (2026-10-09 onward) are retained below.
 
 ---
 
+## 2026.12.09 | Session `8c2e0435` (Tiffany): mobile is on the full code-health stack, P0 closed
+
+Short evening session, with no code changes and no commits besides this tracking commit.
+
+- **P0 `e1778814` closed** on Rick's word, because the 4 Dec gate of seven green days, counted on any days, was already met.
+  - Green days by job: duplicate check 9 (30 Nov to 9 Dec), librarian 8 and vector refresh 8 (1 to 9 Dec).
+  - No job ran on 3 Dec, and the only failed run (a duplicate check on 8 Dec, "branch changed") sat among 12 runs that passed.
+  - The day-by-day count is in row `c98d6e82`, also closed.
+- **Seats**: Cheech spawned Rachel by mistake for the same rows. Rick ruled the mission is Tiffany's, and Cheech reaped her. Before the reap, Rachel closed `9ea53bc2` (vector set fresh, 3,899 rows).
+- **Memento sweep**: three mementos trashed (Rachel twice, one old Tiffany), and nothing in them was still open.
+- **Files**: `history.md`, `TODO.md`
+
 ## 2026.12.05 | Session `37b0ca27` (Tiffany): Background Jobs pane, emulator end-to-end tests, doc lint moved to Lupin
 
 Seats spawned: Rachel (review), Rio and John (duplicate checks), Pocholo (doc lint); all reaped with mementos. 12 commits on mobile, pushed at the close on Rick's word.
