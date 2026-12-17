@@ -28,7 +28,7 @@ The Background Jobs pane shows every job the server knows: its health, its on/of
 - When one endpoint fails, `fetch` returns the other plus a problem sentence. It raises `FleetApiException` (see [[fleet-status-models-and-bloc]]) only when both fail.
 - `runNow` posts `/api/jobs/<job>/run`. Each refusal is a `JobRunResult` sentence, the server's detail when it sends one. `setEnabled` puts `{"on": ...}` and returns the row read back, or null.
 - `BackgroundJobsBloc` applies `cron_job_switch_changed` frames through `BackgroundJobsSnapshot.withCronRows`, which swaps the rows into the switch list with `CronJobList.withRows`. A switch change during a read beats the read's copy, and a read that lands after a newer one is dropped.
-- `BackgroundJobsPane` has a count line, the state summary and a sort menu in its header, because the host screen has no app-bar actions. The count is every listed row, with the number of switches that are off in brackets. The list ends with a line saying how many jobs have reporting switched off, shown only when the server's count is above zero. Each `JobTile` is two lines and expands to the figures, switch, Run now and links.
+- `BackgroundJobsPane` has a count line, the state summary and a sort menu in its header, because the host screen has no app-bar actions. The count is every listed row, with the number of switches that are off in parentheses. The list ends with a line saying how many jobs have reporting switched off, shown only when the server's count is above zero. Each `JobTile` is two lines and expands to the figures, switch, Run now and links.
 - Turning off an alarm job asks first, because its being off silences what would report it.
 
 ## Don't
