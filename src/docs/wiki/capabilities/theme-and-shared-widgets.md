@@ -3,7 +3,7 @@ capability: theme-and-shared-widgets
 pin_algorithm: py3.13.xd4331a/dart-analyzer-parseString/7.7.1
 pins:
   - lupin-mobile:lib.core.build_info_footer.BuildInfoFooter@33e3e79d85
-  - lupin-mobile:lib.core.constants.app_constants.AppConstants@d1424e8af4
+  - lupin-mobile:lib.core.constants.app_constants.AppConstants@5533504062
   - lupin-mobile:lib.core.constants.app_themes.AppThemes@21c8ea0828
   - lupin-mobile:lib.shared.painters.dashed_border_painter.DashedBorderPainter@6099c7ce5c
 ---

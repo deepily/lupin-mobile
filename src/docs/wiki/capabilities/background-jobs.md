@@ -5,7 +5,7 @@ pins:
   - lupin-mobile:lib.features.background_jobs.data.background_jobs_repository.BackgroundJobsRepository@ae94d4094a
   - lupin-mobile:lib.features.background_jobs.data.cron_job_models.CronJob@97a66ecdd3
   - lupin-mobile:lib.features.background_jobs.data.cron_job_models.CronJobList@734e302c9f
-  - lupin-mobile:lib.features.background_jobs.data.job_models.BackgroundJobsSnapshot@9fe16f3e9b
+  - lupin-mobile:lib.features.background_jobs.data.job_models.BackgroundJobsSnapshot@0ec1714981
   - lupin-mobile:lib.features.background_jobs.data.job_models.mergeJobs@47978b843d
   - lupin-mobile:lib.features.background_jobs.data.job_models.JobRunResult@8ef5fa2741
   - lupin-mobile:lib.features.background_jobs.domain.background_jobs_bloc.BackgroundJobsEvent@f139f0070e
@@ -27,8 +27,8 @@ The Background Jobs pane shows every job the server knows: its health, its on/of
 - `BackgroundJobsRepository.fetch` reads `GET /api/jobs/summary` and `GET /api/cron-jobs` in parallel. `mergeJobs` joins them by job id, summary order first, then switches with no summary entry as cron-only rows.
 - When one endpoint fails, `fetch` returns the other plus a problem sentence. It raises `FleetApiException` (see [[fleet-status-models-and-bloc]]) only when both fail.
 - `runNow` posts `/api/jobs/<job>/run`. Each refusal is a `JobRunResult` sentence, the server's detail when it sends one. `setEnabled` puts `{"on": ...}` and returns the row read back, or null.
-- `BackgroundJobsBloc` applies `cron_job_switch_changed` frames through `BackgroundJobsSnapshot.withCronRows`. A switch change during a read beats the read's copy, and a read that lands after a newer one is dropped.
-- `BackgroundJobsPane` has a count line, the state summary and a sort menu in its header, because the host screen has no app-bar actions. Each `JobTile` is two lines and expands to the figures, switch, Run now and links.
+- `BackgroundJobsBloc` applies `cron_job_switch_changed` frames through `BackgroundJobsSnapshot.withCronRows`, which swaps the rows into the switch list with `CronJobList.withRows`. A switch change during a read beats the read's copy, and a read that lands after a newer one is dropped.
+- `BackgroundJobsPane` has a count line, the state summary and a sort menu in its header, because the host screen has no app-bar actions. The count is every listed row, with the number of switches that are off in brackets. The list ends with a line saying how many jobs have reporting switched off, shown only when the server's count is above zero. Each `JobTile` is two lines and expands to the figures, switch, Run now and links.
 - Turning off an alarm job asks first, because its being off silences what would report it.
 
 ## Don't
