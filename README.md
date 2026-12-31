@@ -4,7 +4,14 @@ A sophisticated Android mobile client for the Lupin AI assistant system, featuri
 
 ## 🚀 Project Status
 
-**Lupin Mobile v0.2.3** — Earbud taps drive Quick Ask, and the phone has a Background Jobs pane.
+**Lupin Mobile v0.2.6** — A documentation release: the app behaves as it did in v0.2.3.
+
+### What's New in v0.2.6
+
+The version number now matches the Lupin release this repository tracks, so v0.2.4 and v0.2.5 were skipped.
+
+- **Wiki pages corrected**: Five stale pages were read again against the code, including the three for the Background Jobs pane.
+- **Code-health checks running**: The duplicate, wiki and search-index jobs passed their seven-day trial on this repository.
 
 ### What's New in v0.2.3
 

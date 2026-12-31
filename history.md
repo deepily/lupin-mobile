@@ -15,6 +15,12 @@ Most recent entries (2026-10-09 onward) are retained below.
 
 ---
 
+## 2026.12.31 | Session `85f2cfe1` (Clayton): v0.2.6 pull request prepared
+
+- **Pull request prep** (row `39e5c600`, Rick's voice order): version 0.2.6 and the README's What's New. The pull request opens once Lupin's number 27 merges.
+- **Scope since v0.2.3**: documentation only, namely the 9 Dec close and five wiki pages read again and re-pinned (`1d5274d`, `f642c16`).
+- **Files**: `README.md`, `pubspec.yaml`, `lib/core/constants/app_constants.dart`, `src/docs/wiki/capabilities/theme-and-shared-widgets.md`, `history.md`
+
 ## 2026.12.09 | Session `8c2e0435` (Tiffany): mobile is on the full code-health stack, P0 closed
 
 Short evening session, with no code changes and no commits besides this tracking commit.
