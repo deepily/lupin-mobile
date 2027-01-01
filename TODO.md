@@ -1,6 +1,15 @@
 # TODO
 
-## Resume here: 2026-12-09 close (Tiffany)
+## Resume here: 2026-12-31 (Clayton)
+
+The working branch is `wip-v0.2.8-2026.12.31-tracking-lupin`, at merged main plus this tracking commit. v0.2.6 is merged (pull request 6, `896ee94`) and released.
+
+### Decisions Log — 2026-12-31 (session `85f2cfe1`, Clayton)
+
+- Rick: open the mobile pull request once Lupin v0.2.6 merges, then track v0.2.8; the skipped number is deliberate (voice).
+- Rick: the session may merge the mobile pull request itself (voice), and tag and release v0.2.6 (card).
+
+## Earlier: 2026-12-09 close (Tiffany)
 
 The working branch is `wip-v0.2.6-2026.12.08-tracking-lupin`, at main plus this tracking commit. My board is empty: no open, queued or held rows.
 
