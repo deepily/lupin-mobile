@@ -1,10 +1,23 @@
 # TODO
 
-## Resume here: 2026-12-05 close (Tiffany)
+## Resume here: 2026-12-09 close (Tiffany)
 
-The working branch is `wip-v0.2.3-2026.11.04-tracking-lupin` at `755ad23` plus the close's tracking commit. Owed work is in the store; the only open row is the P0.
+The working branch is `wip-v0.2.6-2026.12.08-tracking-lupin`, at main plus this tracking commit. My board is empty: no open, queued or held rows.
 
-- [ ] P0 `e1778814` (mobile on the full code-health stack): Cheech's old-lint removal landed (`0d73551b1`). It waits only on Lupin row `0e41bfde`'s seven green days, which Cheech closes about 7 to 8 Dec; then close the P0.
+- [x] P0 `e1778814` (mobile on the full code-health stack) closed 9 Dec, with 9, 8 and 8 green days (count in row `c98d6e82`).
+- [ ] The code-health jobs keep running on their own; if one goes red, it reports through Cheech's code-health surfaces.
+
+### Decisions Log — 2026-12-09 (session `8c2e0435`, Tiffany)
+
+- Rick: start counting the seven green days (voice). The measured count showed the 4 Dec gate was already met, with 9, 8 and 8 green days.
+- Rick: the mobile code-health mission is Tiffany's, so Cheech reaped Rachel's seat and handed the rows back.
+- Rick: close the P0 now, then end the session with a push and a backup (voice).
+
+## Earlier: 2026-12-05 close (Tiffany)
+
+The working branch was `wip-v0.2.3-2026.11.04-tracking-lupin` at `755ad23` plus the close's tracking commit.
+
+- [x] P0 `e1778814`: closed 2026-12-09.
 - [ ] Rick has APK build 3 at `755ad23` ready to deploy.
 - [ ] Emulator tests: add a test whenever a pane change needs an on-screen check; `src/scripts/run-emulator-tests.sh` in the main checkout, then rebuild the phone APK.
 - [ ] Optional tidy-up from Rachel: `job_tile.dart` `_link` could use `kind.isTappable`.

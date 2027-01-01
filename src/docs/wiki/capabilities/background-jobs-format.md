@@ -22,7 +22,7 @@ pins:
   - lupin-mobile:lib.features.background_jobs.domain.job_format.switchStateText@3378d05c09
   - lupin-mobile:lib.features.background_jobs.domain.job_format.switchReadsText@dc0ca68f5e
   - lupin-mobile:lib.features.background_jobs.domain.job_format.switchChangedText@031ec3b6b9
-  - lupin-mobile:lib.features.background_jobs.domain.job_format.switchInsideText@325f8ec432
+  - lupin-mobile:lib.features.background_jobs.domain.job_format.switchInsideText@30b45142e1
 ---
 # Background jobs format
 
@@ -31,6 +31,7 @@ The text rules behind each [[background-jobs]] line, copied word for word from t
 ## What it does
 - `formatWhen` prints a wall time from the ISO text, with the server's `generatedAt` as today. The phone's clock plays no part.
 - `headerLine` counts states in a fixed order and leaves out cron-only rows. `secondLine` is the last run and when it finished, or a cron-only row's schedule.
+- `switchInsideText` says "off while <host> is off" for a job that runs inside a switched-off host's tick, else null. It asks `CronJobList.isOffWithHost` and holds no rule of its own.
 - `figuresLine` joins scan, fix and clears; a missing figure prints as not reported. Whole days print without a decimal point.
 
 ## Don't
